@@ -1,145 +1,70 @@
 'use client';
 
+import { User as Doctor, Speciality, Prisma } from '@prisma/client';
+import { useCallback, FormEvent, useState, useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Speciality, TimeSlot, User as Doctor } from '@prisma/client';
 import { getHours, parse } from 'date-fns';
+import { useDebounce } from 'use-debounce';
+import { useForm } from 'react-hook-form';
 import { User } from 'next-auth';
 import Image from 'next/image';
 import Link from 'next/link';
-import { FormEvent, useCallback, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { useDebounce } from 'use-debounce';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
-  Dialog,
-  DialogClose,
-  DialogTitle,
-  DialogFooter,
-  DialogHeader,
+  DialogDescription,
   DialogTrigger,
   DialogContent,
-  DialogDescription
+  DialogFooter,
+  DialogHeader,
+  DialogClose,
+  DialogTitle,
+  Dialog
 } from '@/components/ui/dialog';
 import {
-  Drawer,
-  DrawerClose,
-  DrawerTitle,
-  DrawerFooter,
-  DrawerHeader,
+  DrawerDescription,
   DrawerTrigger,
   DrawerContent,
-  DrawerDescription
+  DrawerFooter,
+  DrawerHeader,
+  DrawerClose,
+  DrawerTitle,
+  Drawer
 } from '@/components/ui/drawer';
 import {
-  Form,
-  FormItem,
+  FormMessage,
+  FormControl,
   FormField,
   FormLabel,
-  FormMessage,
-  FormControl
+  FormItem,
+  Form
 } from '@/components/ui/form';
+import {
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+  SelectItem,
+  Select
+} from '@/components/ui/select';
+import { CardContent, Card } from '@/components/ui/card';
+import { updateSpeciality } from '@/actions/speciality';
+import handler from '@/components/display-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Button } from '@/components/ui/button';
+import useHookForm from '@/hooks/use-hook-form';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectItem,
-  SelectValue,
-  SelectContent,
-  SelectTrigger
-} from '@/components/ui/select';
-import useHookForm from '@/hooks/use-hook-form';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { updateSpeciality } from '@/lib/actions';
 import { DOMAIN, UI } from '@/lib/constants';
 import { nameSchema } from '@/lib/schemas';
+import Footer from '@/components/footer';
 import { formatTime } from '@/lib/utils';
 
-export function TableCellViewer(props: { item: Doctor }) {
-  const isMobile = useIsMobile();
-
-  const { handleSubmit, pending } = useHookForm(
-    handler,
-    updateSpeciality.bind(null, props.item.id) as (
-      data: unknown
-    ) => Promise<unknown>,
-    true
-  );
-
-  const form = useForm({
-    defaultValues: { name: String() },
-    resolver: zodResolver(nameSchema)
-  });
-
-  return (
-    <Drawer direction={isMobile ? 'bottom' : 'right'}>
-      <DrawerTrigger asChild onClick={e => e.currentTarget.blur()}>
-        <Button className='text-foreground px-0' variant='link'>
-          {props.item.id}
-        </Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader className='gap-1'>
-          <DrawerTitle>Speciality</DrawerTitle>
-          <DrawerDescription>
-            You can change the name for the selected speciality
-          </DrawerDescription>
-        </DrawerHeader>
-        <div className='flex flex-col gap-4 overflow-y-auto px-4 text-sm'>
-          <Form {...form}>
-            <form
-              className='space-y-2'
-              id='speciality-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
-              <FormField
-                control={form.control}
-                name='name'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Speciality</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        className='capitalize'
-                        placeholder='Physician'
-                        type='name'
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </form>
-          </Form>
-        </div>
-        <DrawerFooter>
-          <Button
-            className='cursor-pointer'
-            disabled={pending}
-            form='speciality-form'
-            type='submit'>
-            {pending ? 'Saving...' : 'Save'}
-          </Button>
-          <DrawerClose asChild>
-            <Button variant='outline'>Done</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  );
-}
-
 export default function Component(props: {
-  user: User;
+  doctors: Prisma.UserGetPayload<{
+    include: { specialities: true; timings: true; };
+  }>[];
   specialities: Speciality[];
-  doctors: (Doctor & {
-    timings: TimeSlot[];
-    UserSpecialities: { speciality: { name: string } }[];
-  })[];
+  user: User;
 }) {
   const [query, setQuery] = useState(String());
   const [gender, setGender] = useState(String());
@@ -156,13 +81,13 @@ export default function Component(props: {
         const doctorGender = doctor.gender?.toLowerCase() || String();
         const doctorExperience = doctor.experience?.toString() || String();
 
-        const doctorSpecialities = doctor.UserSpecialities?.map(us =>
-          us.speciality.name.toLowerCase()
+        const doctorSpecialities = doctor.specialities?.map(s =>
+          s.name.toLowerCase()
         );
 
         const doctorTimings = doctor.timings?.map(t => ({
-          formatted: formatTime(t.time).toLowerCase(),
-          hour: getHours(parse(t.time, 'HH:mm:ss', new Date()))
+          hour: getHours(parse(t.time, 'HH:mm:ss', new Date())),
+          formatted: formatTime(t.time).toLowerCase()
         }));
 
         if (
@@ -227,11 +152,11 @@ export default function Component(props: {
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
       <form className='grid grid-cols-[1fr_auto_auto] gap-2'>
         <Input
+          onChange={e => setQuery(e.target.value.toLowerCase())}
+          placeholder='Search doctor...'
           className='w-full capitalize'
           id='doctor-name'
           name='name'
-          onChange={e => setQuery(e.target.value.toLowerCase())}
-          placeholder='Search doctor...'
           type='text'
         />
         <Dialog>
@@ -247,9 +172,9 @@ export default function Component(props: {
                 </DialogDescription>
               </DialogHeader>
               <form
+                onSubmit={applyFilters}
                 className='space-y-4'
-                id='filter-form'
-                onSubmit={applyFilters}>
+                id='filter-form'>
                 <div className='space-y-2'>
                   <Label htmlFor='doctor-speciality'>Speciality</Label>
                   <Select name='speciality'>
@@ -339,15 +264,15 @@ export default function Component(props: {
                   className='relative block min-h-40 overflow-hidden rounded-md'
                   href={`/doctors/${doctor.id}`}>
                   <Image
-                    alt={doctor.name as string}
-                    fill
-                    priority
-                    sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
                     src={
                       `${doctor.hasOAuth ? String() : `${DOMAIN.LOCAL}/api/upload/`}${doctor.image}` ||
                       (UI.DEFAULT_PROFILE_IMAGE as string)
                     }
+                    sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
+                    alt={doctor.name as string}
                     unoptimized
+                    priority
+                    fill
                   />
                 </Link>
                 <ul className='flex flex-wrap gap-2'>
@@ -370,12 +295,12 @@ export default function Component(props: {
                       {doctor.name}
                     </h2>
                     <ul className='flex flex-wrap gap-2'>
-                      {doctor.UserSpecialities.map(({ speciality }) => (
-                        <li key={speciality.name}>
+                      {doctor.specialities.map(({ name }) => (
+                        <li key={name}>
                           <Badge
                             className='text-xs font-semibold capitalize'
                             variant='outline'>
-                            {speciality.name.toLowerCase()}
+                            {name.toLowerCase()}
                           </Badge>
                         </li>
                       ))}
@@ -387,10 +312,10 @@ export default function Component(props: {
                     {doctor.experience} Years
                   </Badge>
                 </div>
-                <Button asChild className='mt-4 block w-full cursor-pointer'>
+                <Button className='mt-4 block w-full cursor-pointer' asChild>
                   <Link
-                    className='text-center'
-                    href={`/doctors/appointments/${doctor.id}`}>
+                    href={`/doctors/appointments/${doctor.id}`}
+                    className='text-center'>
                     Get Appointment
                   </Link>
                 </Button>
@@ -401,5 +326,79 @@ export default function Component(props: {
       </ul>
       <Footer />
     </div>
+  );
+}
+
+export function TableCellViewer(props: { item: Doctor }) {
+  const isMobile = useIsMobile();
+
+  const { handleSubmit, pending } = useHookForm(
+    handler,
+    updateSpeciality.bind(null, props.item.id) as (
+      data: unknown
+    ) => Promise<unknown>,
+    true
+  );
+
+  const form = useForm({
+    defaultValues: { name: String() },
+    resolver: zodResolver(nameSchema)
+  });
+
+  return (
+    <Drawer direction={isMobile ? 'bottom' : 'right'}>
+      <DrawerTrigger onClick={e => e.currentTarget.blur()} asChild>
+        <Button className='text-foreground px-0' variant='link'>
+          {props.item.id}
+        </Button>
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader className='gap-1'>
+          <DrawerTitle>Speciality</DrawerTitle>
+          <DrawerDescription>
+            You can change the name for the selected speciality
+          </DrawerDescription>
+        </DrawerHeader>
+        <div className='flex flex-col gap-4 overflow-y-auto px-4 text-sm'>
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(handleSubmit)}
+              className='space-y-2'
+              id='speciality-form'>
+              <FormField
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Speciality</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder='Physician'
+                        className='capitalize'
+                        type='name'
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+                control={form.control}
+                name='name'
+              />
+            </form>
+          </Form>
+        </div>
+        <DrawerFooter>
+          <Button
+            className='cursor-pointer'
+            form='speciality-form'
+            disabled={pending}
+            type='submit'>
+            {pending ? 'Saving...' : 'Save'}
+          </Button>
+          <DrawerClose asChild>
+            <Button variant='outline'>Done</Button>
+          </DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   );
 }

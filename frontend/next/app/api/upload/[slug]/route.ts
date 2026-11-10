@@ -1,9 +1,9 @@
+import { NextResponse } from 'next/server';
 import { readFile } from 'fs/promises';
 import mime from 'mime';
-import { NextResponse } from 'next/server';
 import path from 'path';
 
-import { HTTP_STATUS, DIRECTORIES, HTTP_MESSAGES } from '@/lib/constants';
+import { HTTP_MESSAGES, HTTP_STATUS, DIRECTORIES } from '@/lib/constants';
 
 const dir = path.join(process.cwd(), DIRECTORIES.PUBLIC as string);
 
@@ -18,8 +18,8 @@ export async function GET(
 
     return new Response(new Uint8Array(buffer), {
       headers: new Headers({
-        'Content-Disposition': `inline; filename="${slug}"`,
-        'Content-Type': mime.getType(file) || 'application/octet-stream'
+        'Content-Type': mime.getType(file) || 'application/octet-stream',
+        'Content-Disposition': `inline; filename="${slug}"`
       }),
       status: HTTP_STATUS.OK as number
     });

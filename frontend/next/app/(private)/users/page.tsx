@@ -1,9 +1,9 @@
 import { User } from 'next-auth';
 
+import { getMonthlyUserData, getDashboardCards } from '@/actions/dashboard';
 import Component from '@/app/(private)/users/component';
-import { auth } from '@/auth';
-import { getDashboardCards, getMonthlyUserData } from '@/lib/actions';
 import prisma from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export default async function Page() {
   const [session, users, cardsData, chartsData] = await Promise.all([
@@ -15,12 +15,12 @@ export default async function Page() {
 
   return (
     <Component
-      cardsData={cardsData}
       chartConfig={{ users: { color: 'var(--primary)', label: 'Users' } }}
-      chartData={chartsData}
+      users={users.filter(user => user.email !== session?.user?.email)}
       key={users.map(u => u.updatedAt).toString()}
       user={session?.user as User}
-      users={users.filter(user => user.email !== session?.user?.email)}
+      chartData={chartsData}
+      cardsData={cardsData}
     />
   );
 }

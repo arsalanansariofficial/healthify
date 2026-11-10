@@ -1,34 +1,34 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { User } from '@prisma/client';
-import { useForm, useWatch } from 'react-hook-form';
-import ReactMarkdown from 'react-markdown';
+import { useWatch, useForm } from 'react-hook-form';
 import rehypeHighlight from 'rehype-highlight';
+import ReactMarkdown from 'react-markdown';
+import { User } from '@prisma/client';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'sonner';
 
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
   CardHeader,
   CardAction,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
-import { Form, FormItem, FormField, FormControl } from '@/components/ui/form';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TabsContent, TabsTrigger, TabsList, Tabs } from '@/components/ui/tabs';
+import { FormControl, FormField, FormItem, Form } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
+import handler from '@/components/display-toast';
+import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
-import { updateBio } from '@/lib/actions';
+import { updateBio } from '@/actions/user';
 import { bioSchema } from '@/lib/schemas';
 import { getDate } from '@/lib/utils';
 
 export default function Component({
   user
 }: {
-  user: Pick<User, 'id' | 'bio' | 'name'>;
+  user: Pick<User, 'name' | 'bio' | 'id'>;
 }) {
   const { handleSubmit } = useHookForm(
     handler,
@@ -53,7 +53,7 @@ export default function Component({
   const { bio } = useWatch({ control: userForm.control });
 
   return (
-    <Tabs className='h-full' defaultValue='write'>
+    <Tabs defaultValue='write' className='h-full'>
       <Card>
         <CardHeader>
           <CardTitle>{user.name}</CardTitle>
@@ -67,8 +67,8 @@ export default function Component({
           </TabsList>
           <CardAction>
             <Button
-              className='cursor-pointer'
               disabled={userForm.formState.isSubmitting}
+              className='cursor-pointer'
               form='bio-form'
               type='submit'>
               {userForm.formState.isSubmitting ? 'Saving...' : 'Save'}
@@ -78,13 +78,11 @@ export default function Component({
       </Card>
       <Form {...userForm}>
         <form
+          onSubmit={userForm.handleSubmit(handleSubmit, onError)}
           className='h-full space-y-2'
-          id='bio-form'
-          onSubmit={userForm.handleSubmit(handleSubmit, onError)}>
+          id='bio-form'>
           <TabsContent className='h-full' value='write'>
             <FormField
-              control={userForm.control}
-              name='bio'
               render={({ field }) => (
                 <FormItem className='h-full'>
                   <FormControl className='h-full'>
@@ -96,6 +94,8 @@ export default function Component({
                   </FormControl>
                 </FormItem>
               )}
+              control={userForm.control}
+              name='bio'
             />
           </TabsContent>
           <TabsContent

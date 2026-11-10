@@ -1,110 +1,163 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Speciality, TimeSlot, User as Doctor } from '@prisma/client';
 import { IconDotsVertical } from '@tabler/icons-react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ColumnDef } from '@tanstack/react-table';
-import { User } from 'next-auth';
-import Link from 'next/link';
+import { Speciality } from '@prisma/client';
 import { useForm } from 'react-hook-form';
+import { User } from 'next-auth';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { DragHandle, DataTable } from '@/components/ui/data-table';
 import {
-  Drawer,
-  DrawerClose,
-  DrawerTitle,
-  DrawerFooter,
-  DrawerHeader,
+  DrawerDescription,
   DrawerTrigger,
   DrawerContent,
-  DrawerDescription
+  DrawerFooter,
+  DrawerHeader,
+  DrawerClose,
+  DrawerTitle,
+  Drawer
 } from '@/components/ui/drawer';
 import {
-  DropdownMenu,
-  DropdownMenuItem,
   DropdownMenuContent,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  DropdownMenuItem,
+  DropdownMenu
 } from '@/components/ui/dropdown-menu';
 import {
-  Form,
-  FormItem,
+  FormControl,
+  FormMessage,
   FormField,
   FormLabel,
-  FormControl,
-  FormMessage
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import useHookForm from '@/hooks/use-hook-form';
-import { useIsMobile } from '@/hooks/use-mobile';
 import {
+  deleteSpecialities,
   deleteSpeciality,
-  updateSpeciality,
-  deleteSpecialities
-} from '@/lib/actions';
+  updateSpeciality
+} from '@/actions/speciality';
+import { DragHandle, DataTable } from '@/components/ui/data-table';
+import { hasPermission, catchErrors } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import handler from '@/components/display-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Button } from '@/components/ui/button';
+import useHookForm from '@/hooks/use-hook-form';
+import { Input } from '@/components/ui/input';
 import { MESSAGES } from '@/lib/constants';
 import { nameSchema } from '@/lib/schemas';
-import { catchErrors, hasPermission } from '@/lib/utils';
+import Footer from '@/components/footer';
 
-function Menu({
-  id,
-  ids,
-  isHeader = false
-}: {
-  id?: string;
-  ids?: string[];
-  isHeader: boolean;
+export default function Component(props: {
+  specialities: Speciality[];
+  user: User;
 }) {
-  const menuTrigger = (
-    <DropdownMenuTrigger asChild>
-      <Button
-        className='data-[state=open]:bg-muted text-muted-foreground flex size-8'
-        size='icon'
-        variant='ghost'>
-        <IconDotsVertical />
-        <span className='sr-only'>Open menu</span>
-      </Button>
-    </DropdownMenuTrigger>
-  );
-
   return (
-    <DropdownMenu>
-      {!isHeader && menuTrigger}
-      {ids && ids.length > 0 && isHeader && menuTrigger}
-      <DropdownMenuContent align='end' className='w-32'>
-        <DropdownMenuItem
-          onClick={async () => {
-            if (!isHeader)
-              toast.promise(deleteSpeciality(id as string), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                loading: 'Deleting speciality',
-                position: 'top-center',
-                success: MESSAGES.SPECIALITY.DELETED
-              });
-
-            if (isHeader)
-              toast.promise(deleteSpecialities(ids as string[]), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                loading: 'Deleting specialities',
-                position: 'top-center',
-                success: MESSAGES.SPECIALITY.BULK_DELETED
-              });
-          }}
-          variant='destructive'>
-          Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
+      {hasPermission(props.user.permissions, 'view:specialities') && (
+        <DataTable
+          columns={
+            [
+              {
+                cell: ({ row }) =>
+                  hasPermission(
+                    props.user.permissions,
+                    'update:specialities'
+                  ) && <DragHandle id={row.original.id} />,
+                id: 'drag'
+              },
+              {
+                header: ({ table }) =>
+                  hasPermission(
+                    props.user.permissions,
+                    'update:specialities'
+                  ) && (
+                    <Checkbox
+                      checked={
+                        table.getIsAllPageRowsSelected() ||
+                        (table.getIsSomePageRowsSelected() && 'indeterminate')
+                      }
+                      onCheckedChange={value =>
+                        table.toggleAllPageRowsSelected(Boolean(value))
+                      }
+                      aria-label='Select all'
+                    />
+                  ),
+                cell: ({ row }) =>
+                  hasPermission(
+                    props.user.permissions,
+                    'update:specialities'
+                  ) && (
+                    <Checkbox
+                      onCheckedChange={value =>
+                        row.toggleSelected(Boolean(value))
+                      }
+                      checked={row.getIsSelected()}
+                      aria-label='Select row'
+                    />
+                  ),
+                enableSorting: false,
+                enableHiding: false,
+                id: 'select'
+              },
+              {
+                cell: ({ row }) =>
+                  hasPermission(props.user.permissions, 'update:speciality') ? (
+                    <TableCellViewer item={row.original} key={Date.now()} />
+                  ) : (
+                    <span>{row.original.name}</span>
+                  ),
+                accessorKey: 'id',
+                header: 'Id',
+                id: 'id'
+              },
+              {
+                cell: ({ row }) => (
+                  <span className='capitalize'>{row.original.name}</span>
+                ),
+                accessorKey: 'name',
+                enableHiding: false,
+                header: 'Name',
+                id: 'name'
+              },
+              {
+                cell: ({ row }) =>
+                  hasPermission(
+                    props.user.permissions,
+                    'update:specialities'
+                  ) && (
+                    <Menu
+                      id={row.original.id.toString()}
+                      user={props.user}
+                      isHeader={false}
+                    />
+                  ),
+                header: ({ table }) => (
+                  <Menu
+                    ids={table
+                      .getSelectedRowModel()
+                      .rows.map(r => r.original.id.toString())}
+                    user={props.user}
+                    isHeader={true}
+                  />
+                ),
+                id: 'actions'
+              }
+            ] as ColumnDef<Speciality>[]
+          }
+          button={
+            <Button asChild>
+              <Link href='/specialities/add'>Add</Link>
+            </Button>
+          }
+          filterConfig={[{ placeholder: 'Name', id: 'name' }]}
+          data={props.specialities}
+        />
+      )}
+      <Footer />
+    </div>
   );
 }
 
@@ -126,7 +179,7 @@ export function TableCellViewer(props: { item: Speciality }) {
 
   return (
     <Drawer direction={isMobile ? 'bottom' : 'right'}>
-      <DrawerTrigger asChild onClick={e => e.currentTarget.blur()}>
+      <DrawerTrigger onClick={e => e.currentTarget.blur()} asChild>
         <Button className='text-foreground px-0' variant='link'>
           {props.item.id.slice(-5)}
         </Button>
@@ -141,12 +194,10 @@ export function TableCellViewer(props: { item: Speciality }) {
         <div className='flex flex-col gap-4 overflow-y-auto px-4 text-sm'>
           <Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='speciality-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='speciality-form'>
               <FormField
-                control={form.control}
-                name='name'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Speciality</FormLabel>
@@ -156,6 +207,8 @@ export function TableCellViewer(props: { item: Speciality }) {
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='name'
               />
             </form>
           </Form>
@@ -163,8 +216,8 @@ export function TableCellViewer(props: { item: Speciality }) {
         <DrawerFooter>
           <Button
             className='cursor-pointer'
-            disabled={pending}
             form='speciality-form'
+            disabled={pending}
             type='submit'>
             {pending ? 'Saving...' : 'Save'}
           </Button>
@@ -177,93 +230,68 @@ export function TableCellViewer(props: { item: Speciality }) {
   );
 }
 
-export default function Component(props: {
+function Menu({
+  isHeader = false,
+  user,
+  ids,
+  id
+}: {
+  isHeader: boolean;
+  ids?: string[];
+  id?: string;
   user: User;
-  specialities: Speciality[];
-  doctors: (Doctor & {
-    timings: TimeSlot[];
-    UserSpecialities: { speciality: { name: string } }[];
-  })[];
 }) {
+  const menuTrigger = (
+    <DropdownMenuTrigger asChild>
+      <Button
+        className='data-[state=open]:bg-muted text-muted-foreground flex size-8'
+        variant='ghost'
+        size='icon'>
+        <IconDotsVertical />
+        <span className='sr-only'>Open menu</span>
+      </Button>
+    </DropdownMenuTrigger>
+  );
+
   return (
-    <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
-      {hasPermission(props.user.permissions, 'view:specialities') && (
-        <DataTable
-          button={
-            <Button asChild>
-              <Link href='/specialities/add'>Add</Link>
-            </Button>
-          }
-          columns={
-            [
-              {
-                cell: ({ row }) => <DragHandle id={row.original.id} />,
-                id: 'drag'
-              },
-              {
-                cell: ({ row }) => (
-                  <Checkbox
-                    aria-label='Select row'
-                    checked={row.getIsSelected()}
-                    onCheckedChange={value =>
-                      row.toggleSelected(Boolean(value))
-                    }
-                  />
-                ),
-                enableHiding: false,
-                enableSorting: false,
-                header: ({ table }) => (
-                  <Checkbox
-                    aria-label='Select all'
-                    checked={
-                      table.getIsAllPageRowsSelected() ||
-                      (table.getIsSomePageRowsSelected() && 'indeterminate')
-                    }
-                    onCheckedChange={value =>
-                      table.toggleAllPageRowsSelected(Boolean(value))
-                    }
-                  />
-                ),
-                id: 'select'
-              },
-              {
-                accessorKey: 'id',
-                cell: ({ row }) => (
-                  <TableCellViewer item={row.original} key={Date.now()} />
-                ),
-                header: 'Id',
-                id: 'id'
-              },
-              {
-                accessorKey: 'name',
-                cell: ({ row }) => (
-                  <span className='capitalize'>{row.original.name}</span>
-                ),
-                enableHiding: false,
-                header: 'Name',
-                id: 'name'
-              },
-              {
-                cell: ({ row }) => (
-                  <Menu id={row.original.id.toString()} isHeader={false} />
-                ),
-                header: ({ table }) => (
-                  <Menu
-                    ids={table
-                      .getSelectedRowModel()
-                      .rows.map(r => r.original.id.toString())}
-                    isHeader={true}
-                  />
-                ),
-                id: 'actions'
-              }
-            ] as ColumnDef<Speciality>[]
-          }
-          data={props.specialities}
-          filterConfig={[{ id: 'name', placeholder: 'Name' }]}
-        />
-      )}
-      <Footer />
-    </div>
+    <DropdownMenu>
+      {!isHeader && menuTrigger}
+      {ids && ids.length > 0 && isHeader && menuTrigger}
+      <DropdownMenuContent className='w-32' align='end'>
+        <DropdownMenuItem
+          onClick={async () => {
+            if (
+              !isHeader &&
+              hasPermission(user.permissions, 'delete:speciality')
+            )
+              toast.promise(deleteSpeciality(id as string), {
+                error(error) {
+                  const { message } = catchErrors(error as Error);
+                  return <span className='text-destructive'>{message}</span>;
+                },
+                success: MESSAGES.SPECIALITY.DELETED,
+                loading: 'Deleting speciality',
+                position: 'top-center'
+              });
+
+            if (
+              isHeader &&
+              hasPermission(user.permissions, 'delte:specialities')
+            )
+              toast.promise(deleteSpecialities(ids as string[]), {
+                error(error) {
+                  const { message } = catchErrors(error as Error);
+                  return <span className='text-destructive'>{message}</span>;
+                },
+                success: MESSAGES.SPECIALITY.BULK_DELETED,
+                loading: 'Deleting specialities',
+                position: 'top-center'
+              });
+          }}
+          variant='destructive'>
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

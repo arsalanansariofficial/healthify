@@ -1,19 +1,35 @@
-import { cva, type VariantProps } from 'class-variance-authority';
+import { type VariantProps, cva } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 
 const emptyMediaVariants = cva(
   'flex shrink-0 items-center justify-center mb-2 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
-    defaultVariants: { variant: 'default' },
     variants: {
       variant: {
-        default: 'bg-transparent',
-        icon: "bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-6"
+        icon: "bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-6",
+        default: 'bg-transparent'
       }
-    }
+    },
+    defaultVariants: { variant: 'default' }
   }
 );
+
+export function EmptyDescription({
+  className,
+  ...props
+}: React.ComponentProps<'p'>) {
+  return (
+    <div
+      {...props}
+      className={cn(
+        'text-muted-foreground [&>a:hover]:text-primary text-sm/relaxed [&>a]:underline [&>a]:underline-offset-4',
+        className
+      )}
+      data-slot='empty-description'
+    />
+  );
+}
 
 export function Empty({ className, ...props }: React.ComponentProps<'div'>) {
   return (
@@ -24,6 +40,37 @@ export function Empty({ className, ...props }: React.ComponentProps<'div'>) {
         className
       )}
       data-slot='empty'
+    />
+  );
+}
+
+export function EmptyMedia({
+  variant = 'default',
+  className,
+  ...props
+}: VariantProps<typeof emptyMediaVariants> & React.ComponentProps<'div'>) {
+  return (
+    <div
+      {...props}
+      className={cn(emptyMediaVariants({ className, variant }))}
+      data-slot='empty-icon'
+      data-variant={variant}
+    />
+  );
+}
+
+export function EmptyContent({
+  className,
+  ...props
+}: React.ComponentProps<'div'>) {
+  return (
+    <div
+      {...props}
+      className={cn(
+        'flex w-full max-w-sm min-w-0 flex-col items-center gap-4 text-sm text-balance',
+        className
+      )}
+      data-slot='empty-content'
     />
   );
 }
@@ -44,21 +91,6 @@ export function EmptyHeader({
   );
 }
 
-export function EmptyMedia({
-  className,
-  variant = 'default',
-  ...props
-}: React.ComponentProps<'div'> & VariantProps<typeof emptyMediaVariants>) {
-  return (
-    <div
-      {...props}
-      className={cn(emptyMediaVariants({ className, variant }))}
-      data-slot='empty-icon'
-      data-variant={variant}
-    />
-  );
-}
-
 export function EmptyTitle({
   className,
   ...props
@@ -68,38 +100,6 @@ export function EmptyTitle({
       {...props}
       className={cn('text-lg font-medium tracking-tight', className)}
       data-slot='empty-title'
-    />
-  );
-}
-
-export function EmptyDescription({
-  className,
-  ...props
-}: React.ComponentProps<'p'>) {
-  return (
-    <div
-      {...props}
-      className={cn(
-        'text-muted-foreground [&>a:hover]:text-primary text-sm/relaxed [&>a]:underline [&>a]:underline-offset-4',
-        className
-      )}
-      data-slot='empty-description'
-    />
-  );
-}
-
-export function EmptyContent({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
-  return (
-    <div
-      {...props}
-      className={cn(
-        'flex w-full max-w-sm min-w-0 flex-col items-center gap-4 text-sm text-balance',
-        className
-      )}
-      data-slot='empty-content'
     />
   );
 }

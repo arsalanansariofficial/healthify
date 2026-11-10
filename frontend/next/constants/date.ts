@@ -10,13 +10,6 @@ export const DATES = {
     { label: 'Friday', value: 'friday' },
     { label: 'Saturday', value: 'saturday' }
   ] as const,
-  DAYS_IN_MONTH: env('DAYS_IN_MONTH', 30),
-  DAYS_IN_YEAR: env('DAYS_IN_YEAR', 365),
-  EXPIRES_AT: env('EXPIRES_AT', 3600),
-  MAX_DATE: env('MAX_DATE', new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)),
-
-  MIN_DATE: env('MIN_DATE', new Date()),
-
   MONTHS: [
     'Jan',
     'Feb',
@@ -30,5 +23,12 @@ export const DATES = {
     'Oct',
     'Nov',
     'Dec'
-  ] as const
+  ] as const,
+  MAX_DATE: env('MAX_DATE', new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)),
+  DAYS_IN_MONTH: env('DAYS_IN_MONTH', 30),
+  DAYS_IN_YEAR: env('DAYS_IN_YEAR', 365),
+
+  MIN_DATE: env('MIN_DATE', new Date()),
+
+  EXPIRES_AT: env('EXPIRES_AT', 3600)
 };

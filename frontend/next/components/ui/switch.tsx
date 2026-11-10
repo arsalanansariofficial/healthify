@@ -1,6 +1,6 @@
 'use client';
 
-import { Root, Thumb } from '@radix-ui/react-switch';
+import { Thumb, Root } from '@radix-ui/react-switch';
 
 import { cn } from '@/lib/utils';
 

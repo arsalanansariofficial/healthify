@@ -2,11 +2,11 @@ import { formatTime, getDate } from '@/lib/utils';
 
 type Props = {
   data: {
+    patientName: string;
+    doctorName: string;
+    duration: string;
     date: string;
     time: string;
-    duration: string;
-    doctorName: string;
-    patientName: string;
   };
 };
 

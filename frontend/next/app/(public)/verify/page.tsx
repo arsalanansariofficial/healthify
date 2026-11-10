@@ -1,10 +1,32 @@
-import Link from 'next/link';
 import { Suspense } from 'react';
+import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
-import { verifyToken } from '@/lib/actions';
+import { verifyToken } from '@/actions/user';
 import { ROUTES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+
+export default async function Page({
+  searchParams
+}: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  const { token } = await searchParams;
+
+  if (!token)
+    return (
+      <section className='space-y-4 text-center'>
+        <p className='text-destructive font-semibold'>
+          Missing verification token!
+        </p>
+        <Button>
+          <Link href={ROUTES.HOME}>Home</Link>
+        </Button>
+      </section>
+    );
+
+  return <Verify token={token} />;
+}
 
 async function Verify({ token }: { token: string }) {
   const { message, success } = await verifyToken(token);
@@ -30,26 +52,4 @@ async function Verify({ token }: { token: string }) {
       </section>
     </Suspense>
   );
-}
-
-export default async function Page({
-  searchParams
-}: {
-  searchParams: Promise<{ token?: string }>;
-}) {
-  const { token } = await searchParams;
-
-  if (!token)
-    return (
-      <section className='space-y-4 text-center'>
-        <p className='text-destructive font-semibold'>
-          Missing verification token!
-        </p>
-        <Button>
-          <Link href={ROUTES.HOME}>Home</Link>
-        </Button>
-      </section>
-    );
-
-  return <Verify token={token} />;
 }

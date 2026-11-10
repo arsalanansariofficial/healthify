@@ -4,74 +4,65 @@ import { Command as CommandPrimitive } from 'cmdk';
 import { SearchIcon } from 'lucide-react';
 
 import {
-  Dialog,
-  DialogTitle,
-  DialogHeader,
+  DialogDescription,
   DialogContent,
-  DialogDescription
+  DialogHeader,
+  DialogTitle,
+  Dialog
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
-type CommandProps = React.ComponentProps<typeof CommandPrimitive>;
-type CommandListProps = React.ComponentProps<typeof CommandPrimitive.List>;
-type CommandItemProps = React.ComponentProps<typeof CommandPrimitive.Item>;
-type CommandInputProps = React.ComponentProps<typeof CommandPrimitive.Input>;
-type CommandEmptyProps = React.ComponentProps<typeof CommandPrimitive.Empty>;
-type CommandGroupProps = React.ComponentProps<typeof CommandPrimitive.Group>;
-
+type CommandDialogProps = {
+  showCloseButton?: boolean;
+  description?: string;
+  className?: string;
+  title?: string;
+} & React.ComponentProps<typeof Dialog>;
 type CommandSeparatorProps = React.ComponentProps<
   typeof CommandPrimitive.Separator
 >;
+type CommandInputProps = React.ComponentProps<typeof CommandPrimitive.Input>;
+type CommandEmptyProps = React.ComponentProps<typeof CommandPrimitive.Empty>;
+type CommandGroupProps = React.ComponentProps<typeof CommandPrimitive.Group>;
+type CommandListProps = React.ComponentProps<typeof CommandPrimitive.List>;
 
-type CommandDialogProps = React.ComponentProps<typeof Dialog> & {
-  title?: string;
-  description?: string;
-  className?: string;
-  showCloseButton?: boolean;
-};
+type CommandItemProps = React.ComponentProps<typeof CommandPrimitive.Item>;
 
-export function CommandEmpty(props: CommandEmptyProps) {
+type CommandProps = React.ComponentProps<typeof CommandPrimitive>;
+
+export function CommandDialog(props: CommandDialogProps) {
+  const {
+    description = 'Search for a command to run...',
+    title = 'Command Palette',
+    showCloseButton = true
+  } = props;
+
   return (
-    <CommandPrimitive.Empty
-      {...props}
-      className='py-6 text-center text-sm'
-      data-slot='command-empty'
-    />
+    <Dialog {...props}>
+      <DialogHeader className='sr-only'>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
+      </DialogHeader>
+      <DialogContent
+        className={cn('overflow-hidden p-0', props.className)}
+        showCloseButton={showCloseButton}>
+        <Command className='[&_[cmdk-group-heading]]:text-muted-foreground **:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5'>
+          {props.children}
+        </Command>
+      </DialogContent>
+    </Dialog>
   );
 }
 
-export function CommandSeparator(props: CommandSeparatorProps) {
+export function CommandItem(props: CommandItemProps) {
   return (
-    <CommandPrimitive.Separator
-      {...props}
-      className={cn('bg-border -mx-1 h-px', props.className)}
-      data-slot='command-separator'
-    />
-  );
-}
-
-export function CommandShortcut(props: React.ComponentProps<'span'>) {
-  return (
-    <span
+    <CommandPrimitive.Item
       {...props}
       className={cn(
-        'text-muted-foreground ml-auto text-xs tracking-widest',
+        "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         props.className
       )}
-      data-slot='command-shortcut'
-    />
-  );
-}
-
-export function CommandList(props: CommandListProps) {
-  return (
-    <CommandPrimitive.List
-      {...props}
-      className={cn(
-        'max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto',
-        props.className
-      )}
-      data-slot='command-list'
+      data-slot='command-item'
     />
   );
 }
@@ -107,19 +98,6 @@ export function CommandGroup(props: CommandGroupProps) {
   );
 }
 
-export function CommandItem(props: CommandItemProps) {
-  return (
-    <CommandPrimitive.Item
-      {...props}
-      className={cn(
-        "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        props.className
-      )}
-      data-slot='command-item'
-    />
-  );
-}
-
 export function Command(props: CommandProps) {
   return (
     <CommandPrimitive
@@ -133,26 +111,48 @@ export function Command(props: CommandProps) {
   );
 }
 
-export function CommandDialog(props: CommandDialogProps) {
-  const {
-    description = 'Search for a command to run...',
-    showCloseButton = true,
-    title = 'Command Palette'
-  } = props;
-
+export function CommandList(props: CommandListProps) {
   return (
-    <Dialog {...props}>
-      <DialogHeader className='sr-only'>
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
-      <DialogContent
-        className={cn('overflow-hidden p-0', props.className)}
-        showCloseButton={showCloseButton}>
-        <Command className='[&_[cmdk-group-heading]]:text-muted-foreground **:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5'>
-          {props.children}
-        </Command>
-      </DialogContent>
-    </Dialog>
+    <CommandPrimitive.List
+      {...props}
+      className={cn(
+        'max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto',
+        props.className
+      )}
+      data-slot='command-list'
+    />
+  );
+}
+
+export function CommandShortcut(props: React.ComponentProps<'span'>) {
+  return (
+    <span
+      {...props}
+      className={cn(
+        'text-muted-foreground ml-auto text-xs tracking-widest',
+        props.className
+      )}
+      data-slot='command-shortcut'
+    />
+  );
+}
+
+export function CommandSeparator(props: CommandSeparatorProps) {
+  return (
+    <CommandPrimitive.Separator
+      {...props}
+      className={cn('bg-border -mx-1 h-px', props.className)}
+      data-slot='command-separator'
+    />
+  );
+}
+
+export function CommandEmpty(props: CommandEmptyProps) {
+  return (
+    <CommandPrimitive.Empty
+      {...props}
+      className='py-6 text-center text-sm'
+      data-slot='command-empty'
+    />
   );
 }

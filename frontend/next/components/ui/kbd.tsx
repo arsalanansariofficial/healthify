@@ -1,15 +1,5 @@
 import { cn } from '@/lib/utils';
 
-export function KbdGroup({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <kbd
-      {...props}
-      className={cn('inline-flex items-center gap-1', className)}
-      data-slot='kbd-group'
-    />
-  );
-}
-
 export function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
   return (
     <kbd
@@ -21,6 +11,16 @@ export function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
         className
       )}
       data-slot='kbd'
+    />
+  );
+}
+
+export function KbdGroup({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <kbd
+      {...props}
+      className={cn('inline-flex items-center gap-1', className)}
+      data-slot='kbd-group'
     />
   );
 }

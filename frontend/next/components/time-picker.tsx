@@ -1,23 +1,23 @@
 'use client';
 
-import { format, parse, setHours, setMinutes } from 'date-fns';
+import { setMinutes, setHours, format, parse } from 'date-fns';
 import { useCallback, useMemo } from 'react';
 
 import {
-  Select,
-  SelectItem,
-  SelectValue,
   SelectContent,
-  SelectTrigger
+  SelectTrigger,
+  SelectValue,
+  SelectItem,
+  Select
 } from '@/components/ui/select';
 
 type Props = {
-  label?: string;
-  value: string | undefined;
   onChange: (value: string) => void;
+  value: undefined | string;
+  label?: string;
 };
 
-export function TimePicker({ label, onChange, value }: Props) {
+export function TimePicker({ onChange, label, value }: Props) {
   const date = useMemo(() => {
     if (!value) return new Date(2024, 0, 1, 12, 0, 0);
     return parse(value, 'HH:mm:ss', new Date());
@@ -66,7 +66,7 @@ export function TimePicker({ label, onChange, value }: Props) {
           </SelectTrigger>
           <SelectContent>
             {hourOptions.map(h => (
-              <SelectItem key={h} value={h}>
+              <SelectItem value={h} key={h}>
                 {h}
               </SelectItem>
             ))}
@@ -80,7 +80,7 @@ export function TimePicker({ label, onChange, value }: Props) {
           </SelectTrigger>
           <SelectContent className='max-h-64'>
             {minuteOptions.map(m => (
-              <SelectItem key={m} value={m}>
+              <SelectItem value={m} key={m}>
                 {m}
               </SelectItem>
             ))}

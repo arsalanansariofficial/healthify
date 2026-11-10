@@ -1,57 +1,58 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Day, TimeSlot, User } from '@prisma/client';
-import { CalendarIcon } from 'lucide-react';
+import { TimeSlot, User, Day } from '@prisma/client';
+import { isBefore, isAfter, format } from 'date-fns';
+import { useWatch, useForm } from 'react-hook-form';
 import { User as AuthUser } from 'next-auth';
-import { useForm } from 'react-hook-form';
+import { CalendarIcon } from 'lucide-react';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  Form,
-  FormItem,
+  FormControl,
+  FormMessage,
   FormField,
   FormLabel,
-  FormControl,
-  FormMessage
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger
-} from '@/components/ui/popover';
-import {
-  Select,
-  SelectItem,
-  SelectValue,
   SelectContent,
-  SelectTrigger
+  SelectTrigger,
+  SelectValue,
+  SelectItem,
+  Select
 } from '@/components/ui/select';
+import {
+  PopoverContent,
+  PopoverTrigger,
+  Popover
+} from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import { Textarea } from '@/components/ui/textarea';
-import useHookForm from '@/hooks/use-hook-form';
-import { getAppointment } from '@/lib/actions';
-import { DATES } from '@/lib/constants';
 import { appointmentSchema } from '@/lib/schemas';
 import { formatTime, getDate } from '@/lib/utils';
+import handler from '@/components/display-toast';
+import { getAppointment } from '@/actions/user';
+import { Button } from '@/components/ui/button';
+import useHookForm from '@/hooks/use-hook-form';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import Footer from '@/components/footer';
+import { DATES } from '@/constants/date';
 
 export default function Component({
   doctor,
   user
 }: {
-  doctor: User & { timings: TimeSlot[] };
+  doctor: { timings: TimeSlot[] } & User;
   user: AuthUser;
 }) {
   const { handleSubmit, pending } = useHookForm(
@@ -61,16 +62,19 @@ export default function Component({
 
   const form = useForm({
     defaultValues: {
-      city: user.city || String(),
-      date: new Date(),
+      doctor: doctor.name as string,
       email: user.email || String(),
+      phone: user.phone || String(),
+      city: user.city || String(),
       name: user.name || String(),
       notes: String(),
-      phone: user.phone || String(),
       time: String()
     },
     resolver: zodResolver(appointmentSchema)
   });
+
+  const formState = useWatch({ control: form.control });
+  const selectedSlot = doctor.timings.find(t => t.id === formState.time);
 
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
@@ -84,41 +88,39 @@ export default function Component({
         <CardContent>
           <Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='appointment-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='appointment-form'>
               <div className='space-y-2'>
                 <Label htmlFor='doctor-name'>Doctor</Label>
                 <Input
+                  value={doctor.name as string}
+                  placeholder='Gwen Tennyson'
                   className='capitalize'
                   name='doctor-name'
-                  placeholder='Gwen Tennyson'
-                  readOnly
                   type='text'
-                  value={doctor.name as string}
+                  readOnly
                 />
               </div>
               <FormField
-                control={form.control}
-                name='name'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Name</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        className='capitalize'
                         placeholder='Gwen Tennyson'
+                        className='capitalize'
                         type='text'
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='name'
               />
               <FormField
-                control={form.control}
-                name='email'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Email</FormLabel>
@@ -132,10 +134,10 @@ export default function Component({
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='email'
               />
               <FormField
-                control={form.control}
-                name='phone'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Phone</FormLabel>
@@ -149,28 +151,28 @@ export default function Component({
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='phone'
               />
               <FormField
-                control={form.control}
-                name='city'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>City</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        className='capitalize'
                         placeholder='Moradabad'
+                        className='capitalize'
                         type='text'
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='city'
               />
               <FormField
-                control={form.control}
-                name='date'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Date</FormLabel>
@@ -189,20 +191,38 @@ export default function Component({
                         </PopoverTrigger>
                         <PopoverContent className='w-auto p-0'>
                           <Calendar
-                            disabled={date =>
-                              !doctor.daysOfVisit.includes(
-                                date.toLocaleDateString('en-US', {
-                                  weekday: 'long'
-                                }) as Day
-                              )
-                            }
-                            hidden={{
-                              after: DATES.MAX_DATE as Date,
-                              before: DATES.MIN_DATE as Date
+                            disabled={date => {
+                              const weekDay = format(
+                                date,
+                                'EEEE'
+                              ).toLowerCase() as Day;
+                              const selectedDay = selectedSlot?.day;
+
+                              const maxOffset = isAfter(
+                                date,
+                                DATES.MAX_DATE as Date
+                              );
+                              const minOffset = isBefore(date, new Date());
+
+                              if (selectedDay)
+                                return (
+                                  weekDay !== selectedDay ||
+                                  minOffset ||
+                                  maxOffset
+                                );
+
+                              return (
+                                !doctor.timings
+                                  .map(t => t.day)
+                                  .includes(weekDay) ||
+                                minOffset ||
+                                maxOffset ||
+                                !selectedDay
+                              );
                             }}
-                            mode='single'
                             onSelect={field.onChange}
                             selected={field.value}
+                            mode='single'
                           />
                         </PopoverContent>
                       </Popover>
@@ -210,10 +230,10 @@ export default function Component({
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='date'
               />
               <FormField
-                control={form.control}
-                name='time'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Time</FormLabel>
@@ -226,9 +246,9 @@ export default function Component({
                           {doctor.timings.map(time => (
                             <SelectItem
                               className='capitalize'
-                              key={time.id}
-                              value={time.id}>
-                              {formatTime(time.time)}
+                              value={time.id}
+                              key={time.id}>
+                              {formatTime(time.time)} <i>{time.day}</i>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -237,10 +257,10 @@ export default function Component({
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='time'
               />
               <FormField
-                control={form.control}
-                name='notes'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Notes</FormLabel>
@@ -254,12 +274,14 @@ export default function Component({
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='notes'
               />
             </form>
           </Form>
         </CardContent>
         <CardFooter>
-          <Button disabled={pending} form='appointment-form' type='submit'>
+          <Button form='appointment-form' disabled={pending} type='submit'>
             {pending ? 'Saving...' : 'Save'}
           </Button>
         </CardFooter>

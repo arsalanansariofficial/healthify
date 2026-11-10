@@ -1,36 +1,36 @@
 'use client';
 
-import { Check, ChevronsUpDown, X } from 'lucide-react';
-import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useCallback, useEffect, useState, useMemo, useRef } from 'react';
+import { ChevronsUpDown, Check, X } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
-  Command,
+  CommandEmpty,
+  CommandInput,
   CommandItem,
   CommandList,
-  CommandEmpty,
-  CommandInput
+  Command
 } from '@/components/ui/command';
 import {
-  Popover,
   PopoverContent,
-  PopoverTrigger
+  PopoverTrigger,
+  Popover
 } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 type MultiSelectProps = {
-  placeholder?: string;
-  selectedValues: string[];
-  options: { value: string; label: string }[];
   setSelectedValues: (values: string[]) => void;
+  options: { value: string; label: string }[];
+  selectedValues: string[];
+  placeholder?: string;
 };
 
 export default function MultiSelect(props: MultiSelectProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [inputValue, setInputValue] = useState(String());
-  const [triggerWidth, setTriggerWidth] = useState<number | undefined>();
+  const [triggerWidth, setTriggerWidth] = useState<undefined | number>();
 
   const allValues = useMemo(
     () => props.options.map(opt => opt.value),
@@ -95,8 +95,8 @@ export default function MultiSelect(props: MultiSelectProps) {
       <PopoverTrigger asChild>
         <Button
           className='flex h-full min-w-[200px] items-center justify-between px-2 pb-2'
-          ref={triggerRef}
-          variant='outline'>
+          variant='outline'
+          ref={triggerRef}>
           <div className='flex flex-wrap gap-1'>
             {props.selectedValues.length === 0 && (
               <span className='truncate font-normal text-gray-500'>
@@ -110,17 +110,17 @@ export default function MultiSelect(props: MultiSelectProps) {
                   key={val}>
                   {props.options.find(opt => opt.value === val)?.label}
                   <div
-                    className='ml-1 cursor-pointer text-red-500 hover:text-red-700'
-                    onClick={e => {
-                      e.stopPropagation();
-                      removeSelected(val);
-                    }}
                     onKeyDown={e => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.stopPropagation();
                         removeSelected(val);
                       }
-                    }}>
+                    }}
+                    onClick={e => {
+                      e.stopPropagation();
+                      removeSelected(val);
+                    }}
+                    className='ml-1 cursor-pointer text-red-500 hover:text-red-700'>
                     <X className='h-3 w-3' />
                   </div>
                 </Badge>
@@ -130,9 +130,9 @@ export default function MultiSelect(props: MultiSelectProps) {
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        align='start'
+        style={{ width: triggerWidth }}
         className='p-0'
-        style={{ width: triggerWidth }}>
+        align='start'>
         <Command>
           <CommandInput
             onValueChange={setInputValue}
@@ -158,9 +158,9 @@ export default function MultiSelect(props: MultiSelectProps) {
                 const isSelected = props.selectedValues.includes(option.value);
                 return (
                   <CommandItem
+                    onSelect={() => toggleSelection(option.value)}
                     className='capitalize'
-                    key={option.value}
-                    onSelect={() => toggleSelection(option.value)}>
+                    key={option.value}>
                     <div className='flex items-center'>
                       <Check
                         className={cn('mr-2 h-4 w-4 opacity-0', {

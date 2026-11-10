@@ -1,26 +1,26 @@
-import { User } from 'next-auth';
 import { notFound } from 'next/navigation';
+import { User } from 'next-auth';
 
-import { auth } from '@/auth';
-import Chart from '@/components/chart';
-import Footer from '@/components/footer';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardAction,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  getDashboardCards,
-  getMonthlyUserData,
+  getMonthlyAppointmentData,
   getUserDashboardCards,
-  getMonthlyAppointmentData
-} from '@/lib/actions';
-import prisma from '@/lib/prisma';
+  getMonthlyUserData,
+  getDashboardCards
+} from '@/actions/dashboard';
 import { hasPermission } from '@/lib/utils';
+import Footer from '@/components/footer';
+import Chart from '@/components/chart';
+import prisma from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export default async function Page() {
   const session = await auth();
@@ -122,8 +122,8 @@ export default async function Page() {
                 appointments: { color: 'var(--primary)', label: 'Appointments' }
               }}
               className='max-h-80 w-full'
-              data={userChartData}
               dataKey='appointments'
+              data={userChartData}
             />
           </CardContent>
         </Card>

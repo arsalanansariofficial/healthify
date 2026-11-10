@@ -3,22 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import z from 'zod';
 
+import { appointmentSummarySchema } from '@/lib/schemas';
 import { removeFile, saveFile } from '@/actions/file';
 import { MESSAGES } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
-import prisma from '@/lib/prisma';
-import { appointmentSummarySchema } from '@/lib/schemas';
 import { catchErrors } from '@/lib/utils';
-
-export async function deleteAppointment(id: string) {
-  await prisma.appointment.delete({ where: { id } });
-  revalidatePath(ROUTES.HOME);
-}
-
-export async function deleteAppointments(ids: string[]) {
-  await prisma.appointment.deleteMany({ where: { id: { in: ids } } });
-  revalidatePath(ROUTES.HOME);
-}
+import prisma from '@/lib/prisma';
 
 export async function updateAppointment(
   id: string,
@@ -28,21 +18,6 @@ export async function updateAppointment(
 
   if (!result.success)
     return { message: MESSAGES.SYSTEM.INVALID_INPUTS, success: false };
-
-  const {
-    city,
-    date,
-    doctorId,
-    email,
-    isReferred,
-    name,
-    notes,
-    patientId,
-    phone,
-    reports,
-    status,
-    timeSlotId
-  } = result.data;
 
   try {
     await prisma.$transaction(async transaction => {
@@ -54,26 +29,20 @@ export async function updateAppointment(
       if (!appointment)
         return { message: MESSAGES.SYSTEM.BAD_REQUEST, success: false };
 
-      if (reports.length)
+      if (result.data.reports.length)
         await Promise.all([
-          ...appointment.reports.map(report => removeFile(report)),
-          ...reports.map(report => saveFile(report as File))
+          ...appointment.reports.map(report => removeFile(report.url)),
+          ...result.data.reports.map(report => saveFile(report as File))
         ]);
 
       return await transaction.appointment.update({
         data: {
-          city,
-          date,
-          doctorId,
-          email,
-          isReferred: isReferred === 'yes',
-          name,
-          notes,
-          patientId,
-          phone,
-          reports: reports.map(report => (report as File).name),
-          status,
-          timeSlotId
+          ...result.data,
+          reports: {
+            create: result.data.reports.map(report => ({
+              url: (report as File).name
+            }))
+          }
         },
         where: { id }
       });
@@ -83,4 +52,14 @@ export async function updateAppointment(
   } catch (error) {
     return catchErrors(error as Error);
   }
+}
+
+export async function deleteAppointments(ids: string[]) {
+  await prisma.appointment.deleteMany({ where: { id: { in: ids } } });
+  revalidatePath(ROUTES.HOME);
+}
+
+export async function deleteAppointment(id: string) {
+  await prisma.appointment.delete({ where: { id } });
+  revalidatePath(ROUTES.HOME);
 }

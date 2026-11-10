@@ -1,35 +1,35 @@
-import { PrismaAdapter } from '@auth/prisma-adapter';
-import { Permission, Role } from '@prisma/client';
-import bcrypt from 'bcrypt-mini';
-import NextAuth, { NextAuthConfig } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
+import { PrismaAdapter } from '@auth/prisma-adapter';
+import NextAuth, { NextAuthConfig } from 'next-auth';
+import { Permission, Role } from '@prisma/client';
 import GitHub from 'next-auth/providers/github';
+import bcrypt from 'bcrypt-mini';
 
-import { DATES, O_AUTH, ROLES, ROUTES } from '@/lib/constants';
+import { O_AUTH, ROUTES, DATES, ROLES } from '@/lib/constants';
 import prisma from '@/lib/prisma';
 
 declare module 'next-auth' {
   interface User {
-    roles?: Role[];
-    hasOAuth?: boolean;
-    city?: string | null;
+    permissions?: Permission[];
     cover?: string | null;
     phone?: string | null;
-    permissions?: Permission[];
+    city?: string | null;
+    hasOAuth?: boolean;
+    roles?: Role[];
   }
 }
 
 export const authConfig = {
   providers: [
     GitHub({
-      clientId: O_AUTH.GITHUB.GITHUB_CLIENT_ID as string,
-      clientSecret: O_AUTH.GITHUB.GITHUB_CLIENT_SECRET as string
+      clientSecret: O_AUTH.GITHUB.GITHUB_CLIENT_SECRET as string,
+      clientId: O_AUTH.GITHUB.GITHUB_CLIENT_ID as string
     }),
     Credentials({
       async authorize(credentials) {
-        const { email, password } = credentials as {
-          email: string;
+        const { password, email } = credentials as {
           password: string;
+          email: string;
         };
 
         const user = await prisma.user.findUnique({ where: { email } });
@@ -44,28 +44,21 @@ export const authConfig = {
   trustHost: true
 } satisfies NextAuthConfig;
 
-export const { auth, handlers, signIn, signOut, unstable_update } = NextAuth({
+export const { unstable_update, handlers, signOut, signIn, auth } = NextAuth({
   ...authConfig,
-  adapter: PrismaAdapter(prisma),
   callbacks: {
-    async jwt({ account, session, token, trigger, user }) {
+    async jwt({ account, session, trigger, token, user }) {
       if (user) {
         let { permissions, roles } = user;
 
-        if (!roles || !permissions) {
-          roles = (
-            await prisma.userRole.findMany({
-              select: { role: true },
-              where: { userId: user.id }
-            })
-          ).map(ur => ur.role);
+        const $user = await prisma.user.findUnique({
+          include: { roles: { include: { permissions: true } } },
+          where: { id: user.id }
+        });
 
-          permissions = (
-            await prisma.rolePermission.findMany({
-              select: { permission: true },
-              where: { roleId: { in: roles.map(r => r.id) } }
-            })
-          ).map(rp => rp.permission);
+        if (!roles || !permissions) {
+          roles = $user?.roles;
+          permissions = $user?.roles.flatMap(r => r.permissions);
         }
 
         token.id = user.id;
@@ -105,10 +98,10 @@ export const { auth, handlers, signIn, signOut, unstable_update } = NextAuth({
       session.user.roles = token.roles as Role[];
       session.user.image = token.image as string;
       session.user.cover = token.cover as string;
-      session.user.city = token.city as string | undefined;
-      session.user.phone = token.phone as string | undefined;
+      session.user.city = token.city as undefined | string;
+      session.user.phone = token.phone as undefined | string;
       session.user.permissions = token.permissions as Permission[];
-      session.user.hasOAuth = token.hasOAuth as boolean | undefined;
+      session.user.hasOAuth = token.hasOAuth as undefined | boolean;
       return session;
     },
     async signIn({ account, user }) {
@@ -123,27 +116,23 @@ export const { auth, handlers, signIn, signOut, unstable_update } = NextAuth({
   },
   events: {
     async linkAccount({ user }) {
-      const existingUser = await prisma.user.update({
-        data: { emailVerified: new Date(), hasOAuth: true },
-        select: { UserRoles: true },
+      prisma.user.update({
+        data: {
+          roles: {
+            connectOrCreate: {
+              create: { name: ROLES.USER as string },
+              where: { name: ROLES.USER as string }
+            }
+          },
+          emailVerified: new Date(),
+          hasOAuth: true
+        },
+        include: { roles: true },
         where: { id: user.id }
       });
-
-      if (!existingUser?.UserRoles.length) {
-        const defaultRole = await prisma.role.findUnique({
-          select: { id: true },
-          where: { name: ROLES.USER as string }
-        });
-
-        await prisma.userRole.create({
-          data: {
-            roleId: defaultRole?.id as string,
-            userId: user?.id as string
-          }
-        });
-      }
     }
   },
+  session: { maxAge: DATES.EXPIRES_AT as number, strategy: 'jwt' },
   pages: { error: ROUTES.AUTH_ERROR, signIn: ROUTES.LOGIN },
-  session: { maxAge: DATES.EXPIRES_AT as number, strategy: 'jwt' }
+  adapter: PrismaAdapter(prisma)
 });

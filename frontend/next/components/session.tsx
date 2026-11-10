@@ -7,8 +7,8 @@ export default function Session({
   children,
   expires
 }: {
-  expires: string;
   children: Readonly<React.ReactNode>;
+  expires: string;
 }) {
   useEffect(() => {
     const timer = setTimeout(signOut, new Date(expires).getTime() - Date.now());

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 type props = React.ComponentProps<typeof Root>;
 
 export function Separator(props: props) {
-  const { decorative = true, orientation = 'horizontal' } = props;
+  const { orientation = 'horizontal', decorative = true } = props;
   return (
     <Root
       {...props}
@@ -15,9 +15,9 @@ export function Separator(props: props) {
         'bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px',
         props.className
       )}
-      data-slot='separator'
-      decorative={decorative}
       orientation={orientation}
+      decorative={decorative}
+      data-slot='separator'
     />
   );
 }

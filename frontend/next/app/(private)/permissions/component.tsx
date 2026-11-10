@@ -1,110 +1,143 @@
 'use client';
 
+import { IconDotsVertical } from '@tabler/icons-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Permission, Role } from '@prisma/client';
-import { IconDotsVertical } from '@tabler/icons-react';
 import { ColumnDef } from '@tanstack/react-table';
-import { User } from 'next-auth';
-import Link from 'next/link';
 import { useForm } from 'react-hook-form';
+import { User } from 'next-auth';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { DragHandle, DataTable } from '@/components/ui/data-table';
 import {
-  Drawer,
-  DrawerClose,
-  DrawerTitle,
-  DrawerFooter,
-  DrawerHeader,
+  DrawerDescription,
   DrawerContent,
   DrawerTrigger,
-  DrawerDescription
+  DrawerFooter,
+  DrawerHeader,
+  DrawerClose,
+  DrawerTitle,
+  Drawer
 } from '@/components/ui/drawer';
 import {
-  DropdownMenu,
-  DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuContent
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenu
 } from '@/components/ui/dropdown-menu';
 import {
-  Form,
-  FormItem,
+  FormMessage,
+  FormControl,
   FormField,
   FormLabel,
-  FormMessage,
-  FormControl
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import useHookForm from '@/hooks/use-hook-form';
-import { useIsMobile } from '@/hooks/use-mobile';
 import {
-  deletePharmaSalt,
-  deletePharmaSalts,
+  deletePermissions,
+  deletePermission,
   updatePermission
-} from '@/lib/actions';
+} from '@/actions/permission';
+import { DragHandle, DataTable } from '@/components/ui/data-table';
+import { hasPermission, catchErrors } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import handler from '@/components/display-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Button } from '@/components/ui/button';
+import useHookForm from '@/hooks/use-hook-form';
+import { Input } from '@/components/ui/input';
 import { MESSAGES } from '@/lib/constants';
 import { roleSchema } from '@/lib/schemas';
-import { catchErrors, hasPermission } from '@/lib/utils';
+import Footer from '@/components/footer';
 
-function Menu({
-  id,
-  ids,
-  isHeader = false
-}: {
-  id?: string;
-  ids?: string[];
-  isHeader: boolean;
+export default function Component(props: {
+  permissions: Permission[];
+  user: User;
 }) {
-  const menuTrigger = (
-    <DropdownMenuTrigger asChild>
-      <Button
-        className='data-[state=open]:bg-muted text-muted-foreground flex size-8'
-        size='icon'
-        variant='ghost'>
-        <IconDotsVertical />
-        <span className='sr-only'>Open menu</span>
-      </Button>
-    </DropdownMenuTrigger>
-  );
-
   return (
-    <DropdownMenu>
-      {!isHeader && menuTrigger}
-      {ids && ids.length > 0 && isHeader && menuTrigger}
-      <DropdownMenuContent align='end' className='w-32'>
-        <DropdownMenuItem
-          onClick={async () => {
-            if (!isHeader)
-              toast.promise(deletePharmaSalt(id as string), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                loading: 'Deleting pharma salt',
-                position: 'top-center',
-                success: MESSAGES.PHARMA_SALT.DELETED
-              });
-
-            if (isHeader)
-              toast.promise(deletePharmaSalts(ids as string[]), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                loading: 'Deleting pharma salts',
-                position: 'top-center',
-                success: MESSAGES.PHARMA_SALT.BULK_DELETED
-              });
-          }}
-          variant='destructive'>
-          Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
+      {hasPermission(props.user.permissions, 'view:users') && (
+        <DataTable
+          columns={
+            [
+              {
+                cell: ({ row }) => <DragHandle id={row.original.id} />,
+                id: 'drag'
+              },
+              {
+                header: ({ table }) => (
+                  <Checkbox
+                    checked={
+                      table.getIsAllPageRowsSelected() ||
+                      (table.getIsSomePageRowsSelected() && 'indeterminate')
+                    }
+                    onCheckedChange={value =>
+                      table.toggleAllPageRowsSelected(Boolean(value))
+                    }
+                    aria-label='Select all'
+                  />
+                ),
+                cell: ({ row }) => (
+                  <Checkbox
+                    onCheckedChange={value =>
+                      row.toggleSelected(Boolean(value))
+                    }
+                    checked={row.getIsSelected()}
+                    aria-label='Select row'
+                  />
+                ),
+                enableSorting: false,
+                enableHiding: false,
+                id: 'select'
+              },
+              {
+                cell: ({ row }) => (
+                  <TableCellViewer item={row.original} key={Date.now()} />
+                ),
+                enableHiding: false,
+                accessorKey: 'id',
+                header: 'Id'
+              },
+              {
+                cell: ({ row }) => (
+                  <span className='capitalize'>{row.original.name}</span>
+                ),
+                accessorKey: 'name',
+                enableHiding: false,
+                header: 'Name'
+              },
+              {
+                header: ({ table }) => (
+                  <Menu
+                    ids={table
+                      .getSelectedRowModel()
+                      .rows.map(r => r.original.id.toString())}
+                    isHeader={true}
+                  />
+                ),
+                cell: ({ row }) => (
+                  <Menu id={row.original.id.toString()} isHeader={false} />
+                ),
+                id: 'actions'
+              }
+            ] as ColumnDef<Role>[]
+          }
+          button={
+            <>
+              <Button asChild>
+                <Link href='/permissions/add'>Add</Link>
+              </Button>
+              <Button variant='secondary' asChild>
+                <Link href='/permissions/assign'>Assign</Link>
+              </Button>
+            </>
+          }
+          filterConfig={[{ placeholder: 'Name...', id: 'name' }]}
+          data={props.permissions}
+        />
+      )}
+      <Footer />
+    </div>
   );
 }
 
@@ -124,7 +157,7 @@ export function TableCellViewer(props: { item: Role }) {
 
   return (
     <Drawer direction={isMobile ? 'bottom' : 'right'}>
-      <DrawerTrigger asChild onClick={e => e.currentTarget.blur()}>
+      <DrawerTrigger onClick={e => e.currentTarget.blur()} asChild>
         <Button className='text-foreground px-0 capitalize' variant='link'>
           {props.item.id.slice(-5)}
         </Button>
@@ -139,32 +172,32 @@ export function TableCellViewer(props: { item: Role }) {
         <Form {...form}>
           <form
             className='space-y-2 overflow-y-auto p-4 text-sm'
-            id='pharma-salt-form'
-            onSubmit={form.handleSubmit(handleSubmit)}>
+            onSubmit={form.handleSubmit(handleSubmit)}
+            id='pharma-salt-form'>
             <FormField
-              control={form.control}
-              name='name'
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Name</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
-                      className='capitalize'
                       placeholder='Atorvastatin'
+                      className='capitalize'
                       type='text'
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
+              control={form.control}
+              name='name'
             />
           </form>
         </Form>
         <DrawerFooter>
           <Button
-            className='cursor-pointer'
             disabled={form.formState.isLoading}
+            className='cursor-pointer'
             form='pharma-salt-form'
             type='submit'>
             {form.formState.isLoading ? 'Saving...' : 'Save'}
@@ -178,93 +211,60 @@ export function TableCellViewer(props: { item: Role }) {
   );
 }
 
-export default function Component(props: {
-  user: User;
-  permissions: Permission[];
+function Menu({
+  isHeader = false,
+  ids,
+  id
+}: {
+  isHeader: boolean;
+  ids?: string[];
+  id?: string;
 }) {
+  const menuTrigger = (
+    <DropdownMenuTrigger asChild>
+      <Button
+        className='data-[state=open]:bg-muted text-muted-foreground flex size-8'
+        variant='ghost'
+        size='icon'>
+        <IconDotsVertical />
+        <span className='sr-only'>Open menu</span>
+      </Button>
+    </DropdownMenuTrigger>
+  );
+
   return (
-    <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
-      {hasPermission(props.user.permissions, 'view:users') && (
-        <DataTable
-          button={
-            <>
-              <Button asChild>
-                <Link href='/permissions/add'>Add</Link>
-              </Button>
-              <Button asChild variant='secondary'>
-                <Link href='/permissions/assign'>Assign</Link>
-              </Button>
-            </>
-          }
-          columns={
-            [
-              {
-                cell: ({ row }) => <DragHandle id={row.original.id} />,
-                id: 'drag'
-              },
-              {
-                cell: ({ row }) => (
-                  <Checkbox
-                    aria-label='Select row'
-                    checked={row.getIsSelected()}
-                    onCheckedChange={value =>
-                      row.toggleSelected(Boolean(value))
-                    }
-                  />
-                ),
-                enableHiding: false,
-                enableSorting: false,
-                header: ({ table }) => (
-                  <Checkbox
-                    aria-label='Select all'
-                    checked={
-                      table.getIsAllPageRowsSelected() ||
-                      (table.getIsSomePageRowsSelected() && 'indeterminate')
-                    }
-                    onCheckedChange={value =>
-                      table.toggleAllPageRowsSelected(Boolean(value))
-                    }
-                  />
-                ),
-                id: 'select'
-              },
-              {
-                accessorKey: 'id',
-                cell: ({ row }) => (
-                  <TableCellViewer item={row.original} key={Date.now()} />
-                ),
-                enableHiding: false,
-                header: 'Id'
-              },
-              {
-                accessorKey: 'name',
-                cell: ({ row }) => (
-                  <span className='capitalize'>{row.original.name}</span>
-                ),
-                enableHiding: false,
-                header: 'Name'
-              },
-              {
-                cell: ({ row }) => (
-                  <Menu id={row.original.id.toString()} isHeader={false} />
-                ),
-                header: ({ table }) => (
-                  <Menu
-                    ids={table
-                      .getSelectedRowModel()
-                      .rows.map(r => r.original.id.toString())}
-                    isHeader={true}
-                  />
-                ),
-                id: 'actions'
-              }
-            ] as ColumnDef<Role>[]
-          }
-          data={props.permissions}
-          filterConfig={[{ id: 'name', placeholder: 'Name...' }]}
-        />
-      )}
-      <Footer />
-    </div>
+    <DropdownMenu>
+      {!isHeader && menuTrigger}
+      {ids && ids.length > 0 && isHeader && menuTrigger}
+      <DropdownMenuContent className='w-32' align='end'>
+        <DropdownMenuItem
+          onClick={async () => {
+            if (!isHeader)
+              toast.promise(deletePermission(id as string), {
+                error(error) {
+                  const { message } = catchErrors(error as Error);
+                  return <span className='text-destructive'>{message}</span>;
+                },
+                success: MESSAGES.PHARMA_SALT.DELETED,
+                loading: 'Deleting pharma salt',
+                position: 'top-center'
+              });
+
+            if (isHeader)
+              toast.promise(deletePermissions(ids as string[]), {
+                error(error) {
+                  const { message } = catchErrors(error as Error);
+                  return <span className='text-destructive'>{message}</span>;
+                },
+                success: MESSAGES.PHARMA_SALT.BULK_DELETED,
+                loading: 'Deleting pharma salts',
+                position: 'top-center'
+              });
+          }}
+          variant='destructive'>
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

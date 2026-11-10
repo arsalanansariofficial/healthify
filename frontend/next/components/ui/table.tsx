@@ -4,35 +4,42 @@ import { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-export function TableHeader(props: ComponentProps<'thead'>) {
+export function TableHead(props: ComponentProps<'th'>) {
   return (
-    <thead
-      {...props}
-      className={cn('[&_tr]:border-b', props.className)}
-      data-slot='table-header'
-    />
-  );
-}
-
-export function TableBody(props: ComponentProps<'tbody'>) {
-  return (
-    <tbody
-      className={cn('[&_tr:last-child]:border-0', props.className)}
-      data-slot='table-body'
-      {...props}
-    />
-  );
-}
-
-export function TableFooter(props: ComponentProps<'tfoot'>) {
-  return (
-    <tfoot
+    <th
       {...props}
       className={cn(
-        'bg-muted/50 border-t font-medium [&>tr]:last:border-b-0',
+        'text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         props.className
       )}
-      data-slot='table-footer'
+      data-slot='table-head'
+    />
+  );
+}
+
+export function Table(props: ComponentProps<'table'>) {
+  return (
+    <div
+      className='relative w-full overflow-x-auto'
+      data-slot='table-container'>
+      <table
+        {...props}
+        className={cn('w-full caption-bottom text-sm', props.className)}
+        data-slot='table'
+      />
+    </div>
+  );
+}
+
+export function TableCell(props: ComponentProps<'td'>) {
+  return (
+    <td
+      {...props}
+      className={cn(
+        'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        props.className
+      )}
+      data-slot='table-cell'
     />
   );
 }
@@ -50,6 +57,19 @@ export function TableRow(props: ComponentProps<'tr'>) {
   );
 }
 
+export function TableFooter(props: ComponentProps<'tfoot'>) {
+  return (
+    <tfoot
+      {...props}
+      className={cn(
+        'bg-muted/50 border-t font-medium [&>tr]:last:border-b-0',
+        props.className
+      )}
+      data-slot='table-footer'
+    />
+  );
+}
+
 export function TableCaption(props: ComponentProps<'caption'>) {
   return (
     <caption
@@ -60,42 +80,22 @@ export function TableCaption(props: ComponentProps<'caption'>) {
   );
 }
 
-export function TableHead(props: ComponentProps<'th'>) {
+export function TableBody(props: ComponentProps<'tbody'>) {
   return (
-    <th
+    <tbody
+      className={cn('[&_tr:last-child]:border-0', props.className)}
+      data-slot='table-body'
       {...props}
-      className={cn(
-        'text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
-        props.className
-      )}
-      data-slot='table-head'
     />
   );
 }
 
-export function TableCell(props: ComponentProps<'td'>) {
+export function TableHeader(props: ComponentProps<'thead'>) {
   return (
-    <td
+    <thead
       {...props}
-      className={cn(
-        'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
-        props.className
-      )}
-      data-slot='table-cell'
+      className={cn('[&_tr]:border-b', props.className)}
+      data-slot='table-header'
     />
-  );
-}
-
-export function Table(props: ComponentProps<'table'>) {
-  return (
-    <div
-      className='relative w-full overflow-x-auto'
-      data-slot='table-container'>
-      <table
-        {...props}
-        className={cn('w-full caption-bottom text-sm', props.className)}
-        data-slot='table'
-      />
-    </div>
   );
 }

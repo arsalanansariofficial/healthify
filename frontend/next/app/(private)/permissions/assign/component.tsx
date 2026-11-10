@@ -1,56 +1,54 @@
 'use client';
 
+import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { Role } from '@prisma/client';
 import { User } from 'next-auth';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  Form,
-  FormItem,
+  FormControl,
+  FormMessage,
   FormField,
   FormLabel,
-  FormControl,
-  FormMessage
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import MultiSelect from '@/components/ui/multi-select';
 import {
-  Select,
-  SelectItem,
-  SelectValue,
   SelectContent,
-  SelectTrigger
+  SelectTrigger,
+  SelectValue,
+  SelectItem,
+  Select
 } from '@/components/ui/select';
-import useHookForm from '@/hooks/use-hook-form';
-import { assignPermissions } from '@/lib/actions';
+import { assignPermissions } from '@/actions/permission';
+import MultiSelect from '@/components/ui/multi-select';
 import { rolePermissionsSchema } from '@/lib/schemas';
+import handler from '@/components/display-toast';
+import { Button } from '@/components/ui/button';
+import useHookForm from '@/hooks/use-hook-form';
+import Footer from '@/components/footer';
 import { capitalize } from '@/lib/utils';
 
 export default function Component(props: {
-  user: User;
-  roles: Role[];
-  assigned: string[];
-  role: string | undefined;
   permissions: { label: string; value: string }[];
+  role: undefined | string;
+  assigned: string[];
+  roles: Role[];
+  user: User;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  const role = useMemo(() => props.role || String(), [props.role]);
+  const role = props.role || String();
+  const pathname = usePathname();
+  const router = useRouter();
 
   const { handleSubmit, pending } = useHookForm(
     handler,
@@ -66,15 +64,12 @@ export default function Component(props: {
     resolver: zodResolver(rolePermissionsSchema)
   });
 
-  const updateParam = useCallback(
-    (key: string, value: string) => {
-      const params = new URLSearchParams(searchParams);
+  function updateParam(key: string, value: string) {
+    const params = new URLSearchParams(searchParams);
 
-      params.set(key, value);
-      router.push(`${pathname}?${params}`);
-    },
-    [pathname, router, searchParams]
-  );
+    params.set(key, value);
+    router.push(`${pathname}?${params}`);
+  }
 
   return (
     <div className='flex h-full flex-col lg:mx-auto lg:w-10/12'>
@@ -89,23 +84,21 @@ export default function Component(props: {
         <CardContent>
           <Form {...form}>
             <form
-              className='space-y-2'
+              onSubmit={form.handleSubmit(handleSubmit)}
               id='role-permissions-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              className='space-y-2'>
               <FormField
-                control={form.control}
-                name='name'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Role</FormLabel>
                     <FormControl>
                       <Select
-                        name='role'
                         onValueChange={role => {
                           field.onChange(role);
                           updateParam('role', role);
                         }}
-                        value={field.value}>
+                        value={field.value}
+                        name='role'>
                         <SelectTrigger className='w-full'>
                           <SelectValue placeholder='Select a role' />
                         </SelectTrigger>
@@ -113,8 +106,8 @@ export default function Component(props: {
                           {props.roles.map(role => (
                             <SelectItem
                               className='capitalize'
-                              key={role.id}
-                              value={role.name}>
+                              value={role.name}
+                              key={role.id}>
                               {capitalize(role.name)}
                             </SelectItem>
                           ))}
@@ -124,33 +117,35 @@ export default function Component(props: {
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='name'
               />
               <FormField
-                control={form.control}
-                name='permissions'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Permissions</FormLabel>
                     <FormControl>
                       <MultiSelect
-                        options={props.permissions}
                         placeholder='Select permissions...'
-                        selectedValues={field.value}
                         setSelectedValues={field.onChange}
+                        selectedValues={field.value}
+                        options={props.permissions}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='permissions'
               />
             </form>
           </Form>
         </CardContent>
         <CardFooter>
           <Button
+            form='role-permissions-form'
             className='cursor-pointer'
             disabled={pending}
-            form='role-permissions-form'
             type='submit'>
             {pending ? 'Assigning permissions...' : 'Assign permissions'}
           </Button>

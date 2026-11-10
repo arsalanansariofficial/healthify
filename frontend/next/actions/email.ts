@@ -14,8 +14,8 @@ export async function sendEmail(to: string, subject: string, html: string) {
 
   return await transporter.sendMail({
     from: SMTP.EMAIL as string,
-    html,
     subject,
+    html,
     to
   });
 }

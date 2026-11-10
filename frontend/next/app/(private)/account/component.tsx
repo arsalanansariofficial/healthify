@@ -1,131 +1,100 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Gender, Prisma, Role } from '@prisma/client';
-import { PlusIcon, TrashIcon } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Gender, Prisma, Day } from '@prisma/client';
+import { useWatch, useForm } from 'react-hook-form';
+import { TrashIcon, PlusIcon } from 'lucide-react';
+import { useState, useRef } from 'react';
 import z from 'zod';
 
+import {
+  CardDescription,
+  CardContent,
+  CardHeader,
+  CardAction,
+  CardTitle,
+  Card
+} from '@/components/ui/card';
+import {
+  FormControl,
+  FormMessage,
+  FormField,
+  FormLabel,
+  FormItem,
+  Form
+} from '@/components/ui/form';
+import {
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+  SelectItem,
+  Select
+} from '@/components/ui/select';
+import {
+  hasFormChanged,
+  getImageUrl,
+  capitalize,
+  hasRole,
+  shortId
+} from '@/lib/utils';
+import { TabsContent, TabsTrigger, TabsList, Tabs } from '@/components/ui/tabs';
+import { updateDoctorProfile, updateUserProfile } from '@/actions/user';
+import { doctorProfileSchema, userProfileSchema } from '@/lib/schemas';
+import MultiSelect from '@/components/ui/multi-select';
 import AvatarUpload from '@/components/avatar-upload';
 import CoverUpload from '@/components/cover-upload';
 import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardTitle,
-  CardHeader,
-  CardAction,
-  CardContent,
-  CardDescription
-} from '@/components/ui/card';
-import {
-  Form,
-  FormItem,
-  FormField,
-  FormLabel,
-  FormControl,
-  FormMessage
-} from '@/components/ui/form';
+import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import MultiSelect from '@/components/ui/multi-select';
-import {
-  Select,
-  SelectItem,
-  SelectValue,
-  SelectContent,
-  SelectTrigger
-} from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import useHookForm from '@/hooks/use-hook-form';
-import { updateDoctorProfile, updateUserProfile } from '@/lib/actions';
-import { DATES } from '@/lib/constants';
-import { doctorProfileSchema, userProfileSchema } from '@/lib/schemas';
-import {
-  hasRole,
-  shortId,
-  capitalize,
-  hasFormChanged,
-  getImageUrl
-} from '@/lib/utils';
+import Footer from '@/components/footer';
+import { DATES } from '@/constants/date';
 
 export default function Component({
   specialities,
   user
 }: {
-  specialities: { value: string; label: string }[];
   user: Prisma.UserGetPayload<{
-    include: {
-      timings: true;
-      UserRoles: { include: { role: true } };
-      UserSpecialities: { include: { speciality: true } };
-    };
+    include: { specialities: true; timings: true; roles: true; };
   }>;
+  specialities: { value: string; label: string }[];
 }) {
   const userFormButtonRef = useRef<HTMLButtonElement | null>(null);
   const doctorFormButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const [role, setRole] = useState(
-    hasRole(
-      user.UserRoles.map(ur => ur.role as Role),
-      'doctor'
-    )
-      ? 'doctor'
-      : 'user'
+    hasRole(user.roles, 'doctor') ? 'doctor' : 'user'
   );
 
-  const defaultUserValues = useMemo<z.infer<typeof userProfileSchema>>(
-    () => ({
-      city: user.city ? capitalize(user.city) : String(),
-      cover: user.cover || String(),
-      email: user.email || String(),
-      gender: (user.gender as Gender) || String(),
-      image: user.image || String(),
-      name: user.name || String(),
-      password: String(),
-      phone: user.phone || String()
-    }),
-    [
-      user.city,
-      user.name,
-      user.cover,
-      user.email,
-      user.image,
-      user.phone,
-      user.gender
-    ]
-  );
+  const defaultUserValues = {
+    city: user.city ? capitalize(user.city) : String(),
+    gender: (user.gender as Gender) || String(),
+    cover: user.cover || String(),
+    email: user.email || String(),
+    image: user.image || String(),
+    phone: user.phone || String(),
+    name: user.name || String(),
+    password: String()
+  };
 
-  const defaultDoctorValues = useMemo<z.infer<typeof doctorProfileSchema>>(
-    () => ({
-      ...defaultUserValues,
-      daysOfVisit: user.daysOfVisit || [],
-      experience: user.experience || 0,
-      gender: (user.gender as 'male' | 'female') || String(),
-      specialities: user.UserSpecialities.map(us => us.speciality.id),
-      timings: user.timings.length
-        ? user.timings
-        : [{ duration: 1, id: '1', time: '10:00:00' }]
-    }),
-    [
-      user.gender,
-      user.timings,
-      user.experience,
-      user.daysOfVisit,
-      defaultUserValues,
-      user.UserSpecialities
-    ]
-  );
+  const defaultDoctorValues = {
+    ...defaultUserValues,
+    timings: user.timings.length
+      ? user.timings
+      : [{ time: '10:00:00', day: Day.monday, duration: 1, id: '1' }],
+    specialities: user.specialities.map(s => s.id),
+    gender: (user.gender as Gender) || String(),
+    experience: user.experience || 0
+  };
 
   const userForm = useForm({
-    defaultValues: defaultUserValues,
-    resolver: zodResolver(userProfileSchema)
+    resolver: zodResolver(userProfileSchema),
+    defaultValues: defaultUserValues
   });
 
   const doctorForm = useForm({
-    defaultValues: defaultDoctorValues,
+    defaultValues: defaultDoctorValues as z.input<typeof doctorProfileSchema>,
     resolver: zodResolver(doctorProfileSchema)
   });
 
@@ -147,7 +116,7 @@ export default function Component({
 
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>
-      <Tabs defaultValue={role} onValueChange={setRole}>
+      <Tabs onValueChange={setRole} defaultValue={role}>
         <Card>
           <CardHeader>
             <CardTitle className='capitalize'>{user.name}</CardTitle>
@@ -166,23 +135,21 @@ export default function Component({
             <TabsContent value='user'>
               <Form {...userForm}>
                 <form
-                  className='relative space-y-2'
-                  onSubmit={userForm.handleSubmit(submitUser)}>
+                  onSubmit={userForm.handleSubmit(submitUser)}
+                  className='relative space-y-2'>
                   <FormField
-                    control={userForm.control}
-                    name='cover'
                     render={({ field }) => (
                       <CoverUpload
-                        buttonRef={userFormButtonRef}
-                        className='h-80'
                         imageUrl={getImageUrl(user.hasOAuth, user.cover)}
                         onImageChange={field.onChange}
+                        buttonRef={userFormButtonRef}
+                        className='h-80'
                       />
                     )}
+                    control={userForm.control}
+                    name='cover'
                   />
                   <FormField
-                    control={userForm.control}
-                    name='image'
                     render={({ field }) => (
                       <AvatarUpload
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
@@ -190,28 +157,28 @@ export default function Component({
                         onFileChange={field.onChange}
                       />
                     )}
+                    control={userForm.control}
+                    name='image'
                   />
                   <FormField
-                    control={userForm.control}
-                    name='name'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Name</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
-                            className='capitalize'
                             placeholder='Gwen Tennyson'
+                            className='capitalize'
                             type='text'
                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={userForm.control}
+                    name='name'
                   />
                   <FormField
-                    control={userForm.control}
-                    name='email'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Email</FormLabel>
@@ -225,10 +192,10 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={userForm.control}
+                    name='email'
                   />
                   <FormField
-                    control={userForm.control}
-                    name='password'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Password</FormLabel>
@@ -242,10 +209,10 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={userForm.control}
+                    name='password'
                   />
                   <FormField
-                    control={userForm.control}
-                    name='phone'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Phone</FormLabel>
@@ -259,17 +226,17 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={userForm.control}
+                    name='phone'
                   />
                   <FormField
-                    control={userForm.control}
-                    name='gender'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Gender</FormLabel>
                         <FormControl>
                           <Select
-                            defaultValue={field.value}
-                            onValueChange={field.onChange}>
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}>
                             <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
                               <SelectValue placeholder='Select a gender' />
                             </SelectTrigger>
@@ -282,24 +249,26 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={userForm.control}
+                    name='gender'
                   />
                   <FormField
-                    control={userForm.control}
-                    name='city'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>City</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
-                            className='capitalize'
                             placeholder='Moradabad'
+                            className='capitalize'
                             type='text'
                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={userForm.control}
+                    name='city'
                   />
                   <Button
                     disabled={
@@ -318,23 +287,21 @@ export default function Component({
             <TabsContent value='doctor'>
               <Form {...doctorForm}>
                 <form
-                  className='relative space-y-2'
-                  onSubmit={doctorForm.handleSubmit(submitDoctor)}>
+                  onSubmit={doctorForm.handleSubmit(submitDoctor)}
+                  className='relative space-y-2'>
                   <FormField
-                    control={doctorForm.control}
-                    name='cover'
                     render={({ field }) => (
                       <CoverUpload
-                        buttonRef={doctorFormButtonRef}
-                        className='h-80'
                         imageUrl={getImageUrl(user.hasOAuth, user.cover)}
+                        buttonRef={doctorFormButtonRef}
                         onImageChange={field.onChange}
+                        className='h-80'
                       />
                     )}
+                    control={doctorForm.control}
+                    name='cover'
                   />
                   <FormField
-                    control={doctorForm.control}
-                    name='image'
                     render={({ field }) => (
                       <AvatarUpload
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
@@ -342,10 +309,28 @@ export default function Component({
                         onFileChange={field.onChange}
                       />
                     )}
+                    control={doctorForm.control}
+                    name='image'
                   />
                   <FormField
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder='Gwen Tennyson'
+                            className='capitalize'
+                            type='text'
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                     control={doctorForm.control}
-                    name='email'
+                    name='name'
+                  />
+                  <FormField
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Email</FormLabel>
@@ -359,10 +344,10 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={doctorForm.control}
+                    name='email'
                   />
                   <FormField
-                    control={doctorForm.control}
-                    name='password'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Password</FormLabel>
@@ -376,10 +361,10 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={doctorForm.control}
+                    name='password'
                   />
                   <FormField
-                    control={doctorForm.control}
-                    name='phone'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Phone</FormLabel>
@@ -393,17 +378,17 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={doctorForm.control}
+                    name='phone'
                   />
                   <FormField
-                    control={doctorForm.control}
-                    name='gender'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Gender</FormLabel>
                         <FormControl>
                           <Select
-                            defaultValue={field.value}
-                            onValueChange={field.onChange}>
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}>
                             <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
                               <SelectValue placeholder='Select a gender' />
                             </SelectTrigger>
@@ -416,10 +401,10 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={doctorForm.control}
+                    name='gender'
                   />
                   <FormField
-                    control={doctorForm.control}
-                    name='experience'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Experience</FormLabel>
@@ -433,64 +418,46 @@ export default function Component({
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={doctorForm.control}
+                    name='experience'
                   />
                   <FormField
-                    control={doctorForm.control}
-                    name='city'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>City</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
-                            className='capitalize'
                             placeholder='Moradabad'
+                            className='capitalize'
                             type='text'
                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={doctorForm.control}
+                    name='city'
                   />
                   <FormField
-                    control={doctorForm.control}
-                    name='specialities'
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Specialities</FormLabel>
                         <FormControl>
                           <MultiSelect
+                            placeholder='Select specialities ...'
+                            setSelectedValues={field.onChange}
+                            selectedValues={field.value}
                             options={specialities}
-                            placeholder='Select specialities ...'
-                            selectedValues={field.value}
-                            setSelectedValues={field.onChange}
                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={doctorForm.control}
+                    name='specialities'
                   />
                   <FormField
-                    control={doctorForm.control}
-                    name='daysOfVisit'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Visiting Days</FormLabel>
-                        <FormControl>
-                          <MultiSelect
-                            options={[...DATES.DAYS]}
-                            placeholder='Select specialities ...'
-                            selectedValues={field.value}
-                            setSelectedValues={field.onChange}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={doctorForm.control}
-                    name='timings'
                     render={({ field }) => (
                       <FormItem>
                         <FormControl>
@@ -502,14 +469,15 @@ export default function Component({
                                   field.onChange([
                                     ...field.value,
                                     {
-                                      duration: 1,
+                                      time: '10:00:00',
+                                      day: Day.monday,
                                       id: shortId(5),
-                                      time: '10:00:00'
+                                      duration: 1
                                     }
                                   ]);
                                 }}
-                                type='button'
-                                variant='ghost'>
+                                variant='ghost'
+                                type='button'>
                                 <PlusIcon className='h-4 w-4' />
                               </Button>
                             </div>
@@ -517,18 +485,38 @@ export default function Component({
                               <ul className='space-y-2'>
                                 {field.value.map((time, index) => (
                                   <li
-                                    className='grid grid-cols-[1fr_auto_auto] gap-2'
+                                    className='grid grid-cols-[1fr_auto_auto_auto] gap-2'
                                     key={time.id}>
+                                    <Select
+                                      onValueChange={value => {
+                                        const time = field.value.slice();
+                                        time[index].day = value as Day;
+                                        field.onChange(time);
+                                      }}
+                                      defaultValue={time.day}>
+                                      <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
+                                        <SelectValue placeholder='Select a day' />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {DATES.DAYS.map(day => (
+                                          <SelectItem
+                                            value={day.value}
+                                            key={day.value}>
+                                            {day.value}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
                                     <Input
-                                      className='bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none'
-                                      defaultValue={time.time}
                                       onChange={e => {
                                         const time = field.value.slice();
                                         time[index].time = e.target.value;
                                         field.onChange(time);
                                       }}
-                                      step='1'
+                                      className='bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none'
+                                      defaultValue={time.time}
                                       type='time'
+                                      step='1'
                                     />
                                     <Input
                                       min={1}
@@ -540,11 +528,10 @@ export default function Component({
                                         );
                                         field.onChange(time);
                                       }}
-                                      type='number'
                                       value={time.duration as number}
+                                      type='number'
                                     />
                                     <Button
-                                      disabled={!index}
                                       onClick={() => {
                                         if (index) {
                                           const newTimings =
@@ -553,25 +540,27 @@ export default function Component({
                                           field.onChange(newTimings);
                                         }
                                       }}
-                                      type='button'
-                                      variant='ghost'>
+                                      disabled={!index}
+                                      variant='ghost'
+                                      type='button'>
                                       <TrashIcon className='h-4 w-4' />
                                     </Button>
                                   </li>
                                 ))}
                               </ul>
-                              <FormMessage />
                             </div>
                           </div>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
+                    control={doctorForm.control}
+                    name='timings'
                   />
                   <Button
                     disabled={
                       !hasFormChanged(
-                        defaultDoctorValues,
+                        { ...defaultDoctorValues },
                         useWatch({ control: doctorForm.control })
                       ) || doctorForm.formState.isSubmitting
                     }

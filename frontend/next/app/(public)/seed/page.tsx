@@ -1,16 +1,16 @@
 'use client';
 
+import {
+  EmptyDescription,
+  EmptyContent,
+  EmptyHeader,
+  EmptyTitle,
+  Empty
+} from '@/components/ui/empty';
 import handler from '@/components/display-toast';
 import { Button } from '@/components/ui/button';
-import {
-  Empty,
-  EmptyTitle,
-  EmptyHeader,
-  EmptyContent,
-  EmptyDescription
-} from '@/components/ui/empty';
 import useHookForm from '@/hooks/use-hook-form';
-import { seed } from '@/lib/actions';
+import { seed } from '@/actions/seed';
 
 export default function Page() {
   const { handleSubmit, pending } = useHookForm(handler, seed);
@@ -29,8 +29,8 @@ export default function Page() {
         <EmptyContent>
           <Button
             className='w-full cursor-pointer'
-            disabled={pending}
             onClick={handleSubmit}
+            disabled={pending}
             type='submit'>
             {pending ? 'Seeding...' : 'Seed database'}
           </Button>

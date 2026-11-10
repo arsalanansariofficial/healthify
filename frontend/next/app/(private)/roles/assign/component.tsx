@@ -1,58 +1,49 @@
 'use client';
 
+import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Prisma, Role } from '@prisma/client';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback } from 'react';
 import { useForm } from 'react-hook-form';
+import { useCallback } from 'react';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  Form,
-  FormItem,
+  FormControl,
+  FormMessage,
   FormField,
   FormLabel,
-  FormControl,
-  FormMessage
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import MultiSelect from '@/components/ui/multi-select';
 import {
-  Select,
   SelectContent,
-  SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
+  SelectItem,
+  Select
 } from '@/components/ui/select';
+import MultiSelect from '@/components/ui/multi-select';
+import handler from '@/components/display-toast';
+import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
-import { assignRoles } from '@/lib/actions';
 import { userRolesSchema } from '@/lib/schemas';
+import { assignRoles } from '@/actions/role';
+import Footer from '@/components/footer';
 
 export default function Component({
-  roles,
   userId,
+  roles,
   users
 }: {
+  users: Prisma.UserGetPayload<{ include: { roles: true } }>[];
   userId?: string;
-  users: Prisma.UserGetPayload<{
-    select: {
-      email: true;
-      id: true;
-      name: true;
-      UserRoles: {
-        select: { id: true; role: { select: { name: true; id: true } } };
-      };
-    };
-  }>[];
   roles: Role[];
 }) {
   const router = useRouter();
@@ -60,12 +51,12 @@ export default function Component({
   const searchParams = useSearchParams();
 
   const userRoles =
-    users.find(v => v.id === userId)?.UserRoles.map(v => v.role.id) || [];
+    users.find(u => u.id === userId)?.roles.map(v => v.id) || [];
 
   const form = useForm({
     defaultValues: {
-      id: userId || String(),
-      roles: roles.filter(v => userRoles.includes(v.id)).map(v => v.id)
+      roles: roles.filter(v => userRoles.includes(v.id)).map(v => v.id),
+      id: userId || String()
     },
     resolver: zodResolver(userRolesSchema)
   });
@@ -94,22 +85,20 @@ export default function Component({
         <CardContent>
           <Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='roles-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='roles-form'>
               <FormField
-                control={form.control}
-                name='id'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>User</FormLabel>
                     <FormControl>
                       <Select
-                        defaultValue={field.value}
                         onValueChange={v => {
                           updateParam('userId', v);
                           field.onChange(v);
-                        }}>
+                        }}
+                        defaultValue={field.value}>
                         <SelectTrigger className='w-full [&_i]:px-2 [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
                           <SelectValue placeholder='Select a user' />
                         </SelectTrigger>
@@ -117,8 +106,8 @@ export default function Component({
                           {users.map(v => (
                             <SelectItem
                               className='flex items-center gap-2'
-                              key={v.id}
-                              value={v.id}>
+                              value={v.id}
+                              key={v.id}>
                               <strong className='font-semibold capitalize'>
                                 {v.name}
                               </strong>
@@ -131,10 +120,10 @@ export default function Component({
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='id'
               />
               <FormField
-                control={form.control}
-                name='roles'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Roles</FormLabel>
@@ -144,13 +133,15 @@ export default function Component({
                           label: v.name,
                           value: v.id
                         }))}
-                        selectedValues={field.value}
                         setSelectedValues={field.onChange}
+                        selectedValues={field.value}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='roles'
               />
             </form>
           </Form>

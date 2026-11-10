@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button';
 import { hasPermission } from '@/lib/utils';
 
 type Props = {
-  user: User;
   entries: [
-    { label: string; permission: string },
-    { url: string; label: string; permission: string; icon: IconDefinition }[]
+    { permission: string; label: string; },
+    { icon: IconDefinition; permission: string; label: string; url: string; }[]
   ][];
+  user: User;
 };
 
 export default function Menu({ entries, user }: Props) {
@@ -28,9 +28,9 @@ export default function Menu({ entries, user }: Props) {
                     hasPermission(user.permissions, item.permission) && (
                       <li key={item.label}>
                         <Button
-                          asChild
                           className='block text-sm font-normal'
-                          variant='ghost'>
+                          variant='ghost'
+                          asChild>
                           <Link
                             className='flex items-center justify-start gap-4'
                             href={item.url}>

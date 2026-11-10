@@ -1,8 +1,13 @@
 {
   "name": "healthify",
   "version": "0.1.0",
-  "private": true,
   "description": "A healthcare appointment management platform with user registration, doctor search, scheduling, and role-based access control built using Next.js and NextAuth",
+  "keywords": [
+    "nextauth",
+    "tailwind",
+    "shadcnui",
+    "next.js"
+  ],
   "license": "MIT",
   "author": "Arsalan Ansari",
   "type": "module",
@@ -86,15 +91,12 @@
     "eslint": "^9.39.2",
     "eslint-config-next": "16.1.1",
     "eslint-plugin-perfectionist": "^5.2.0",
+    "globals": "^17.15.0",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.6.12",
     "prisma": "^6.9.0",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.4",
     "typescript": "^5"
-  },
-  "overrides": {
-    "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3"
   }
 }

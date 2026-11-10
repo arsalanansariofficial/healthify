@@ -3,29 +3,29 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  Form,
-  FormItem,
+  FormMessage,
+  FormControl,
   FormField,
   FormLabel,
-  FormMessage,
-  FormControl
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import handler from '@/components/display-toast';
+import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
-import { addRole } from '@/lib/actions';
+import { Input } from '@/components/ui/input';
 import { roleSchema } from '@/lib/schemas';
+import { addRole } from '@/actions/role';
+import Footer from '@/components/footer';
 
 export default function Component() {
   const { handleSubmit, pending } = useHookForm(handler, addRole);
@@ -47,12 +47,10 @@ export default function Component() {
         <CardContent>
           <Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='role-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='role-form'>
               <FormField
-                control={form.control}
-                name='name'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Name</FormLabel>
@@ -62,6 +60,8 @@ export default function Component() {
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='name'
               />
             </form>
           </Form>

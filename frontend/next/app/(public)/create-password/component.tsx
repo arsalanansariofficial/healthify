@@ -4,19 +4,19 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import handler from '@/components/display-toast';
+import { updatePassword } from '@/actions/user';
 import { Button } from '@/components/ui/button';
-import * as CN from '@/components/ui/card';
-import * as RHF from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import useHookForm from '@/hooks/use-hook-form';
-import { updatePassword } from '@/lib/actions';
+import { Input } from '@/components/ui/input';
+import * as RHF from '@/components/ui/form';
 import { loginSchema } from '@/lib/schemas';
+import * as CN from '@/components/ui/card';
 
 export default function Component({ email }: { email: string }) {
   const { handleSubmit, pending } = useHookForm(handler, updatePassword);
 
   const form = useForm({
-    defaultValues: { email, password: String() },
+    defaultValues: { password: String(), email },
     resolver: zodResolver(loginSchema)
   });
 
@@ -32,12 +32,10 @@ export default function Component({ email }: { email: string }) {
         <CN.CardContent>
           <RHF.Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='reset-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='reset-form'>
               <RHF.FormField
-                control={form.control}
-                name='password'
                 render={({ field }) => (
                   <RHF.FormItem>
                     <RHF.FormLabel className='flex items-center justify-between'>
@@ -53,6 +51,8 @@ export default function Component({ email }: { email: string }) {
                     <RHF.FormMessage />
                   </RHF.FormItem>
                 )}
+                control={form.control}
+                name='password'
               />
             </form>
           </RHF.Form>

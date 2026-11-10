@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 
-import { auth } from '@/auth';
 import { Toaster } from '@/components/ui/sonner';
 import { ROUTES } from '@/lib/constants';
+import { auth } from '@/auth';
 
 export default async function Layout({
   children

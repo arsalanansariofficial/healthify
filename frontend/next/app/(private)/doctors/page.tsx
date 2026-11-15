@@ -1,9 +1,13 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { User } from 'next-auth';
 
 import Component from '@/app/(private)/doctors/component';
-import { ROLES } from '@/lib/constants';
-import prisma from '@/lib/prisma';
+import { nameSchema, Model } from '@/lib/schemas';
+import { catchErrors } from '@/lib/utils';
+import prisma from '@/prisma/prisma';
 import { auth } from '@/auth';
 
 export default async function Page() {
@@ -15,7 +19,7 @@ export default async function Page() {
   if (!session?.user) notFound();
 
   const doctors = await prisma.user.findMany({
-    where: { roles: { some: { name: ROLES.DOCTOR as string } } },
+    where: { roles: { some: { name: 'doctor' } } },
     include: { specialities: true, timings: true }
   });
 
@@ -27,4 +31,21 @@ export default async function Page() {
       doctors={doctors}
     />
   );
+}
+
+export async function updateSpeciality(
+  id: string,
+  { name }: Model['nameSchema']
+) {
+  const result = nameSchema.safeParse({ name });
+  if (!result.success) return { message: 'Invalid inputs.', success: false };
+
+  try {
+    await prisma.speciality.update({ data: { name }, where: { id } });
+
+    revalidatePath('/');
+    return { message: 'Updated successfully.', success: true };
+  } catch (error) {
+    return catchErrors(error as Error);
+  }
 }

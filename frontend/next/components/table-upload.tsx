@@ -40,7 +40,6 @@ import {
 } from '@/components/ui/alert';
 import { getFilePreview, toAbsoluteUrl, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { FILES } from '@/constants/file';
 
 import { Badge } from './ui/badge';
 
@@ -65,14 +64,14 @@ interface FileUploadItem extends FileWithPreview {
 }
 
 export default function TableUpload({
-  maxSize = FILES.FILE.MAX_SIZE,
-  accept = FILES.FILE.ACCEPT,
+  maxSize = 2 * 1024 * 1024,
   simulateUpload = true,
   canDelete = true,
   canUpload = true,
   multiple = true,
   maxFiles = 10,
   onFilesChange,
+  accept = '*',
   files = [],
   buttonRef,
   className
@@ -83,8 +82,8 @@ export default function TableUpload({
         ...getFilePreview(
           f,
           toAbsoluteUrl(`/api/upload/${f}`),
-          FILES.PDF.MAX_SIZE,
-          FILES.PDF.TYPE
+          2 * 1024 * 1024,
+          'application/pdf'
         )
       })),
     [files]

@@ -1,9 +1,60 @@
+'use server';
+
 import { redirect } from 'next/navigation';
 import { User } from 'next-auth';
 
 import Component from '@/app/(private)/appointments/[slug]/component';
-import prisma from '@/lib/prisma';
+import { appointmentSummarySchema, Model } from '@/lib/schemas';
+import { removeFile, saveFile } from '@/lib/actions';
+import { catchErrors } from '@/lib/utils';
+import prisma from '@/prisma/prisma';
 import { auth } from '@/auth';
+
+export async function updateAppointment(
+  id: string,
+  data: Model['appointmentSummarySchema']
+) {
+  const result = appointmentSummarySchema.safeParse(data);
+
+  if (!result.success) return { message: 'Invalid inputs.', success: false };
+
+  try {
+    await prisma.$transaction(async transaction => {
+      const appointment = await transaction.appointment.findUnique({
+        select: { reports: true },
+        where: { id }
+      });
+
+      if (!appointment) return { message: 'Bad request.', success: false };
+
+      if (result.data.reports.length)
+        await Promise.all([
+          ...appointment.reports.map(report => removeFile(report.url)),
+          ...result.data.reports.map(report => saveFile(report as File))
+        ]);
+
+      return await transaction.appointment.update({
+        data: {
+          ...result.data,
+          reports: {
+            create: result.data.reports.map(report => ({
+              url: (report as File).name
+            }))
+          }
+        },
+        where: { id }
+      });
+    });
+
+    return {
+      message:
+        'Appointment created. You will receive an email on confirmation.',
+      success: true
+    };
+  } catch (error) {
+    return catchErrors(error as Error);
+  }
+}
 
 export default async function Page({
   params

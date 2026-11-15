@@ -21,9 +21,10 @@ import { Textarea } from '@/components/ui/textarea';
 import handler from '@/components/display-toast';
 import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
-import { updateBio } from '@/actions/user';
 import { bioSchema } from '@/lib/schemas';
 import { getDate } from '@/lib/utils';
+
+import { updateBio } from './page';
 
 export default function Component({
   user

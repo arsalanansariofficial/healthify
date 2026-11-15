@@ -4,13 +4,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import handler from '@/components/display-toast';
-import { updatePassword } from '@/actions/user';
 import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
 import * as RHF from '@/components/ui/form';
 import { loginSchema } from '@/lib/schemas';
 import * as CN from '@/components/ui/card';
+
+import { updatePassword } from './page';
 
 export default function Component({ email }: { email: string }) {
   const { handleSubmit, pending } = useHookForm(handler, updatePassword);

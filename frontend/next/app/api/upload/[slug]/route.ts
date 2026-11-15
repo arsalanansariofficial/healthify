@@ -3,9 +3,7 @@ import { readFile } from 'fs/promises';
 import mime from 'mime';
 import path from 'path';
 
-import { HTTP_MESSAGES, HTTP_STATUS, DIRECTORIES } from '@/lib/constants';
-
-const dir = path.join(process.cwd(), DIRECTORIES.PUBLIC as string);
+import { env } from '@/lib/config';
 
 export async function GET(
   _: Request,
@@ -13,7 +11,7 @@ export async function GET(
 ) {
   try {
     const { slug } = await params;
-    const file = path.join(dir, slug);
+    const file = path.join(env.UPLOAD_DIR, slug);
     const buffer = await readFile(file);
 
     return new Response(new Uint8Array(buffer), {
@@ -21,12 +19,12 @@ export async function GET(
         'Content-Type': mime.getType(file) || 'application/octet-stream',
         'Content-Disposition': `inline; filename="${slug}"`
       }),
-      status: HTTP_STATUS.OK as number
+      status: 200
     });
   } catch {
     return NextResponse.json(
-      { message: HTTP_MESSAGES.SERVER_ERROR, success: false },
-      { status: HTTP_STATUS.SERVER_ERROR as number }
+      { message: 'Something went wrong!', success: false },
+      { status: 500 }
     );
   }
 }

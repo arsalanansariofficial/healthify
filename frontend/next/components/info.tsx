@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/input-group';
 import { Kbd } from '@/components/ui/kbd';
 import Router from '@/components/router';
-import { SOCIAL } from '@/lib/constants';
+import { env } from '@/lib/config';
 
-export default function Info(props: { message: string; title: string; }) {
+export default function Info(props: { message: string; title: string }) {
   return (
     <Empty>
       <EmptyHeader>
@@ -39,7 +39,7 @@ export default function Info(props: { message: string; title: string; }) {
           </InputGroupAddon>
         </InputGroup>
         <EmptyDescription>
-          Need help? <a href={SOCIAL.EMAIL as string}>Contact support</a>
+          Need help? <a href={env.MAIL_TO_LINK}>Contact support</a>
         </EmptyDescription>
       </EmptyContent>
     </Empty>

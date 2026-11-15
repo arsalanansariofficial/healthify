@@ -26,9 +26,9 @@ export const ChartContext = createContext<ChartContextProps | null>(null);
 
 export type ChartConfig = {
   [k in string]: (
-    | { theme: Record<keyof typeof THEMES, string>; color?: never; }
+    | { theme: Record<keyof typeof THEMES, string>; color?: never }
     | { color?: string; theme?: never }
-  ) & { icon?: ComponentType; label?: ReactNode; };
+  ) & { icon?: ComponentType; label?: ReactNode };
 };
 type CharLegendContentProps = {
   payload?: {
@@ -45,22 +45,22 @@ type CharLegendContentProps = {
 } & ComponentProps<'div'>;
 
 type ChartTooltipContentProps = {
-    payload?: readonly Payload<ValueType, NameType>[];
-    indicator?: 'dashed' | 'line' | 'dot';
-    hideIndicator?: boolean;
-    hideLabel?: boolean;
-    labelKey?: string;
-    nameKey?: string;
-    label?: string;
-  } &
-  ComponentProps<typeof Tooltip> & ComponentProps<'div'>;
+  payload?: readonly Payload<ValueType, NameType>[];
+  indicator?: 'dashed' | 'line' | 'dot';
+  hideIndicator?: boolean;
+  hideLabel?: boolean;
+  labelKey?: string;
+  nameKey?: string;
+  label?: string;
+} & ComponentProps<typeof Tooltip> &
+  ComponentProps<'div'>;
 
 type ChartContainerProps = {
   children: ComponentProps<typeof ResponsiveContainer>['children'];
   config: ChartConfig;
 } & ComponentProps<'div'>;
 
-type ChartStyleProps = { config: ChartConfig; id: string; };
+type ChartStyleProps = { config: ChartConfig; id: string };
 
 type ChartContextProps = { config: ChartConfig };
 

@@ -2,8 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
-import { verifyToken } from '@/actions/user';
-import { ROUTES } from '@/lib/constants';
+import { verifyToken } from '@/lib/actions';
 import { cn } from '@/lib/utils';
 
 export default async function Page({
@@ -20,7 +19,7 @@ export default async function Page({
           Missing verification token!
         </p>
         <Button>
-          <Link href={ROUTES.HOME}>Home</Link>
+          <Link href={'/'}>Home</Link>
         </Button>
       </section>
     );
@@ -45,7 +44,7 @@ async function Verify({ token }: { token: string }) {
           {message}
         </p>
         <Button>
-          <Link href={success ? ROUTES.LOGIN : ROUTES.HOME}>
+          <Link href={success ? '/login' : '/'}>
             {success ? 'Login' : 'Home'}
           </Link>
         </Button>

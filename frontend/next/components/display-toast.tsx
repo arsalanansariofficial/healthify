@@ -7,7 +7,7 @@ export default async function handler<T, R>(
   action: (data: T) => Promise<R>,
   error?: string
 ) {
-  const result = (await action(data)) as { success: boolean; message: string; };
+  const result = (await action(data)) as { success: boolean; message: string };
 
   if (error)
     toast(<h2 className='text-destructive'>{error}</h2>, {

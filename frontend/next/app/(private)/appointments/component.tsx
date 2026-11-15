@@ -17,22 +17,26 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   hasPermission,
-  isPastByTime,
   catchErrors,
   formatTime,
+  threshold,
   getDate,
   hasRole
 } from '@/lib/utils';
-import { deleteAppointments, deleteAppointment } from '@/actions/appointment';
 import { DragHandle, DataTable } from '@/components/ui/data-table';
 import { BadgeVariant, Badge } from '@/components/ui/badge';
-import { updateAppointmentStatus } from '@/actions/user';
-import { MESSAGES, DATES, ROLES } from '@/lib/constants';
 import { Checkbox } from '@/components/ui/checkbox';
 import handler from '@/components/display-toast';
 import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import Footer from '@/components/footer';
+import { env } from '@/lib/config';
+
+import {
+  updateAppointmentStatus,
+  deleteAppointments,
+  deleteAppointment
+} from './page';
 
 type Row = {
   status: AppointmentStatus;
@@ -47,7 +51,7 @@ export default function Component(props: {
   appointments: (Appointment & Row)[];
   user: User;
 }) {
-  const isAdmin = hasRole(props.user.roles, ROLES.ADMIN as string);
+  const isAdmin = hasRole(props.user.roles, 'admin');
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
       {hasPermission(props.user.permissions, 'view:appointments') && (
@@ -208,13 +212,9 @@ export default function Component(props: {
   );
 }
 
-function Menu({ appointment, user }: { appointment: Row; user: User; }) {
+function Menu({ appointment, user }: { appointment: Row; user: User }) {
   const { id: appointmentId, status, date, time } = appointment;
-  const isInFuture = isPastByTime(
-    date,
-    time,
-    (DATES.EXPIRES_AT as number) * 1000
-  );
+  const isInFuture = threshold(date, time, env.SESSION_EXPIRES_AT * 1000);
 
   const { handleSubmit: confirmAppointment, pending: validating } = useHookForm(
     handler,
@@ -246,7 +246,7 @@ function Menu({ appointment, user }: { appointment: Row; user: User; }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-32' align='end'>
-        {hasRole(user.roles, ROLES.ADMIN as string) && (
+        {hasRole(user.roles, 'admin') && (
           <DropdownMenuItem
             onClick={async () => {
               toast.promise(deleteAppointment(appointmentId), {
@@ -254,7 +254,7 @@ function Menu({ appointment, user }: { appointment: Row; user: User; }) {
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.APPOINTMENT.DELETED,
+                success: 'Deleted successfully.',
                 loading: 'Deleting appointment',
                 position: 'top-center'
               });
@@ -332,7 +332,7 @@ function HeaderMenu({ ids }: { ids: string[] }) {
                 const { message } = catchErrors(error as Error);
                 return <span className='text-destructive'>{message}</span>;
               },
-              success: MESSAGES.APPOINTMENT.BULK_DELETED,
+              success: 'Deleted successfully.',
               loading: 'Deleting appointments',
               position: 'top-center'
             });

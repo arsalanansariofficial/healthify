@@ -6,10 +6,9 @@ import Image from 'next/image';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { getFilePreview, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { FILES } from '@/constants/file';
 
 export default function AvatarUpload({
-  maxSize = FILES.IMAGE.MAX_SIZE,
+  maxSize = 2 * 1024 * 1024,
   defaultAvatar,
   onFileChange,
   className
@@ -35,10 +34,10 @@ export default function AvatarUpload({
     }
   ] = useFileUpload({
     onFilesChange([file]) {
-      if (file && file.id !== FILES.IMAGE.ID) onFileChange?.(file.file as File);
+      if (file && file.id !== 'image') onFileChange?.(file.file as File);
     },
     initialFiles: [getFilePreview('image', defaultAvatar).file],
-    accept: FILES.IMAGE.ACCEPT,
+    accept: 'image/*',
     multiple: false,
     maxFiles: 1,
     maxSize

@@ -30,8 +30,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { signupSchema } from '@/lib/schemas';
-import { ROUTES } from '@/lib/constants';
-import { signup } from '@/actions/auth';
+import { signup } from '@/lib/actions';
 import { getDate } from '@/lib/utils';
 
 export default function Component() {
@@ -71,7 +70,7 @@ export default function Component() {
           </CardDescription>
           <CardAction>
             <Button variant='link'>
-              <Link href={ROUTES.LOGIN}>Login</Link>
+              <Link href={'/login'}>Login</Link>
             </Button>
           </CardAction>
         </CardHeader>

@@ -4,9 +4,9 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Image from 'next/image';
 
-import { DOMAIN } from '@/lib/constants';
 import { getDate } from '@/lib/utils';
-import prisma from '@/lib/prisma';
+import prisma from '@/prisma/prisma';
+import { env } from '@/lib/config';
 
 export default async function Page(props: {
   params: Promise<{ slug: string }>;
@@ -17,7 +17,7 @@ export default async function Page(props: {
 
   if (!doctor) notFound();
 
-  const response = await fetch(`${DOMAIN.LOCAL}/api/upload/${doctor.bio}`);
+  const response = await fetch(`${env.BASE_URL}/api/upload/${doctor.bio}`);
   if (!response.ok) notFound();
 
   return (
@@ -27,7 +27,7 @@ export default async function Page(props: {
           src={
             doctor.hasOAuth
               ? String(doctor.image)
-              : `${DOMAIN.LOCAL}/api/upload/${doctor.image}`
+              : `${env.BASE_URL}/api/upload/${doctor.image}`
           }
           className='aspect-video rounded-lg object-cover'
           alt='Post Image'

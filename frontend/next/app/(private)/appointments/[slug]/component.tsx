@@ -38,7 +38,6 @@ import {
   SelectItem,
   Select
 } from '@/components/ui/select';
-import { updateAppointment } from '@/actions/appointment';
 import { appointmentSummarySchema } from '@/lib/schemas';
 import TableUpload from '@/components/table-upload';
 import { Textarea } from '@/components/ui/textarea';
@@ -47,14 +46,15 @@ import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
 import Footer from '@/components/footer';
-import { FILES } from '@/lib/constants';
+
+import { updateAppointment } from './page';
 
 export default function Component({
   appointment,
   user
 }: {
   appointment: Prisma.AppointmentGetPayload<{
-    include: { timeSlot: true; reports: true; patient: true; doctor: true; };
+    include: { timeSlot: true; reports: true; patient: true; doctor: true };
   }>;
   user: AuthUser;
 }) {
@@ -314,7 +314,7 @@ export default function Component({
                         }
                         files={appointment.reports.map(r => r.url)}
                         onFilesChange={field.onChange}
-                        accept={FILES.PDF.TYPE}
+                        accept={'application/pdf'}
                         canUpload={canUpdate}
                         canDelete={isAdmin}
                         simulateUpload

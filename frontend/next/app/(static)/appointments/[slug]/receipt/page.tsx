@@ -2,7 +2,7 @@ import { AppointmentStatus } from '@prisma/client';
 import { notFound } from 'next/navigation';
 
 import Component from '@/app/(static)/appointments/[slug]/receipt/component';
-import prisma from '@/lib/prisma';
+import prisma from '@/prisma/prisma';
 
 export default async function Page(props: {
   params: Promise<{ slug: string }>;

@@ -33,7 +33,6 @@ import {
   FormItem,
   Form
 } from '@/components/ui/form';
-import { deleteRoles, deleteRole, updateRole } from '@/actions/role';
 import { DragHandle, DataTable } from '@/components/ui/data-table';
 import { hasPermission, catchErrors } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,11 +41,12 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
-import { MESSAGES } from '@/lib/constants';
 import { roleSchema } from '@/lib/schemas';
 import Footer from '@/components/footer';
 
-export default function Component(props: { roles: Role[]; user: User; }) {
+import { deleteRoles, deleteRole, updateRole } from './page';
+
+export default function Component(props: { roles: Role[]; user: User }) {
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
       {hasPermission(props.user.permissions, 'view:users') && (
@@ -87,7 +87,7 @@ export default function Component(props: { roles: Role[]; user: User; }) {
                 cell: ({ row }) => (
                   <TableCellViewer item={row.original} key={Date.now()} />
                 ),
-                enableHiding: false,
+                enableHiding: true,
                 accessorKey: 'id',
                 header: 'Id'
               },
@@ -202,15 +202,8 @@ export function TableCellViewer(props: { item: Role }) {
   );
 }
 
-function Menu({
-  isHeader = false,
-  ids,
-  id
-}: {
-  isHeader: boolean;
-  ids?: string[];
-  id?: string;
-}) {
+function Menu(props: { isHeader: boolean; ids?: string[]; id?: string }) {
+  const { isHeader = false, ids, id } = props;
   const menuTrigger = (
     <DropdownMenuTrigger asChild>
       <Button
@@ -236,8 +229,8 @@ function Menu({
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.PHARMA_SALT.DELETED,
-                loading: 'Deleting pharma salt',
+                success: 'Deleted successfully.',
+                loading: 'Deleting...',
                 position: 'top-center'
               });
 
@@ -247,8 +240,8 @@ function Menu({
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.PHARMA_SALT.BULK_DELETED,
-                loading: 'Deleting pharma salts',
+                success: 'Deleted successfully.',
+                loading: 'Deleting...',
                 position: 'top-center'
               });
           }}

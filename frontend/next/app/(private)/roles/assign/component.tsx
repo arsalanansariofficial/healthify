@@ -34,8 +34,9 @@ import handler from '@/components/display-toast';
 import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import { userRolesSchema } from '@/lib/schemas';
-import { assignRoles } from '@/actions/role';
 import Footer from '@/components/footer';
+
+import { assignRoles } from './page';
 
 export default function Component({
   userId,

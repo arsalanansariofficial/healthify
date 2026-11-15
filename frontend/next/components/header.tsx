@@ -19,7 +19,6 @@ import {
   DropdownMenu
 } from '@/components/ui/dropdown-menu';
 import { AvatarFallback, AvatarImage, Avatar } from '@/components/ui/avatar';
-import { SIDEBAR, ROUTES } from '@/lib/constants';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getImageUrl, cn } from '@/lib/utils';
@@ -36,7 +35,7 @@ export default function Header({ user }: { user: User }) {
           <div className='grid grid-flow-col grid-cols-[auto_1fr] items-center gap-4'>
             <Link
               className='hover:bg-accent relative hidden aspect-square rounded-md p-4 lg:block'
-              href={ROUTES.DASHBOARD}>
+              href={'/dashboard'}>
               <span className='absolute top-1/2 left-1/2 mt-0.5 ml-0.5 grid min-w-5 -translate-x-1/2 -translate-y-1/2 -rotate-45 gap-1'>
                 <span className='bg-primary h-1 w-full rounded-md'></span>
                 <span className='bg-primary h-1 w-1/2 justify-self-center rounded-md'></span>
@@ -99,10 +98,10 @@ export default function Header({ user }: { user: User }) {
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem>
-                    <Link href={ROUTES.ACCOUNT}>Account</Link>
+                    <Link href='/account'>Account</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem>
-                    <Link href={ROUTES.ABOUT}>About</Link>
+                    <Link href='/about'>About</Link>
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
@@ -130,7 +129,7 @@ export default function Header({ user }: { user: User }) {
           { block: hasMenu }
         )}>
         <div className='h-full'>
-          <Menu entries={Array.from(SIDEBAR.entries())} user={user} />
+          <Menu user={user} />
         </div>
       </nav>
     </>

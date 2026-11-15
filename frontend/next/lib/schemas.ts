@@ -2,8 +2,8 @@ import { AppointmentStatus, Gender, Day } from '@prisma/client';
 import { z } from 'zod';
 
 import { positive, required, getDate, valid, exp, min } from '@/lib/utils';
-import { PHONE_REG_EX, TIME_REG_EX } from '@/constants/regex';
-import { DATES } from '@/lib/constants';
+
+import { env } from './config';
 
 export const loginSchema = z.object({
   password: z
@@ -111,7 +111,7 @@ export const userSchema = z.object({
 export const hospitalSchema = z.object({
   phone: z
     .string({ error: valid('phone') })
-    .regex(PHONE_REG_EX as RegExp, { error: exp('phone', '+919876543210') })
+    .regex(/^\+?\d{10,15}$/, { error: exp('phone', '+919876543210') })
     .trim()
     .toLowerCase(),
   hospitalDepartments: z.array(
@@ -158,7 +158,7 @@ export const hospitalSchema = z.object({
 export const userProfileSchema = z.object({
   phone: z
     .string({ error: valid('phone') })
-    .regex(PHONE_REG_EX as RegExp, { error: exp('phone', '+919876543210') })
+    .regex(/^\+?\d{10,15}$/, { error: exp('phone', '+919876543210') })
     .trim()
     .toLowerCase(),
   cover: z.union([
@@ -198,15 +198,15 @@ export const userProfileSchema = z.object({
 export const appointmentSchema = z.object({
   date: z
     .date('Date should be valid.')
-    .min(DATES.MIN_DATE as Date, {
-      error: `Date must be greater than ${getDate(DATES.MIN_DATE.toString(), false, false)}`
+    .min(env.MIN_THRESHOLD as Date, {
+      error: `Date must be greater than ${getDate(env.MIN_THRESHOLD.toString(), false, false)}`
     })
-    .max(DATES.MAX_DATE as Date, {
-      error: `Date must be less than ${getDate(DATES.MAX_DATE.toString(), false, false)}`
+    .max(env.MAX_THRESHOLD as Date, {
+      error: `Date must be less than ${getDate(env.MAX_THRESHOLD.toString(), false, false)}`
     }),
   phone: z
     .string({ error: valid('phone') })
-    .regex(PHONE_REG_EX as RegExp, { error: exp('phone', '+919876543210') })
+    .regex(/^\+?\d{10,15}$/, { error: exp('phone', '+919876543210') })
     .trim()
     .toLowerCase(),
   doctor: z
@@ -243,7 +243,9 @@ export const doctorSchema = z.object({
     z.object({
       time: z
         .string({ error: valid('time') })
-        .regex(TIME_REG_EX as RegExp, { error: exp('time', '10:00 AM') })
+        .regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/, {
+          error: exp('time', '10:00 AM')
+        })
         .trim()
         .toLowerCase(),
       id: z
@@ -268,7 +270,7 @@ export const doctorSchema = z.object({
     .min(1),
   phone: z
     .string({ error: valid('phone') })
-    .regex(PHONE_REG_EX as RegExp, { error: exp('phone', '+919876543210') })
+    .regex(/^\+?\d{10,15}$/, { error: exp('phone', '+919876543210') })
     .trim()
     .toLowerCase(),
   cover: z.union([
@@ -389,18 +391,9 @@ export const departmentSchema = z.object({
 export const appointmentSummarySchema = z.object({
   phone: z
     .string({ error: valid('phone') })
-    .regex(PHONE_REG_EX as RegExp, { error: exp('phone', '+919876543210') })
+    .regex(/^\+?\d{10,15}$/, { error: exp('phone', '+919876543210') })
     .trim()
     .toLowerCase(),
-  reports: z.array(
-    z.union([
-      z
-        .string({ error: valid('file') })
-        .trim()
-        .toLowerCase(),
-      z.file()
-    ])
-  ),
   patientId: z
     .string({ error: valid('patient') })
     .nonempty({ error: required('patient') })
@@ -411,12 +404,13 @@ export const appointmentSummarySchema = z.object({
     .nonempty({ error: required('timing') })
     .trim()
     .toLowerCase(),
-
   doctorId: z
     .string({ error: valid('doctor') })
     .nonempty({ error: required('doctor') })
     .trim()
     .toLowerCase(),
+
+  reports: z.array(z.union([z.string().trim().toLowerCase(), z.file()])),
   name: z
     .string({ error: valid('name') })
     .min(5, min('name', 5))
@@ -438,3 +432,33 @@ export const appointmentSummarySchema = z.object({
   date: z.date({ error: valid('date') }),
   status: z.enum(AppointmentStatus)
 });
+
+export const model = {
+  appointmentSummarySchema,
+  pharmaManufacturerSchema,
+  rolePermissionsSchema,
+  medicationFormSchema,
+  doctorProfileSchema,
+  userProfileSchema,
+  appointmentSchema,
+  pharmaBrandSchema,
+  pharmaCodeSchema,
+  permissionSchema,
+  pharmaSaltSchema,
+  departmentSchema,
+  userRolesSchema,
+  hospitalSchema,
+  facilitySchema,
+  signupSchema,
+  doctorSchema,
+  loginSchema,
+  emailSchema,
+  userSchema,
+  nameSchema,
+  roleSchema,
+  seedSchema,
+  bioSchema
+};
+
+export type ModelType<T> = { [k in keyof T]: z.infer<T[k]> };
+export type Model = ModelType<typeof model>;

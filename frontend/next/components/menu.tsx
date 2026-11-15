@@ -1,4 +1,11 @@
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+  faCalendarCheck,
+  faStethoscope,
+  faUserShield,
+  faUserDoctor,
+  faKey
+} from '@fortawesome/free-solid-svg-icons';
+import { faUsers } from '@fortawesome/free-solid-svg-icons/faUsers';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { User } from 'next-auth';
 import Link from 'next/link';
@@ -6,26 +13,72 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { hasPermission } from '@/lib/utils';
 
-type Props = {
-  entries: [
-    { permission: string; label: string; },
-    { icon: IconDefinition; permission: string; label: string; url: string; }[]
-  ][];
-  user: User;
-};
+export const MENU = new Map([
+  [
+    { label: 'User & Access Management', permission: 'view:access-control' },
+    [
+      {
+        permission: 'view:users',
+        label: 'Users',
+        icon: faUsers,
+        url: '/users'
+      },
+      {
+        permission: 'view:roles',
+        icon: faUserShield,
+        label: 'Roles',
+        url: '/roles'
+      },
+      {
+        permission: 'view:permissions',
+        label: 'Permissions',
+        url: '/permissions',
+        icon: faKey
+      }
+    ]
+  ],
+  [
+    { permission: 'view:healthcare', label: 'Healthcare' },
+    [
+      {
+        permission: 'view:doctors',
+        icon: faUserDoctor,
+        label: 'Doctors',
+        url: '/doctors'
+      },
+      {
+        permission: 'view:specialities',
+        label: 'Specialities',
+        url: '/specialities',
+        icon: faStethoscope
+      }
+    ]
+  ],
+  [
+    { permission: 'view:appointments', label: 'Appointments' },
+    [
+      {
+        permission: 'view:appointments',
+        icon: faCalendarCheck,
+        label: 'Appointments',
+        url: '/appointments'
+      }
+    ]
+  ]
+]);
 
-export default function Menu({ entries, user }: Props) {
+export default function Menu(props: { user: User }) {
   return (
     <ul className='space-y-4'>
-      {entries.map(
+      {Array.from(MENU.entries()).map(
         ([header, items]) =>
-          hasPermission(user.permissions, header.permission) && (
+          hasPermission(props.user.permissions, header.permission) && (
             <li className='space-y-2' key={header.label}>
               <h1 className='text-muted-foreground text-sm'>{header.label}</h1>
               <ul className='space-y-1'>
                 {items.map(
                   item =>
-                    hasPermission(user.permissions, item.permission) && (
+                    hasPermission(props.user.permissions, item.permission) && (
                       <li key={item.label}>
                         <Button
                           className='block text-sm font-normal'

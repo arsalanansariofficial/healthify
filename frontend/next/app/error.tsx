@@ -1,11 +1,9 @@
 'use client';
 
-import { ENVIRONMENT } from '@/lib/constants';
 import Info from '@/components/info';
+import { env } from '@/lib/config';
 
-export default function Page({
-  error
-}: {
+export default function Page(props: {
   error: { digest?: string } & Error;
   reset: () => void;
 }) {
@@ -14,9 +12,9 @@ export default function Page({
       <section className='space-y-4 text-center'>
         <Info
           message={
-            ENVIRONMENT.IS_PRODUCTION
+            env.NODE_ENV === 'production'
               ? 'There is some error while processing your request, please try again after some time!'
-              : error.message
+              : props.error.message
           }
           title='500 - Internal Server Error'
         />

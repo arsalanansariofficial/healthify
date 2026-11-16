@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useWatch, useForm } from 'react-hook-form';
 import { User as AuthUser } from 'next-auth';
 import { isBefore } from 'date-fns';
-import { useRef } from 'react';
+import { useState } from 'react';
 
 import {
   CardDescription,
@@ -58,7 +58,8 @@ export default function Component({
   }>;
   user: AuthUser;
 }) {
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
   const isAdmin = hasRole(user.roles, 'admin');
 
   const defaultValues = {
@@ -309,10 +310,8 @@ export default function Component({
                     <FormLabel>Reports</FormLabel>
                     <FormControl>
                       <TableUpload
-                        buttonRef={
-                          canUpdate && isChanged ? buttonRef : undefined
-                        }
                         files={appointment.reports.map(r => r.url)}
+                        onUploadProgress={setIsUploading}
                         onFilesChange={field.onChange}
                         accept={'application/pdf'}
                         canUpload={canUpdate}
@@ -331,10 +330,9 @@ export default function Component({
         </CardContent>
         <CardFooter>
           <Button
-            disabled={!isChanged || !canUpdate || pending}
+            disabled={!isChanged || !canUpdate || pending || isUploading}
             className='cursor-pointer'
             form='appointment-form'
-            ref={buttonRef}
             type='submit'>
             {pending ? 'Saving...' : 'Save'}
           </Button>

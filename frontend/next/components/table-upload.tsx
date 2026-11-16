@@ -14,7 +14,14 @@ import {
   Trash2,
   Upload
 } from 'lucide-react';
-import { RefObject, useEffect, useState, useMemo } from 'react';
+import {
+  SetStateAction,
+  RefObject,
+  useEffect,
+  useState,
+  Dispatch,
+  useMemo
+} from 'react';
 import Link from 'next/link';
 
 import {
@@ -44,6 +51,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from './ui/badge';
 
 interface TableUploadProps {
+  onUploadProgress?: Dispatch<SetStateAction<boolean>>;
   buttonRef?: RefObject<HTMLButtonElement | null>;
   onFilesChange?: (files: File[]) => void;
   simulateUpload?: boolean;
@@ -66,6 +74,7 @@ interface FileUploadItem extends FileWithPreview {
 export default function TableUpload({
   maxSize = 2 * 1024 * 1024,
   simulateUpload = true,
+  onUploadProgress,
   canDelete = true,
   canUpload = true,
   multiple = true,
@@ -128,6 +137,7 @@ export default function TableUpload({
       setUploadFiles(newUploadFiles);
       onFilesChange?.(newUploadFiles.map(f => f.file as File));
       if (buttonRef?.current) buttonRef.current.disabled = true;
+      if (onUploadProgress) onUploadProgress(true);
     },
     initialFiles: defaultFiles.map(f => f.file),
     maxFiles,
@@ -161,16 +171,24 @@ export default function TableUpload({
     }, 500);
 
     return () => clearInterval(interval);
-  }, [buttonRef, simulateUpload]);
+  }, [buttonRef, onUploadProgress, simulateUpload]);
+
+  const isUploading = uploadFiles.some(file => file.status === 'uploading');
+
+  useEffect(() => {
+    onUploadProgress?.(isUploading);
+  }, [isUploading, onUploadProgress]);
 
   function removeUploadFile(fileId: string) {
     setUploadFiles(prev => prev.filter(file => file.id !== fileId));
     removeFile(fileId);
     if (buttonRef?.current) buttonRef.current.disabled = false;
+    if (onUploadProgress) onUploadProgress(false);
   }
 
   function retryUpload(fileId: string) {
     if (buttonRef?.current) buttonRef.current.disabled = true;
+    if (onUploadProgress) onUploadProgress(true);
     setUploadFiles(prev =>
       prev.map(file =>
         file.id === fileId
@@ -227,7 +245,7 @@ export default function TableUpload({
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
         onDrop={handleDrop}>
-        <input {...getInputProps()} className='sr-only' />
+        <input {...getInputProps()} className='sr-only' multiple />
         <div className='flex flex-col items-center gap-4'>
           <div
             className={cn(
@@ -270,6 +288,7 @@ export default function TableUpload({
                   onClick={() => {
                     clearFiles();
                     if (buttonRef?.current) buttonRef.current.disabled = false;
+                    if (onUploadProgress) onUploadProgress(false);
                   }}
                   variant='outline'
                   type='button'

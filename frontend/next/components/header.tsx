@@ -2,11 +2,13 @@
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useDebounce } from 'use-debounce';
 import { signOut } from 'next-auth/react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { User } from 'next-auth';
-import { useState } from 'react';
 import Link from 'next/link';
 
 import {
@@ -19,14 +21,24 @@ import {
   DropdownMenu
 } from '@/components/ui/dropdown-menu';
 import { AvatarFallback, AvatarImage, Avatar } from '@/components/ui/avatar';
+import { hasPermission, getImageUrl, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getImageUrl, cn } from '@/lib/utils';
 import Menu from '@/components/menu';
 
 export default function Header({ user }: { user: User }) {
-  const { setTheme, theme } = useTheme();
+  const [query, setQuery] = useState(String());
+  const [debouncedQuery] = useDebounce(query, 300);
+
   const [hasMenu, setHasMenu] = useState(false);
+  const { setTheme, theme } = useTheme();
+  const router = useRouter();
+
+  useEffect(() => {
+    router.push(
+      debouncedQuery ? `/doctors?name=${debouncedQuery}` : '/doctors'
+    );
+  }, [debouncedQuery, router]);
 
   return (
     <>
@@ -60,21 +72,26 @@ export default function Header({ user }: { user: User }) {
               </span>
             </button>
             <nav className='hidden grid-flow-col gap-4 justify-self-start lg:grid'>
-              <Link
-                className='hover:bg-accent rounded-md px-2 py-1 font-semibold'
-                href='/docs'>
-                Docs
-              </Link>
-              <Link
-                className='hover:bg-accent rounded-md px-2 py-1 font-semibold'
-                href='/components'>
-                Components
-              </Link>
+              {hasPermission(user.permissions, 'view:appointments') && (
+                <Link
+                  className='hover:bg-accent rounded-md px-2 py-1 font-semibold'
+                  href='/appointments'>
+                  Appointments
+                </Link>
+              )}
+              {hasPermission(user.permissions, 'view:doctors') && (
+                <Link
+                  className='hover:bg-accent rounded-md px-2 py-1 font-semibold'
+                  href='/doctors'>
+                  Doctors
+                </Link>
+              )}
             </nav>
           </div>
           <div className='grid grid-flow-col items-center gap-4'>
             <Input
               className='placeholder:text-muted-foreground hidden placeholder:font-semibold md:block'
+              onChange={e => setQuery(e.target.value)}
               placeholder='Search...'
               name='search'
               type='text'

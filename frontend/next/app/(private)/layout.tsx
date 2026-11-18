@@ -19,7 +19,7 @@ export default async function Layout({
         <Sidebar user={session.user} />
         {children}
       </main>
-      <Toaster />
+      <Toaster position='top-center' />
     </Session>
   );
 }

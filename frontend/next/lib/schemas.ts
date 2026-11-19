@@ -334,10 +334,7 @@ export const emailSchema = z.object({
 });
 
 export const bioSchema = z.object({
-  bio: z
-    .string({ error: valid('bio') })
-    .trim()
-    .toLowerCase()
+  bio: z.string({ error: valid('bio') }).trim()
 });
 
 export const roleSchema = nameSchema;

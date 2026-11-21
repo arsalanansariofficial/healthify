@@ -25,6 +25,6 @@ export async function addSpeciality({ name }: z.infer<typeof nameSchema>) {
   }
 }
 
-export default function Page() {
+export default async function Page() {
   return <Component />;
 }

@@ -58,7 +58,9 @@ export default function Component({
 }) {
   const { handleSubmit, pending } = useHookForm(
     handler,
-    getAppointment.bind(null, doctor.id) as (data: unknown) => Promise<unknown>
+    getAppointment.bind(null, doctor.id) as (
+      data: unknown
+    ) => Promise<{ success: boolean; message: string }>
   );
 
   const form = useForm({

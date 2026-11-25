@@ -94,8 +94,9 @@ export default function Component({
   );
 
   const canUpdate =
+    hasPermission(user.permissions, 'update:appointment') &&
     isBefore(appointment.date, new Date()) &&
-    hasPermission(user.permissions, 'update:appointment');
+    appointment.status !== 'done';
 
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
@@ -251,9 +252,9 @@ export default function Component({
                     <FormLabel>Status</FormLabel>
                     <FormControl>
                       <Select
+                        disabled={!isAdmin || field.value === 'done'}
                         onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        disabled={!isAdmin}>
+                        defaultValue={field.value}>
                         <SelectTrigger className='w-full capitalize [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
                           <SelectValue placeholder='Select a value' />
                         </SelectTrigger>
@@ -310,12 +311,12 @@ export default function Component({
                     <FormLabel>Reports</FormLabel>
                     <FormControl>
                       <TableUpload
+                        canDelete={isAdmin && appointment.status !== 'done'}
                         files={appointment.reports.map(r => r.url)}
                         onUploadProgress={setIsUploading}
                         onFilesChange={field.onChange}
                         accept={'application/pdf'}
                         canUpload={canUpdate}
-                        canDelete={isAdmin}
                         simulateUpload
                       />
                     </FormControl>

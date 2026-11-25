@@ -97,12 +97,10 @@ export default function Component(props: {
               },
               {
                 cell({ row }) {
-                  return row.original.status === AppointmentStatus.confirmed ? (
+                  return (
                     <Link href={`/appointments/${row.original.id}`}>
                       {row.original.id.slice(-5)}
                     </Link>
-                  ) : (
-                    row.original.id.slice(-5)
                   );
                 },
                 enableHiding: false,

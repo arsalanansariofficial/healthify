@@ -3,7 +3,7 @@ import { readFile } from 'fs/promises';
 import mime from 'mime';
 import path from 'path';
 
-import { env } from '@/lib/config';
+import { env } from '~/lib/config';
 
 export async function GET(
   _: Request,

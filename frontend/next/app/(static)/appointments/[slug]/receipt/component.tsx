@@ -6,13 +6,11 @@ import { Prisma } from '@prisma/client';
 import { useRef } from 'react';
 import jsPDF from 'jspdf';
 
-import { CardContent, Card } from '@/components/ui/card';
-import { formatTime, getDate } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { CardContent, Card } from '~/components/ui/card';
+import { formatTime, getDate } from '~/lib/utils';
+import { Button } from '~/components/ui/button';
 
-export default function Page({
-  appointment
-}: {
+export default function Page(props: {
   appointment: Prisma.AppointmentGetPayload<{
     include: {
       doctor: { include: { specialities: true } };
@@ -42,7 +40,7 @@ export default function Page({
 
     pdf
       .addImage(dataUrl, format, x, y, size, size)
-      .save(`appointment-${appointment.id}.pdf`);
+      .save(`appointment-${props.appointment.id}.pdf`);
   }
 
   return (
@@ -60,42 +58,46 @@ export default function Page({
               <CardContent className='grid min-h-50 grid-cols-2 gap-2 print:text-black'>
                 <h2 className='col-span-2 text-center'>Queue 1</h2>
                 <h2>Appointment Number</h2>
-                <h2 className='text-right'>{appointment.id.slice(-5)}</h2>
+                <h2 className='text-right'>{props.appointment.id.slice(-5)}</h2>
                 <h2>Doctor Speciality</h2>
                 <h2 className='text-right capitalize'>
-                  {appointment.doctor.specialities.map(s => s.name).toString()}
+                  {props.appointment.doctor.specialities.map(s => s.name)}
                 </h2>
                 <div>
                   <span>Patient</span>
                   <h3 className='font-sans capitalize'>
-                    {appointment.patient.name}
+                    {props.appointment.patient.name}
                   </h3>
                 </div>
                 <div className='text-right'>
                   <span>Doctor</span>
                   <h3 className='font-sans capitalize'>
-                    {appointment.doctor.name}
+                    {props.appointment.doctor.name}
                   </h3>
                 </div>
                 <div>
                   <span>Date</span>
                   <h3 className='font-sans'>
-                    {getDate(appointment.date.toString(), false, false)}
+                    {getDate(props.appointment.date.toString(), false, false)}
                   </h3>
                 </div>
                 <div className='text-right'>
                   <span>Time</span>
                   <h3 className='font-sans'>
-                    {formatTime(appointment.timeSlot.time)}
+                    {formatTime(props.appointment.timeSlot.time)}
                   </h3>
                 </div>
                 <div>
                   <span>Location</span>
-                  <h3 className='font-sans capitalize'>{appointment.city}</h3>
+                  <h3 className='font-sans capitalize'>
+                    {props.appointment.city}
+                  </h3>
                 </div>
                 <div className='text-right'>
                   <span>Phone</span>
-                  <h3 className='font-sans'>{appointment.doctor.phone}</h3>
+                  <h3 className='font-sans'>
+                    {props.appointment.doctor.phone}
+                  </h3>
                 </div>
               </CardContent>
             </Card>

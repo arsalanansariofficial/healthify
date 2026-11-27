@@ -9,29 +9,34 @@ import {
   EmptyHeader,
   EmptyTitle,
   Empty
-} from '@/components/ui/empty';
+} from '~/components/ui/empty';
 import {
   FormMessage,
   FormControl,
   FormField,
   FormItem,
   Form
-} from '@/components/ui/form';
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { Input } from '@/components/ui/input';
-import { emailSchema } from '@/lib/schemas';
-
-import { forgetPassword } from './page';
+} from '~/components/ui/form';
+import { forgetPassword } from '@/(public)/forget/page';
+import { Button } from '~/components/ui/button';
+import { Input } from '~/components/ui/input';
+import { emailSchema } from '~/lib/schemas';
+import action from '~/lib/utils';
 
 export default function Component() {
-  const { handleSubmit, pending } = useHookForm(handler, forgetPassword);
-
   const form = useForm({
     defaultValues: { email: String() },
     resolver: zodResolver(emailSchema)
   });
+
+  const handleSubmit = form.handleSubmit(
+    async data =>
+      await action({
+        loading: 'Sending email...',
+        handler: forgetPassword,
+        data
+      })
+  );
 
   return (
     <section>
@@ -44,10 +49,7 @@ export default function Component() {
         </EmptyHeader>
         <EmptyContent>
           <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className='space-y-2'
-              id='reset-form'>
+            <form onSubmit={handleSubmit} className='space-y-2' id='reset-form'>
               <FormField
                 render={({ field }) => (
                   <FormItem>
@@ -65,11 +67,11 @@ export default function Component() {
                 name='email'
               />
               <Button
+                disabled={form.formState.isSubmitting}
                 className='cursor-pointer'
-                disabled={pending}
                 form='reset-form'
                 type='submit'>
-                {pending ? 'Sending...' : 'Send token'}
+                {form.formState.isSubmitting ? 'Sending...' : 'Send token'}
               </Button>
             </form>
           </Form>

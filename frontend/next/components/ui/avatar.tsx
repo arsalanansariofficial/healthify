@@ -1,7 +1,7 @@
 import { Fallback, Image, Root } from '@radix-ui/react-avatar';
 import { ComponentProps } from 'react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '~/lib/utils';
 
 export function AvatarFallback({
   className,

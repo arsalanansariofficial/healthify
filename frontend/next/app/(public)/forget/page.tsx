@@ -1,42 +1,32 @@
 'use server';
 
-import { env } from 'process';
-
-import { generateToken, sendEmail } from '@/lib/actions';
-import { emailSchema, Model } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-
-import Component from './component';
+import { generateToken, sendEmail } from '~/lib/actions';
+import { emailSchema, type Model } from '~/lib/schemas';
+import Component from '@/(public)/forget/component';
+import { ApiError } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { env } from '~/lib/config';
 
 export async function forgetPassword({ email }: Model['emailSchema']) {
   const result = emailSchema.safeParse({ email });
-  if (!result.success) return { message: 'Invalid inputs.', success: false };
+  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
 
-  try {
-    const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) throw new ApiError({ message: 'Email not found.' });
 
-    if (!user) return { message: 'Email not found.', success: false, email };
+  const token = await generateToken(user.id);
+  const href = `${env.BASE_URL}/create-password?token=${token.id}`;
 
-    const token = await generateToken(user.id);
+  const emailSent = await sendEmail({
+    body: `<p>Click <a href='${href}'>here</a> to reset your password</p>`,
+    subject: 'Reset Your Password',
+    to: email
+  });
 
-    const emailSent = await sendEmail(
-      email,
-      'Reset Your Password',
-      `<p>Click <a href="${env.BASE_URL}/create-password?token=${token.id}">here</a> to reset your password`
-    );
-
-    if (!emailSent) return { message: 'Email does not exist.', success: false };
-    return {
-      message: 'Verify your email to reset password.',
-      success: true,
-      email
-    };
-  } catch (error) {
-    return catchErrors(error as Error);
-  }
+  if (!emailSent) throw new ApiError({ message: 'Email does not exist.' });
+  return 'Verify your email to reset password.';
 }
 
-export default function Page() {
+export default async function Page() {
   return <Component />;
 }

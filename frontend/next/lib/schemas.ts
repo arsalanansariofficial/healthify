@@ -1,7 +1,7 @@
 import { AppointmentStatus, Gender, Day } from '@prisma/client';
 import { z } from 'zod';
 
-import { positive, required, getDate, valid, exp, min } from '@/lib/utils';
+import { positive, required, getDate, valid, exp, min } from '~/lib/utils';
 
 import { env } from './config';
 

@@ -16,17 +16,16 @@ import {
 import { writeFile, unlink, mkdir } from 'fs/promises';
 import { AppointmentStatus } from '@prisma/client';
 import { capitalize } from 'moderndash';
+import { AuthError } from 'next-auth';
 import nodemailer from 'nodemailer';
 import bcrypt from 'bcrypt-mini';
 import path from 'path';
-import z from 'zod';
 
-import { catchAuthError, formatChange, catchErrors } from '@/lib/utils';
-import { signupSchema, loginSchema, Model } from '@/lib/schemas';
-import { VerifyEmail } from '@/components/email/account/email';
-import prisma from '@/prisma/prisma';
-import { env } from '@/lib/config';
-import { signIn } from '@/auth';
+import { signupSchema, loginSchema, type Model } from '~/lib/schemas';
+import { formatChange, catchErrors, ApiError } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { env } from '~/lib/config';
+import { signIn } from '~/auth';
 
 const MONTHS = [
   'Jan',
@@ -249,73 +248,76 @@ export async function verifyToken(id: string) {
   }
 }
 
-export async function loginWithCredentials(
-  { password, email }: Model['loginSchema'],
-  redirectTo?: string
-) {
+export async function loginWithCredentials(params: {
+  data: Model['loginSchema'];
+  redirectTo?: string;
+}) {
+  const user = await prisma.user.findUnique({
+    where: { email: params.data.email }
+  });
+
+  if (!user) throw new ApiError({ message: 'Email not found.' });
+
+  if (!user.emailVerified) {
+    const token = await generateToken(user.id);
+    if (!token) throw new ApiError({ message: 'Failed to generate token.' });
+
+    const emailSent = await sendEmail({
+      body: `<p>Click <a href='${env.BASE_URL}/verify?token=${token.id}'>here</a> to verify your email.</p>`,
+      subject: 'Verify your account.',
+      to: params.data.email
+    });
+
+    if (!emailSent) throw new ApiError({ message: 'Failed to send email.' });
+    return 'Please confirm your email to login.';
+  }
+
   try {
-    const user = await prisma.user.findUnique({ where: { email } });
-
-    if (!user) return { message: 'Email not found.!', success: false };
-
-    if (!user.emailVerified) {
-      const token = await generateToken(user.id as string);
-
-      if (!token)
-        return { message: 'Failed to generate token.', success: false };
-
-      const html = VerifyEmail({ data: { token: token.id } });
-      const subject = `${env.BASE_URL}/verify?token=${token.id}`;
-      const emailSent = await sendEmail(email, subject, html);
-
-      if (!emailSent) return { message: 'Email not found.', success: false };
-
-      return { message: 'Please confirm your email to login.', success: true };
-    }
-
     await signIn('credentials', {
-      redirectTo: redirectTo || '/dashboard',
-      password,
-      email
+      redirectTo: params.redirectTo || '/dashboard',
+      password: params.data.password,
+      email: params.data.email
     });
   } catch (error) {
-    return catchAuthError(error as Error);
+    if (error instanceof AuthError && error.type === 'CredentialsSignin')
+      throw new ApiError({ message: 'Invalid credentials.' });
+    throw error;
   }
+
+  return 'Login successful.';
 }
 
-export async function signup(
-  data: z.infer<typeof signupSchema>,
-  redirectTo?: string
-) {
-  const result = signupSchema.safeParse(data);
-  if (!result.success) return { message: 'Invalid inputs.', success: false };
+export async function signup(params: {
+  data: Model['signupSchema'];
+  redirectTo?: string;
+}) {
+  const result = signupSchema.safeParse(params.data);
+  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
 
-  try {
-    const user = await prisma.user.findUnique({
-      where: { email: result.data.email as string }
+  const user = await prisma.user.findUnique({
+    where: { email: result.data.email as string }
+  });
+
+  if (user)
+    throw new ApiError({
+      message: 'Email already registered, please login to continue.'
     });
 
-    if (user)
-      return {
-        message: 'Email already registered, please login to continue.',
-        success: false
-      };
+  await prisma.user.create({
+    data: {
+      roles: {
+        connectOrCreate: { create: { name: 'user' }, where: { name: 'user' } }
+      },
+      password: bcrypt.hashSync(result.data.password, 10),
+      email: result.data.email,
+      name: result.data.name
+    }
+  });
 
-    await prisma.user.create({
-      data: {
-        roles: {
-          connectOrCreate: { create: { name: 'user' }, where: { name: 'user' } }
-        },
-        password: bcrypt.hashSync(result.data.password as string, 10),
-        email: result.data.email,
-        name: result.data.name
-      }
-    });
-  } catch (error) {
-    return catchErrors(error as Error);
-  }
-
-  return loginWithCredentials(data, redirectTo);
+  return loginWithCredentials({
+    redirectTo: params.redirectTo,
+    data: params.data
+  });
 }
 
 export async function getMonthlyAppointmentData(
@@ -336,7 +338,7 @@ export async function getMonthlyAppointmentData(
   const data = MONTHS.map(month => ({ appointments: 0, month }));
 
   appointments.forEach(appointment => {
-    data[appointment.date.getMonth()].appointments++;
+    data[appointment.date.getMonth()]!.appointments++;
   });
 
   return data;
@@ -356,7 +358,7 @@ export async function getMonthlyUserData(
   });
 
   const data = MONTHS.map(month => ({ users: 0, month }));
-  users.forEach(user => data[user.createdAt.getMonth()].users++);
+  users.forEach(user => data[user.createdAt.getMonth()]!.users++);
 
   return data;
 }
@@ -374,17 +376,23 @@ export async function generateToken(userId: string) {
   });
 }
 
-export async function login(
-  data: z.infer<typeof loginSchema>,
-  redirectTo?: string
-) {
-  const email = data.email as string;
-  const password = data.password as string;
+export async function login(params: {
+  data: Model['loginSchema'];
+  redirectTo?: string;
+}) {
+  const result = loginSchema.safeParse(params.data);
+  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
+  return await loginWithCredentials(params);
+}
 
-  const result = loginSchema.safeParse({ password, email });
-  if (!result.success) return { message: 'Invalid inputs.', success: false };
-
-  return await loginWithCredentials({ password, email }, redirectTo);
+export async function sendEmail(params: {
+  subject: string;
+  body: string;
+  to: string;
+}) {
+  const { subject, body, to } = params;
+  const transporter = nodemailer.createTransport(env.SMTP_URL);
+  return await transporter.sendMail({ html: body, subject, to });
 }
 
 export async function saveFile(file: File) {
@@ -393,11 +401,6 @@ export async function saveFile(file: File) {
     path.join(env.UPLOAD_DIR, file.name),
     Buffer.from(await file.arrayBuffer())
   );
-}
-
-export async function sendEmail(to: string, subject: string, html: string) {
-  const transporter = nodemailer.createTransport(env.SMTP_URL);
-  return await transporter.sendMail({ subject, html, to });
 }
 
 export async function removeFile(slug: string) {

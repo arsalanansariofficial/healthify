@@ -10,13 +10,13 @@ import {
   CardHeader,
   CardTitle,
   Card
-} from '@/components/ui/card';
-import { loginWithCredentials, verifyToken } from '@/lib/actions';
-import Component from '@/app/(public)/create-password/component';
-import { loginSchema, Model } from '@/lib/schemas';
-import { Button } from '@/components/ui/button';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
+} from '~/components/ui/card';
+import { loginWithCredentials, verifyToken } from '~/lib/actions';
+import Component from '~/app/(public)/create-password/component';
+import { loginSchema, type Model } from '~/lib/schemas';
+import { Button } from '~/components/ui/button';
+import { ApiError } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
 
 export default async function Page(props: {
   searchParams: Promise<{ token?: string }>;
@@ -44,21 +44,16 @@ export default async function Page(props: {
   );
 }
 
-export async function updatePassword(props: Model['loginSchema']) {
-  const { password, email } = props;
-  const result = loginSchema.safeParse({ password, email });
-  if (!result.success) return { message: 'Invalid inputs.', success: false };
+export async function updatePassword(params: Model['loginSchema']) {
+  const result = loginSchema.safeParse(params);
+  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
 
-  try {
-    await prisma.user.update({
-      data: { password: bcrypt.hashSync(password, 10) },
-      where: { email }
-    });
-  } catch (error) {
-    return catchErrors(error as Error);
-  }
+  await prisma.user.update({
+    data: { password: bcrypt.hashSync(params.password, 10) },
+    where: { email: params.email }
+  });
 
-  return await loginWithCredentials({ password, email });
+  return await loginWithCredentials({ data: params });
 }
 
 function ErrorCard({ message }: { message: string }) {

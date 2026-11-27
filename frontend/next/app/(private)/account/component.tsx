@@ -14,7 +14,7 @@ import {
   CardAction,
   CardTitle,
   Card
-} from '@/components/ui/card';
+} from '~/components/ui/card';
 import {
   FormControl,
   FormMessage,
@@ -22,32 +22,32 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
+} from '~/components/ui/form';
 import {
   SelectContent,
   SelectTrigger,
   SelectValue,
   SelectItem,
   Select
-} from '@/components/ui/select';
+} from '~/components/ui/select';
 import {
   hasFormChanged,
   getImageUrl,
   capitalize,
   hasRole,
   shortId
-} from '@/lib/utils';
-import { TabsContent, TabsTrigger, TabsList, Tabs } from '@/components/ui/tabs';
-import { doctorProfileSchema, userProfileSchema } from '@/lib/schemas';
-import MultiSelect from '@/components/ui/multi-select';
-import AvatarUpload from '@/components/avatar-upload';
-import CoverUpload from '@/components/cover-upload';
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import Footer from '@/components/footer';
+} from '~/lib/utils';
+import { TabsContent, TabsTrigger, TabsList, Tabs } from '~/components/ui/tabs';
+import { doctorProfileSchema, userProfileSchema } from '~/lib/schemas';
+import MultiSelect from '~/components/ui/multi-select';
+import AvatarUpload from '~/components/avatar-upload';
+import CoverUpload from '~/components/cover-upload';
+import handler from '~/components/display-toast';
+import { Button } from '~/components/ui/button';
+import useHookForm from '~/hooks/use-hook-form';
+import { Input } from '~/components/ui/input';
+import { Label } from '~/components/ui/label';
+import Footer from '~/components/footer';
 
 import { updateDoctorProfile, updateUserProfile } from './page';
 

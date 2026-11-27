@@ -3,71 +3,88 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { Input } from '@/components/ui/input';
-import * as RHF from '@/components/ui/form';
-import { loginSchema } from '@/lib/schemas';
-import * as CN from '@/components/ui/card';
+import {
+  CardDescription,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Card
+} from '~/components/ui/card';
+import {
+  FormControl,
+  FormMessage,
+  FormField,
+  FormLabel,
+  FormItem,
+  Form
+} from '~/components/ui/form';
+import { updatePassword } from '@/(public)/create-password/page';
+import { Button } from '~/components/ui/button';
+import { Input } from '~/components/ui/input';
+import { loginSchema } from '~/lib/schemas';
+import action from '~/lib/utils';
 
-import { updatePassword } from './page';
-
-export default function Component({ email }: { email: string }) {
-  const { handleSubmit, pending } = useHookForm(handler, updatePassword);
-
+export default function Component(props: { email: string }) {
   const form = useForm({
-    defaultValues: { password: String(), email },
+    defaultValues: { password: String(), email: props.email },
     resolver: zodResolver(loginSchema)
+  });
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      loading: 'Saving password...',
+      handler: updatePassword,
+      data
+    });
   });
 
   return (
     <section>
-      <CN.Card className='min-w-sm'>
-        <CN.CardHeader>
-          <CN.CardTitle>Reset your password</CN.CardTitle>
-          <CN.CardDescription>
+      <Card className='min-w-sm'>
+        <CardHeader>
+          <CardTitle>Reset your password</CardTitle>
+          <CardDescription>
             Enter a new password below to reset your account&apos;s password
-          </CN.CardDescription>
-        </CN.CardHeader>
-        <CN.CardContent>
-          <RHF.Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className='space-y-2'
-              id='reset-form'>
-              <RHF.FormField
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={handleSubmit} className='space-y-2' id='reset-form'>
+              <FormField
                 render={({ field }) => (
-                  <RHF.FormItem>
-                    <RHF.FormLabel className='flex items-center justify-between'>
+                  <FormItem>
+                    <FormLabel className='flex items-center justify-between'>
                       <span>Password</span>
-                    </RHF.FormLabel>
-                    <RHF.FormControl>
+                    </FormLabel>
+                    <FormControl>
                       <Input
                         {...field}
                         placeholder='Secret@123'
                         type='password'
                       />
-                    </RHF.FormControl>
-                    <RHF.FormMessage />
-                  </RHF.FormItem>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
                 control={form.control}
                 name='password'
               />
             </form>
-          </RHF.Form>
-        </CN.CardContent>
-        <CN.CardFooter>
+          </Form>
+        </CardContent>
+        <CardFooter>
           <Button
+            disabled={form.formState.isSubmitting}
             className='w-full cursor-pointer'
-            disabled={pending}
             form='reset-form'
             type='submit'>
-            {pending ? 'Updating password...' : 'Reset password'}
+            {form.formState.isSubmitting
+              ? 'Updating password...'
+              : 'Reset password'}
           </Button>
-        </CN.CardFooter>
-      </CN.Card>
+        </CardFooter>
+      </Card>
     </section>
   );
 }

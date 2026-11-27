@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
   Card
-} from '@/components/ui/card';
+} from '~/components/ui/card';
 import {
   FormControl,
   FormMessage,
@@ -21,20 +21,20 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
+} from '~/components/ui/form';
 import {
   SelectContent,
   SelectTrigger,
   SelectValue,
   SelectItem,
   Select
-} from '@/components/ui/select';
-import MultiSelect from '@/components/ui/multi-select';
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { userRolesSchema } from '@/lib/schemas';
-import Footer from '@/components/footer';
+} from '~/components/ui/select';
+import MultiSelect from '~/components/ui/multi-select';
+import handler from '~/components/display-toast';
+import { Button } from '~/components/ui/button';
+import useHookForm from '~/hooks/use-hook-form';
+import { userRolesSchema } from '~/lib/schemas';
+import Footer from '~/components/footer';
 
 import { assignRoles } from './page';
 

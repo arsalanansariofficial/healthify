@@ -4,11 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import z from 'zod';
 
-import Component from '@/app/(private)/permissions/component';
-import { permissionSchema } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-import { auth } from '@/auth';
+import Component from '~/app/(private)/permissions/component';
+import { permissionSchema } from '~/lib/schemas';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { auth } from '~/auth';
 
 export async function updatePermission(
   id: string,

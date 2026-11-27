@@ -1,9 +1,7 @@
-import Component from '@/app/(public)/login/component';
+import Component from '~/app/(public)/login/component';
 
-export default async function Page({
-  params
-}: {
+export default async function Page(props: {
   params: Promise<{ error?: string }>;
 }) {
-  return <Component error={(await params).error} />;
+  return <Component error={(await props.params).error} />;
 }

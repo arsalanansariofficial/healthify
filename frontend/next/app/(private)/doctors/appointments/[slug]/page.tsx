@@ -3,12 +3,12 @@
 import { notFound } from 'next/navigation';
 import { User } from 'next-auth';
 
-import Component from '@/app/(private)/doctors/appointments/[slug]/component';
-import { appointmentSchema, Model } from '@/lib/schemas';
-import { threshold } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-import { env } from '@/lib/config';
-import { auth } from '@/auth';
+import Component from '~/app/(private)/doctors/appointments/[slug]/component';
+import { appointmentSchema, Model } from '~/lib/schemas';
+import { threshold } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { env } from '~/lib/config';
+import { auth } from '~/auth';
 
 export async function getAppointment(
   doctorId: string,

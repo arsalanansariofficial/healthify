@@ -2,13 +2,12 @@
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useDebounce } from 'use-debounce';
 import { signOut } from 'next-auth/react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 import Link from 'next/link';
 
 import {
@@ -19,26 +18,23 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenu
-} from '@/components/ui/dropdown-menu';
-import { AvatarFallback, AvatarImage, Avatar } from '@/components/ui/avatar';
-import { hasPermission, getImageUrl, cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import Menu from '@/components/menu';
+} from '~/components/ui/dropdown-menu';
+import { AvatarFallback, AvatarImage, Avatar } from '~/components/ui/avatar';
+import { hasPermission, getImageUrl, cn } from '~/lib/utils';
+import { Button } from '~/components/ui/button';
+import { Input } from '~/components/ui/input';
+import Menu from '~/components/menu';
 
 export default function Header({ user }: { user: User }) {
-  const [query, setQuery] = useState(String());
-  const [debouncedQuery] = useDebounce(query, 300);
-
   const [hasMenu, setHasMenu] = useState(false);
   const { setTheme, theme } = useTheme();
   const router = useRouter();
 
-  useEffect(() => {
-    router.push(
-      debouncedQuery ? `/doctors?name=${debouncedQuery}` : '/doctors'
-    );
-  }, [debouncedQuery, router]);
+  function handleSearch(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.target as HTMLFormElement);
+    router.push(`/doctors?name=${data.get('search')}`);
+  }
 
   return (
     <>
@@ -47,7 +43,7 @@ export default function Header({ user }: { user: User }) {
           <div className='grid grid-flow-col grid-cols-[auto_1fr] items-center gap-4'>
             <Link
               className='hover:bg-accent relative hidden aspect-square rounded-md p-4 lg:block'
-              href={'/dashboard'}>
+              href='/dashboard'>
               <span className='absolute top-1/2 left-1/2 mt-0.5 ml-0.5 grid min-w-5 -translate-x-1/2 -translate-y-1/2 -rotate-45 gap-1'>
                 <span className='bg-primary h-1 w-full rounded-md'></span>
                 <span className='bg-primary h-1 w-1/2 justify-self-center rounded-md'></span>
@@ -55,7 +51,7 @@ export default function Header({ user }: { user: User }) {
             </Link>
             <button
               className='hover:bg-accent grid aspect-square place-items-center rounded-md p-2 lg:hidden'
-              onClick={() => setHasMenu(hasMenu => !hasMenu)}>
+              onClick={() => setHasMenu(!hasMenu)}>
               <span className={cn('grid min-w-5 gap-1', { 'gap-0': hasMenu })}>
                 <span
                   className={cn(
@@ -89,13 +85,14 @@ export default function Header({ user }: { user: User }) {
             </nav>
           </div>
           <div className='grid grid-flow-col items-center gap-4'>
-            <Input
-              className='placeholder:text-muted-foreground hidden placeholder:font-semibold md:block'
-              onChange={e => setQuery(e.target.value)}
-              placeholder='Search...'
-              name='search'
-              type='text'
-            />
+            <form onSubmit={handleSearch}>
+              <Input
+                className='placeholder:text-muted-foreground hidden placeholder:font-semibold md:block'
+                placeholder='Search...'
+                name='search'
+                type='text'
+              />
+            </form>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Avatar>

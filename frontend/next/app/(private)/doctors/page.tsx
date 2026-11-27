@@ -2,13 +2,13 @@
 
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 
-import Component from '@/app/(private)/doctors/component';
-import { nameSchema, Model } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-import { auth } from '@/auth';
+import Component from '~/app/(private)/doctors/component';
+import { nameSchema, type Model } from '~/lib/schemas';
+import { ApiError } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { auth } from '~/auth';
 
 export default async function Page(props: {
   searchParams: Promise<{ name: string }>;
@@ -32,23 +32,23 @@ export default async function Page(props: {
       user={session?.user as User}
       specialities={specialities}
       doctors={doctors}
+      query={name}
     />
   );
 }
 
-export async function updateSpeciality(
-  id: string,
-  { name }: Model['nameSchema']
-) {
-  const result = nameSchema.safeParse({ name });
-  if (!result.success) return { message: 'Invalid inputs.', success: false };
+export async function updateSpeciality(params: {
+  data: Model['nameSchema'];
+  id: string;
+}) {
+  const result = nameSchema.safeParse(params.data);
+  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
 
-  try {
-    await prisma.speciality.update({ data: { name }, where: { id } });
+  await prisma.speciality.update({
+    where: { id: params.id },
+    data: params.data
+  });
 
-    revalidatePath('/');
-    return { message: 'Updated successfully.', success: true };
-  } catch (error) {
-    return catchErrors(error as Error);
-  }
+  revalidatePath('/');
+  return 'Updated successfully.';
 }

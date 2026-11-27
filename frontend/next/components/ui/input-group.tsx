@@ -2,10 +2,10 @@
 
 import { type VariantProps, cva } from 'class-variance-authority';
 
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { Textarea } from '~/components/ui/textarea';
+import { Button } from '~/components/ui/button';
+import { Input } from '~/components/ui/input';
+import { cn } from '~/lib/utils';
 
 export const inputGroupButtonVariants = cva(
   'text-sm shadow-none flex gap-2 items-center',

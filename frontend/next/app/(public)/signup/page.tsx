@@ -5,10 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { signIn } from 'next-auth/react';
-import { useState } from 'react';
-import { toast } from 'sonner';
 import Link from 'next/link';
-import z from 'zod';
 
 import {
   CardDescription,
@@ -18,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
   Card
-} from '@/components/ui/card';
+} from '~/components/ui/card';
 import {
   FormControl,
   FormMessage,
@@ -26,39 +23,26 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { signupSchema } from '@/lib/schemas';
-import { signup } from '@/lib/actions';
-import { getDate } from '@/lib/utils';
+} from '~/components/ui/form';
+import { Button } from '~/components/ui/button';
+import { Input } from '~/components/ui/input';
+import { signupSchema } from '~/lib/schemas';
+import { signup } from '~/lib/actions';
+import action from '~/lib/utils';
 
 export default function Component() {
-  const [pending, setPending] = useState(false);
-
   const form = useForm({
     defaultValues: { password: String(), email: String(), name: String() },
     resolver: zodResolver(signupSchema)
   });
 
-  async function handleSubmit(data: z.infer<typeof signupSchema>) {
-    setPending(true);
-    const result = await signup(data);
-
-    if (result?.success)
-      toast(result.message, {
-        description: <span className='text-foreground'>{getDate()}</span>,
-        position: 'top-center'
-      });
-
-    if (!result?.success && result?.message)
-      toast(<h2 className='text-destructive'>{result?.message}</h2>, {
-        description: <p className='text-destructive'>{getDate()}</p>,
-        position: 'top-center'
-      });
-
-    setPending(false);
-  }
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      handler: async data => await signup({ data }),
+      loading: 'Creating your account.',
+      data
+    });
+  });
 
   return (
     <section>
@@ -77,7 +61,7 @@ export default function Component() {
         <CardContent>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit(handleSubmit)}
+              onSubmit={handleSubmit}
               className='space-y-2'
               id='signup-form'>
               <FormField
@@ -136,11 +120,11 @@ export default function Component() {
         </CardContent>
         <CardFooter className='grid gap-2'>
           <Button
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
-            disabled={pending}
             form='signup-form'
             type='submit'>
-            {pending ? 'Signing up...' : 'Signup'}
+            {form.formState.isSubmitting ? 'Signing up...' : 'Signup'}
           </Button>
           <Button
             onClick={() => signIn('github')}

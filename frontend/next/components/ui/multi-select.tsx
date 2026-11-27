@@ -9,15 +9,15 @@ import {
   CommandItem,
   CommandList,
   Command
-} from '@/components/ui/command';
+} from '~/components/ui/command';
 import {
   PopoverContent,
   PopoverTrigger,
   Popover
-} from '@/components/ui/popover';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+} from '~/components/ui/popover';
+import { Button } from '~/components/ui/button';
+import { Badge } from '~/components/ui/badge';
+import { cn } from '~/lib/utils';
 
 type MultiSelectProps = {
   setSelectedValues: (values: string[]) => void;

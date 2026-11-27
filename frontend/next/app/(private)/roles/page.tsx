@@ -3,11 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 
-import Component from '@/app/(private)/roles/component';
-import { roleSchema, Model } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-import { auth } from '@/auth';
+import Component from '~/app/(private)/roles/component';
+import { roleSchema, Model } from '~/lib/schemas';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { auth } from '~/auth';
 
 export async function updateRole(id: string, data: Model['roleSchema']) {
   const result = roleSchema.safeParse(data);

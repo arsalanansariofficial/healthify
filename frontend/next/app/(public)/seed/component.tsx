@@ -1,20 +1,28 @@
 'use client';
 
+import { useForm } from 'react-hook-form';
+
 import {
   EmptyDescription,
   EmptyContent,
   EmptyHeader,
   EmptyTitle,
   Empty
-} from '@/components/ui/empty';
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-
-import { seed } from './page';
+} from '~/components/ui/empty';
+import { Button } from '~/components/ui/button';
+import { seed } from '@/(public)/seed/page';
+import action from '~/lib/utils';
 
 export default function Component() {
-  const { handleSubmit, pending } = useHookForm(handler, seed);
+  const form = useForm();
+
+  const handleSubmit = form.handleSubmit(async () => {
+    await action({
+      loading: 'Seeding database...',
+      data: undefined,
+      handler: seed
+    });
+  });
 
   return (
     <section>
@@ -29,11 +37,11 @@ export default function Component() {
         </EmptyHeader>
         <EmptyContent>
           <Button
+            disabled={form.formState.isSubmitting}
             className='w-full cursor-pointer'
             onClick={handleSubmit}
-            disabled={pending}
             type='submit'>
-            {pending ? 'Seeding...' : 'Seed database'}
+            {form.formState.isSubmitting ? 'Seeding...' : 'Seed database'}
           </Button>
         </EmptyContent>
       </Empty>

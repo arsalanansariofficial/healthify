@@ -3,11 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { User } from 'next-auth';
 
-import Component from '@/app/(private)/permissions/assign/component';
-import { rolePermissionsSchema, Model } from '@/lib/schemas';
-import { unstable_update as update, auth } from '@/auth';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
+import Component from '~/app/(private)/permissions/assign/component';
+import { rolePermissionsSchema, Model } from '~/lib/schemas';
+import { unstable_update as update, auth } from '~/auth';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
 
 export async function assignPermissions(
   params: Model['rolePermissionsSchema']

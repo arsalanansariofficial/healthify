@@ -18,13 +18,13 @@ import {
   DrawerClose,
   DrawerTitle,
   Drawer
-} from '@/components/ui/drawer';
+} from '~/components/ui/drawer';
 import {
   DropdownMenuContent,
   DropdownMenuTrigger,
   DropdownMenuItem,
   DropdownMenu
-} from '@/components/ui/dropdown-menu';
+} from '~/components/ui/dropdown-menu';
 import {
   FormControl,
   FormMessage,
@@ -32,17 +32,17 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
-import { DragHandle, DataTable } from '@/components/ui/data-table';
-import { hasPermission, catchErrors } from '@/lib/utils';
-import { Checkbox } from '@/components/ui/checkbox';
-import handler from '@/components/display-toast';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { Input } from '@/components/ui/input';
-import { nameSchema } from '@/lib/schemas';
-import Footer from '@/components/footer';
+} from '~/components/ui/form';
+import { DragHandle, DataTable } from '~/components/ui/data-table';
+import { hasPermission, catchErrors } from '~/lib/utils';
+import { Checkbox } from '~/components/ui/checkbox';
+import handler from '~/components/display-toast';
+import { useIsMobile } from '~/hooks/use-mobile';
+import { Button } from '~/components/ui/button';
+import useHookForm from '~/hooks/use-hook-form';
+import { Input } from '~/components/ui/input';
+import { nameSchema } from '~/lib/schemas';
+import Footer from '~/components/footer';
 
 import { deleteSpecialities, deleteSpeciality } from './page';
 import { updateSpeciality } from '../doctors/page';

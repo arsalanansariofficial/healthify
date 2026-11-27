@@ -2,7 +2,7 @@
 
 import { Content, Trigger, List, Root } from '@radix-ui/react-tabs';
 
-import { cn } from '@/lib/utils';
+import { cn } from '~/lib/utils';
 
 type TabsContentProps = React.ComponentProps<typeof Content>;
 type TabTriggerProps = React.ComponentProps<typeof Trigger>;

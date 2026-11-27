@@ -3,12 +3,12 @@
 import { notFound } from 'next/navigation';
 import bcrypt from 'bcrypt-mini';
 
-import { doctorProfileSchema, userProfileSchema, Model } from '@/lib/schemas';
-import { loginWithCredentials, removeFile, saveFile } from '@/lib/actions';
-import { removeDuplicateTimes, catchErrors } from '@/lib/utils';
-import Component from '@/app/(private)/account/component';
-import { unstable_update as update, auth } from '@/auth';
-import prisma from '@/prisma/prisma';
+import { doctorProfileSchema, userProfileSchema, Model } from '~/lib/schemas';
+import { loginWithCredentials, removeFile, saveFile } from '~/lib/actions';
+import { removeDuplicateTimes, catchErrors } from '~/lib/utils';
+import Component from '~/app/(private)/account/component';
+import { unstable_update as update, auth } from '~/auth';
+import prisma from '~/prisma/prisma';
 
 export async function updateDoctorProfile(
   doctorId: string,

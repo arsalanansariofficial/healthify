@@ -1,11 +1,12 @@
 'use client';
 
-import { AppointmentStatus, Appointment } from '@prisma/client';
+import { AppointmentStatus, type Appointment } from '@prisma/client';
 import { Printer, Check, Trash, X } from 'lucide-react';
 import { IconDotsVertical } from '@tabler/icons-react';
-import { ColumnDef } from '@tanstack/react-table';
+import { type ColumnDef } from '@tanstack/react-table';
+import { useForm } from 'react-hook-form';
+import { type User } from 'next-auth';
 import { isSameDay } from 'date-fns';
-import { User } from 'next-auth';
 import { toast } from 'sonner';
 import Link from 'next/link';
 
@@ -14,23 +15,21 @@ import {
   DropdownMenuTrigger,
   DropdownMenuItem,
   DropdownMenu
-} from '@/components/ui/dropdown-menu';
-import {
+} from '~/components/ui/dropdown-menu';
+import action, {
   hasPermission,
   catchErrors,
   formatTime,
   threshold,
   getDate,
   hasRole
-} from '@/lib/utils';
-import { DragHandle, DataTable } from '@/components/ui/data-table';
-import { BadgeVariant, Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import Footer from '@/components/footer';
-import { env } from '@/lib/config';
+} from '~/lib/utils';
+import { DragHandle, DataTable } from '~/components/ui/data-table';
+import { type BadgeVariant, Badge } from '~/components/ui/badge';
+import { Checkbox } from '~/components/ui/checkbox';
+import { Button } from '~/components/ui/button';
+import Footer from '~/components/footer';
+import { env } from '~/lib/config';
 
 import {
   updateAppointmentStatus,
@@ -144,9 +143,8 @@ export default function Component(props: {
                   let variant: BadgeVariant = 'default';
                   const { status } = row.original;
 
-                  if (status === AppointmentStatus.pending) variant = 'outline';
-                  if (status === AppointmentStatus.confirmed)
-                    variant = 'secondary';
+                  if (status === 'pending') variant = 'outline';
+                  if (status === 'confirmed') variant = 'secondary';
                   if (status === AppointmentStatus.cancelled)
                     variant = 'destructive';
 
@@ -210,27 +208,33 @@ export default function Component(props: {
   );
 }
 
-function Menu({ appointment, user }: { appointment: Row; user: User }) {
-  const { id: appointmentId, status, date, time } = appointment;
+function Menu(props: { appointment: Row; user: User }) {
+  const { status, date, time, id } = props.appointment;
   const isInFuture = threshold(date, time, env.SESSION_EXPIRES_AT * 1000);
+  const form = useForm();
 
-  const { handleSubmit: confirmAppointment, pending: validating } = useHookForm(
-    handler,
-    updateAppointmentStatus.bind(
-      null,
-      appointmentId,
-      AppointmentStatus.confirmed
-    )
-  );
+  const confirmAppointment = form.handleSubmit(async () => {
+    await action({
+      async handler() {
+        return await updateAppointmentStatus({ status: 'confirmed', id });
+      },
+      loading: 'Updating appointment.',
+      data: undefined
+    });
+  });
 
-  const { handleSubmit: cancelAppointment, pending: cancelling } = useHookForm(
-    handler,
-    updateAppointmentStatus.bind(
-      null,
-      appointmentId,
-      AppointmentStatus.cancelled
-    )
-  );
+  const cancelAppointment = form.handleSubmit(async () => {
+    await action({
+      async handler() {
+        return await updateAppointmentStatus({
+          status: AppointmentStatus.cancelled,
+          id
+        });
+      },
+      loading: 'Updating appointment.',
+      data: undefined
+    });
+  });
 
   return (
     <DropdownMenu>
@@ -244,16 +248,15 @@ function Menu({ appointment, user }: { appointment: Row; user: User }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-32' align='end'>
-        {hasRole(user.roles, 'admin') && (
+        {hasRole(props.user.roles, 'admin') && (
           <DropdownMenuItem
-            onClick={async () => {
-              toast.promise(deleteAppointment(appointmentId), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
+            onClick={() => {
+              toast.promise(deleteAppointment(id), {
+                error: error => (
+                  <span className='text-destructive'>{error.message}</span>
+                ),
+                loading: 'Deleting appointment...',
                 success: 'Deleted successfully.',
-                loading: 'Deleting appointment',
                 position: 'top-center'
               });
             }}
@@ -264,40 +267,43 @@ function Menu({ appointment, user }: { appointment: Row; user: User }) {
           </DropdownMenuItem>
         )}
         {isInFuture &&
-          (status === AppointmentStatus.pending ||
-            status === AppointmentStatus.confirmed) &&
-          hasPermission(user.permissions, 'cancel:appointment') && (
+          (status === 'pending' || status === 'confirmed') &&
+          hasPermission(props.user.permissions, 'cancel:appointment') && (
             <DropdownMenuItem
               className='flex cursor-pointer items-center justify-between gap-1'
-              disabled={validating || cancelling}
+              disabled={form.formState.isSubmitting}
               onClick={cancelAppointment}>
-              <span>{cancelling ? 'Cancelling...' : 'Cancel'}</span>
+              <span>
+                {form.formState.isSubmitting ? 'Updating...' : 'Cancel'}
+              </span>
               <X />
             </DropdownMenuItem>
           )}
         {isInFuture &&
-          status === AppointmentStatus.pending &&
-          hasPermission(user.permissions, 'confirm:appointment') && (
+          status === 'pending' &&
+          hasPermission(props.user.permissions, 'confirm:appointment') && (
             <DropdownMenuItem
               className='flex cursor-pointer items-center justify-between gap-1'
-              disabled={validating || cancelling}
+              disabled={form.formState.isSubmitting}
               onClick={confirmAppointment}>
-              <span>{validating ? 'Saving...' : 'Confirm'}</span>
+              <span>
+                {form.formState.isSubmitting ? 'Updating...' : 'Confirm'}
+              </span>
               <Check />
             </DropdownMenuItem>
           )}
-        {status === AppointmentStatus.confirmed &&
-          hasPermission(user.permissions, 'view:receipt') && (
+        {status === 'confirmed' &&
+          hasPermission(props.user.permissions, 'view:receipt') && (
             <DropdownMenuItem>
               <Link
                 className='flex w-full items-center justify-between gap-1'
-                href={`/appointments/${appointmentId}/receipt`}>
+                href={`/appointments/${id}/receipt`}>
                 <span>Receipt</span>
                 <Printer />
               </Link>
             </DropdownMenuItem>
           )}
-        {status === AppointmentStatus.cancelled && (
+        {(status === 'cancelled' || status === 'done') && (
           <DropdownMenuItem className='flex w-full items-center justify-between gap-1'>
             <span>Receipt</span>
             <Printer />

@@ -9,18 +9,18 @@ import {
   CardHeader,
   CardTitle,
   Card
-} from '@/components/ui/card';
+} from '~/components/ui/card';
 import {
   getMonthlyAppointmentData,
   getUserDashboardCards,
   getMonthlyUserData,
   getDashboardCards
-} from '@/lib/actions';
-import { hasPermission } from '@/lib/utils';
-import Footer from '@/components/footer';
-import Chart from '@/components/chart';
-import prisma from '@/prisma/prisma';
-import { auth } from '@/auth';
+} from '~/lib/actions';
+import { hasPermission } from '~/lib/utils';
+import Footer from '~/components/footer';
+import Chart from '~/components/chart';
+import prisma from '~/prisma/prisma';
+import { auth } from '~/auth';
 
 export default async function Page() {
   const session = await auth();

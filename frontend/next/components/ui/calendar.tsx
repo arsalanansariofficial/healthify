@@ -8,8 +8,8 @@ import {
 import { getDefaultClassNames, DayButton, DayPicker } from 'react-day-picker';
 import { ComponentProps, useEffect, useMemo, useRef } from 'react';
 
-import { buttonVariants, Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { buttonVariants, Button } from '~/components/ui/button';
+import { cn } from '~/lib/utils';
 
 type Props = {
   buttonVariant?: ComponentProps<typeof Button>['variant'];

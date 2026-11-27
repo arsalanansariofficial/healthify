@@ -4,9 +4,9 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Image from 'next/image';
 
-import { getDate } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-import { env } from '@/lib/config';
+import { getDate } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { env } from '~/lib/config';
 
 export default async function Page(props: {
   params: Promise<{ slug: string }>;

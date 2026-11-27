@@ -1,25 +1,30 @@
-import { AppointmentStatus } from '@prisma/client';
-import { notFound } from 'next/navigation';
-
-import Component from '@/app/(static)/appointments/[slug]/receipt/component';
-import prisma from '@/prisma/prisma';
+import Component from '@/(static)/appointments/[slug]/receipt/component';
+import { ApiError } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
 
 export default async function Page(props: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await props.params;
-
   const appointment = await prisma.appointment.findUnique({
     include: {
       doctor: { include: { specialities: true } },
       timeSlot: true,
       patient: true
     },
-    where: { id: slug }
+    where: { id: (await props.params).slug }
   });
 
-  if (!appointment || appointment.status !== AppointmentStatus.confirmed)
-    notFound();
+  if (!appointment)
+    throw new ApiError({
+      message: 'Requested appointment does not exists.',
+      name: 'Not Found'
+    });
+
+  if (appointment.status !== 'confirmed')
+    throw new ApiError({
+      message: 'Appointment has not been confirmed.',
+      name: 'Bad Request'
+    });
 
   return <Component appointment={appointment} />;
 }

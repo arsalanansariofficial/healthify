@@ -1,9 +1,9 @@
 'use server';
 
-import Component from '@/app/(private)/roles/add/component';
-import { roleSchema, Model } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
+import Component from '~/app/(private)/roles/add/component';
+import { roleSchema, Model } from '~/lib/schemas';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
 
 export async function addRole(params: Model['roleSchema']) {
   const result = roleSchema.safeParse(params);

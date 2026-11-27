@@ -9,7 +9,7 @@ import {
   SelectValue,
   SelectItem,
   Select
-} from '@/components/ui/select';
+} from '~/components/ui/select';
 
 type Props = {
   onChange: (value: string) => void;

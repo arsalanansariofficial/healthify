@@ -17,7 +17,7 @@ import {
 } from 'recharts/types/component/DefaultTooltipContent';
 import { ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
-import { cn } from '@/lib/utils';
+import { cn } from '~/lib/utils';
 
 const THEMES = { dark: '.dark', light: '' } as const;
 export const ChartLegend = Legend;

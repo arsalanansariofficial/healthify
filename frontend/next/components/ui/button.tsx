@@ -2,7 +2,7 @@ import { type VariantProps, cva } from 'class-variance-authority';
 import { Slot } from '@radix-ui/react-slot';
 import { useMemo } from 'react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '~/lib/utils';
 
 type Props = VariantProps<typeof buttonVariants> &
   React.ComponentProps<'button'> & { asChild?: boolean };

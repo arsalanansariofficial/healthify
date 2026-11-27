@@ -1,13 +1,14 @@
 'use client';
 
-import { useCallback, FormEvent, useEffect, useState, useMemo } from 'react';
-import { User as Doctor, Speciality, Prisma } from '@prisma/client';
+import type { Speciality, Prisma } from '@prisma/client';
+
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { getHours, parse } from 'date-fns';
 import { useDebounce } from 'use-debounce';
 import { useForm } from 'react-hook-form';
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -20,7 +21,7 @@ import {
   DialogClose,
   DialogTitle,
   Dialog
-} from '@/components/ui/dialog';
+} from '~/components/ui/dialog';
 import {
   DrawerDescription,
   DrawerTrigger,
@@ -30,7 +31,7 @@ import {
   DrawerClose,
   DrawerTitle,
   Drawer
-} from '@/components/ui/drawer';
+} from '~/components/ui/drawer';
 import {
   FormMessage,
   FormControl,
@@ -38,32 +39,30 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
+} from '~/components/ui/form';
 import {
   SelectContent,
   SelectTrigger,
   SelectValue,
   SelectItem,
   Select
-} from '@/components/ui/select';
+} from '~/components/ui/select';
 import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
   Empty
-} from '@/components/ui/empty';
-import { CardContent, Card } from '@/components/ui/card';
-import handler from '@/components/display-toast';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { nameSchema } from '@/lib/schemas';
-import Footer from '@/components/footer';
-import { formatTime } from '@/lib/utils';
-import { env } from '@/lib/config';
+} from '~/components/ui/empty';
+import { CardContent, Card } from '~/components/ui/card';
+import { useIsMobile } from '~/hooks/use-mobile';
+import { Button } from '~/components/ui/button';
+import { Badge } from '~/components/ui/badge';
+import { Input } from '~/components/ui/input';
+import { Label } from '~/components/ui/label';
+import { nameSchema } from '~/lib/schemas';
+import Footer from '~/components/footer';
+import { formatTime } from '~/lib/utils';
+import { env } from '~/lib/config';
 
 import { updateSpeciality } from './page';
 
@@ -72,76 +71,69 @@ export default function Component(props: {
     include: { specialities: true; timings: true };
   }>[];
   specialities: Speciality[];
+  query?: string;
   user: User;
 }) {
-  const [query, setQuery] = useState(String());
+  const [time, setTime] = useState<'morning' | 'evening' | string>(String());
+  const [speciality, setSpeciality] = useState(String());
+  const [experience, setExperience] = useState(String());
   const [gender, setGender] = useState(String());
 
+  const [query, setQuery] = useState(props.query || String());
   const [debouncedQuery] = useDebounce(query, 300);
-  const [speciality, setSpeciality] = useState(String());
 
-  const [experience, setExperience] = useState(String());
-  const [time, setTime] = useState<'morning' | 'evening' | string>(String());
+  const doctors = props.doctors.filter(doctor => {
+    const doctorGender = doctor.gender?.toLowerCase() || String();
+    const doctorExperience = doctor.experience?.toString() || String();
 
-  const doctors = useMemo(
-    () =>
-      props.doctors.filter(doctor => {
-        const doctorGender = doctor.gender?.toLowerCase() || String();
-        const doctorExperience = doctor.experience?.toString() || String();
+    const doctorSpecialities = doctor.specialities?.map(s =>
+      s.name.toLowerCase()
+    );
 
-        const doctorSpecialities = doctor.specialities?.map(s =>
-          s.name.toLowerCase()
-        );
+    const doctorTimings = doctor.timings?.map(t => ({
+      hour: getHours(parse(t.time, 'HH:mm:ss', new Date())),
+      formatted: formatTime(t.time).toLowerCase()
+    }));
 
-        const doctorTimings = doctor.timings?.map(t => ({
-          hour: getHours(parse(t.time, 'HH:mm:ss', new Date())),
-          formatted: formatTime(t.time).toLowerCase()
-        }));
+    if (
+      props.query &&
+      !(
+        doctorTimings.some(t => t.formatted.includes(props.query!)) ||
+        doctorSpecialities.some(spec => spec.includes(props.query!)) ||
+        doctor.name?.toLowerCase().includes(props.query) ||
+        doctorExperience.includes(props.query) ||
+        doctorGender === props.query
+      )
+    )
+      return false;
 
-        if (
-          debouncedQuery &&
-          !(
-            doctorGender === debouncedQuery ||
-            doctorExperience.includes(debouncedQuery) ||
-            doctor.name?.toLowerCase().includes(debouncedQuery) ||
-            doctorTimings.some(t => t.formatted.includes(debouncedQuery)) ||
-            doctorSpecialities.some(spec => spec.includes(debouncedQuery))
-          )
-        )
-          return false;
+    if (gender && doctorGender !== gender.toLowerCase()) return false;
+    if (experience && !doctorExperience.includes(experience)) return false;
 
-        if (gender && doctorGender !== gender.toLowerCase()) return false;
-        if (experience && !doctorExperience.includes(experience)) return false;
+    if (
+      speciality &&
+      !doctorSpecialities.some(spec => spec.includes(speciality.toLowerCase()))
+    )
+      return false;
 
-        if (
-          speciality &&
-          !doctorSpecialities.some(spec =>
-            spec.includes(speciality.toLowerCase())
-          )
-        )
-          return false;
+    if (
+      time &&
+      !doctorTimings.some(({ hour }) => {
+        if (time === 'morning') return hour >= 6 && hour < 12;
+        if (time === 'evening') return hour >= 12 && hour < 20;
+        return false;
+      })
+    )
+      return false;
 
-        if (
-          time &&
-          !doctorTimings.some(({ hour }) => {
-            if (time === 'morning') return hour >= 6 && hour < 12;
-            if (time === 'evening') return hour >= 12 && hour < 20;
-            return false;
-          })
-        )
-          return false;
+    return true;
+  });
 
-        return true;
-      }),
-    [debouncedQuery, experience, gender, props.doctors, speciality, time]
-  );
+  const router = useRouter();
 
-  const resetFilters = useCallback(() => {
-    setTime(String());
-    setGender(String());
-    setSpeciality(String());
-    setExperience(String());
-  }, []);
+  function resetFilters() {
+    router.push('/doctors');
+  }
 
   const applyFilters = useCallback(
     (event: FormEvent<HTMLFormElement>): void => {
@@ -156,12 +148,8 @@ export default function Component(props: {
     []
   );
 
-  const router = useRouter();
-
   useEffect(() => {
-    router.push(
-      debouncedQuery ? `/doctors?name=${debouncedQuery}` : '/doctors'
-    );
+    router.push(`/doctors?name=${debouncedQuery}`);
   }, [debouncedQuery, router]);
 
   return (
@@ -357,20 +345,19 @@ export default function Component(props: {
   );
 }
 
-export function TableCellViewer(props: { item: Doctor }) {
+export function TableCellViewer(props: { item: User }) {
   const isMobile = useIsMobile();
-
-  const { handleSubmit, pending } = useHookForm(
-    handler,
-    updateSpeciality.bind(null, props.item.id) as (
-      data: unknown
-    ) => Promise<unknown>,
-    true
-  );
 
   const form = useForm({
     defaultValues: { name: String() },
     resolver: zodResolver(nameSchema)
+  });
+
+  const router = useRouter();
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await updateSpeciality({ id: props.item.id!, data });
+    router.refresh();
   });
 
   return (
@@ -390,7 +377,7 @@ export function TableCellViewer(props: { item: Doctor }) {
         <div className='flex flex-col gap-4 overflow-y-auto px-4 text-sm'>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit(handleSubmit)}
+              onSubmit={handleSubmit}
               className='space-y-2'
               id='speciality-form'>
               <FormField
@@ -416,11 +403,11 @@ export function TableCellViewer(props: { item: Doctor }) {
         </div>
         <DrawerFooter>
           <Button
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
             form='speciality-form'
-            disabled={pending}
             type='submit'>
-            {pending ? 'Saving...' : 'Save'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save'}
           </Button>
           <DrawerClose asChild>
             <Button variant='outline'>Done</Button>

@@ -2,11 +2,11 @@
 
 import z from 'zod';
 
-import Component from '@/app/(private)/roles/assign/component';
-import { unstable_update as update, auth } from '@/auth';
-import { userRolesSchema } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
+import Component from '~/app/(private)/roles/assign/component';
+import { unstable_update as update, auth } from '~/auth';
+import { userRolesSchema } from '~/lib/schemas';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
 
 export async function assignRoles(data: z.infer<typeof userRolesSchema>) {
   const result = userRolesSchema.safeParse(data);

@@ -1,6 +1,6 @@
 'use client';
 
-import Info from '@/components/info';
+import Info from '~/components/info';
 
 export default function Page() {
   return (

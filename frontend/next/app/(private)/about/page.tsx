@@ -4,13 +4,13 @@ import { notFound } from 'next/navigation';
 import { readFile } from 'fs/promises';
 import path from 'path';
 
-import Component from '@/app/(private)/about/component';
-import { removeFile, saveFile } from '@/lib/actions';
-import { bioSchema, Model } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-import { env } from '@/lib/config';
-import { auth } from '@/auth';
+import Component from '~/app/(private)/about/component';
+import { removeFile, saveFile } from '~/lib/actions';
+import { bioSchema, Model } from '~/lib/schemas';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { env } from '~/lib/config';
+import { auth } from '~/auth';
 
 export async function updateBio(id: string, data: Model['bioSchema']) {
   try {

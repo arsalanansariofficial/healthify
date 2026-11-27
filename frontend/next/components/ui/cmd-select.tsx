@@ -9,14 +9,14 @@ import {
   CommandItem,
   CommandList,
   Command
-} from '@/components/ui/command';
+} from '~/components/ui/command';
 import {
   PopoverContent,
   PopoverTrigger,
   Popover
-} from '@/components/ui/popover';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+} from '~/components/ui/popover';
+import { Button } from '~/components/ui/button';
+import { cn } from '~/lib/utils';
 
 type CmdProps = {
   options: { value: string; label: string }[];

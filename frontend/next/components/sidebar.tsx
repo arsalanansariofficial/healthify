@@ -2,8 +2,8 @@
 
 import { User } from 'next-auth';
 
-import { ScrollArea } from '@/components/ui/scroll-area';
-import Menu from '@/components/menu';
+import { ScrollArea } from '~/components/ui/scroll-area';
+import Menu from '~/components/menu';
 
 export default function Sidebar({ user }: { user: User }) {
   return (

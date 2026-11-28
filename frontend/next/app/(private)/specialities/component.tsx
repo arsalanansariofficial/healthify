@@ -1,11 +1,11 @@
 'use client';
 
 import { IconDotsVertical } from '@tabler/icons-react';
+import { type ColumnDef } from '@tanstack/react-table';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ColumnDef } from '@tanstack/react-table';
-import { Speciality } from '@prisma/client';
+import { type Speciality } from '@prisma/client';
 import { useForm } from 'react-hook-form';
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 import { toast } from 'sonner';
 import Link from 'next/link';
 
@@ -33,19 +33,19 @@ import {
   FormItem,
   Form
 } from '~/components/ui/form';
+import {
+  deleteSpecialities,
+  deleteSpeciality
+} from '@/(private)/specialities/page';
 import { DragHandle, DataTable } from '~/components/ui/data-table';
-import { hasPermission, catchErrors } from '~/lib/utils';
+import action, { hasPermission, catchErrors } from '~/lib/utils';
+import { updateSpeciality } from '@/(private)/doctors/page';
 import { Checkbox } from '~/components/ui/checkbox';
-import handler from '~/components/display-toast';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { Input } from '~/components/ui/input';
 import { nameSchema } from '~/lib/schemas';
 import Footer from '~/components/footer';
-
-import { deleteSpecialities, deleteSpeciality } from './page';
-import { updateSpeciality } from '../doctors/page';
 
 export default function Component(props: {
   specialities: Speciality[];
@@ -161,17 +161,18 @@ export default function Component(props: {
 export function TableCellViewer(props: { item: Speciality }) {
   const isMobile = useIsMobile();
 
-  const { handleSubmit, pending } = useHookForm(
-    handler,
-    updateSpeciality.bind(null, props.item.id) as (
-      data: unknown
-    ) => Promise<unknown>,
-    true
-  );
-
   const form = useForm({
     defaultValues: { name: String() },
     resolver: zodResolver(nameSchema)
+  });
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      handler: async data =>
+        await updateSpeciality({ id: props.item.id, data }),
+      loading: 'Updating...',
+      data
+    });
   });
 
   return (
@@ -191,7 +192,7 @@ export function TableCellViewer(props: { item: Speciality }) {
         <div className='flex flex-col gap-4 overflow-y-auto px-4 text-sm'>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit(handleSubmit)}
+              onSubmit={handleSubmit}
               className='space-y-2'
               id='speciality-form'>
               <FormField
@@ -212,11 +213,11 @@ export function TableCellViewer(props: { item: Speciality }) {
         </div>
         <DrawerFooter>
           <Button
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
             form='speciality-form'
-            disabled={pending}
             type='submit'>
-            {pending ? 'Saving...' : 'Save'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save'}
           </Button>
           <DrawerClose asChild>
             <Button variant='outline'>Done</Button>

@@ -2,9 +2,9 @@
 
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type Role } from '@prisma/client';
 import { useForm } from 'react-hook-form';
-import { Role } from '@prisma/client';
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 
 import {
   CardDescription,
@@ -29,20 +29,17 @@ import {
   SelectItem,
   Select
 } from '~/components/ui/select';
+import { assignPermissions } from '@/(private)/permissions/assign/page';
 import MultiSelect from '~/components/ui/multi-select';
 import { rolePermissionsSchema } from '~/lib/schemas';
-import handler from '~/components/display-toast';
+import action, { capitalize } from '~/lib/utils';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import Footer from '~/components/footer';
-import { capitalize } from '~/lib/utils';
-
-import { assignPermissions } from './page';
 
 export default function Component(props: {
   permissions: { label: string; value: string }[];
-  role: undefined | string;
   assigned: string[];
+  role?: string;
   roles: Role[];
   user: User;
 }) {
@@ -51,18 +48,17 @@ export default function Component(props: {
   const pathname = usePathname();
   const router = useRouter();
 
-  const { handleSubmit, pending } = useHookForm(
-    handler,
-    assignPermissions,
-    true
-  );
-
   const form = useForm({
     defaultValues: {
       name: props.roles.some(r => r.name === role) ? role : String(),
       permissions: props.assigned
     },
     resolver: zodResolver(rolePermissionsSchema)
+  });
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({ handler: assignPermissions, loading: 'Updating...', data });
+    router.refresh();
   });
 
   function updateParam(key: string, value: string) {
@@ -85,8 +81,8 @@ export default function Component(props: {
         <CardContent>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit(handleSubmit)}
               id='role-permissions-form'
+              onSubmit={handleSubmit}
               className='space-y-2'>
               <FormField
                 render={({ field }) => (
@@ -144,11 +140,13 @@ export default function Component(props: {
         </CardContent>
         <CardFooter>
           <Button
+            disabled={form.formState.isSubmitting}
             form='role-permissions-form'
             className='cursor-pointer'
-            disabled={pending}
             type='submit'>
-            {pending ? 'Assigning permissions...' : 'Assign permissions'}
+            {form.formState.isSubmitting
+              ? 'Assigning permissions...'
+              : 'Assign permissions'}
           </Button>
         </CardFooter>
       </Card>

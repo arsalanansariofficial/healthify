@@ -1,5 +1,5 @@
 import { Fallback, Image, Root } from '@radix-ui/react-avatar';
-import { ComponentProps } from 'react';
+import { type ComponentProps } from 'react';
 
 import { cn } from '~/lib/utils';
 

@@ -1,7 +1,8 @@
+import type { Permission, Role } from '@prisma/client';
+
 import Credentials from 'next-auth/providers/credentials';
+import NextAuth, { type NextAuthConfig } from 'next-auth';
 import { PrismaAdapter } from '@auth/prisma-adapter';
-import NextAuth, { NextAuthConfig } from 'next-auth';
-import { Permission, Role } from '@prisma/client';
 import GitHub from 'next-auth/providers/github';
 import bcrypt from 'bcrypt-mini';
 
@@ -11,6 +12,7 @@ import { env } from './lib/config';
 
 declare module 'next-auth' {
   interface User {
+    emailVerified?: Date | null;
     permissions?: Permission[];
     cover?: string | null;
     phone?: string | null;

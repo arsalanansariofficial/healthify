@@ -6,9 +6,9 @@ import { useMemo } from 'react';
 import {
   ChartTooltipContent,
   ChartLegendContent,
+  type ChartConfig,
   ChartContainer,
   ChartTooltip,
-  ChartConfig,
   ChartLegend
 } from '~/components/ui/chart';
 

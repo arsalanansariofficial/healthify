@@ -1,20 +1,21 @@
 'use client';
 
-import {
-  ComponentProps,
-  ComponentType,
-  createContext,
-  CSSProperties,
-  useContext,
-  ReactNode,
-  useMemo,
-  useId
-} from 'react';
-import {
+import type {
   ValueType,
   NameType,
   Payload
 } from 'recharts/types/component/DefaultTooltipContent';
+
+import {
+  type ComponentProps,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+  createContext,
+  useContext,
+  useMemo,
+  useId
+} from 'react';
 import { ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
 import { cn } from '~/lib/utils';

@@ -1,23 +1,22 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { User } from 'next-auth';
 
 import Component from '~/app/(private)/specialities/component';
 import prisma from '~/prisma/prisma';
 import { auth } from '~/auth';
 
 export default async function Page() {
-  const [session, specialities] = await Promise.all([
-    auth(),
-    prisma.speciality.findMany()
+  const [specialities, session] = await Promise.all([
+    prisma.speciality.findMany(),
+    auth()
   ]);
 
   return (
     <Component
       key={specialities.map(s => s.updatedAt).toString()}
-      user={session?.user as User}
       specialities={specialities}
+      user={session!.user!}
     />
   );
 }

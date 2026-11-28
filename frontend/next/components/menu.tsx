@@ -7,7 +7,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { faUsers } from '@fortawesome/free-solid-svg-icons/faUsers';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 import Link from 'next/link';
 
 import { Button } from '~/components/ui/button';

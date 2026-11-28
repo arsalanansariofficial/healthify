@@ -291,7 +291,7 @@ export function useFileUpload(
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0)
         return multiple
           ? addFiles(e.dataTransfer.files)
-          : addFiles([e.dataTransfer.files[0]]);
+          : addFiles([e.dataTransfer.files[0]!]);
     },
     [addFiles, multiple]
   );
@@ -346,5 +346,5 @@ export function formatBytes(bytes: number, decimals = 2): string {
   const dm = decimals < 0 ? 0 : decimals;
   const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-  return Number.parseFloat((bytes / k ** i).toFixed(dm)) + sizes[i];
+  return Number.parseFloat((bytes / k ** i).toFixed(dm)) + sizes[i]!;
 }

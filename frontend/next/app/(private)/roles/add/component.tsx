@@ -19,21 +19,25 @@ import {
   FormItem,
   Form
 } from '~/components/ui/form';
-import handler from '~/components/display-toast';
+import { addRole } from '@/(private)/roles/add/page';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { Input } from '~/components/ui/input';
 import { roleSchema } from '~/lib/schemas';
 import Footer from '~/components/footer';
-
-import { addRole } from './page';
+import action from '~/lib/utils';
 
 export default function Component() {
-  const { handleSubmit, pending } = useHookForm(handler, addRole);
-
   const form = useForm({
     defaultValues: { name: String() },
     resolver: zodResolver(roleSchema)
+  });
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      handler: async data => await addRole(data),
+      loading: 'Adding role...',
+      data
+    });
   });
 
   return (
@@ -47,10 +51,7 @@ export default function Component() {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className='space-y-2'
-              id='role-form'>
+            <form onSubmit={handleSubmit} className='space-y-2' id='role-form'>
               <FormField
                 render={({ field }) => (
                   <FormItem>
@@ -69,11 +70,11 @@ export default function Component() {
         </CardContent>
         <CardFooter>
           <Button
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
-            disabled={pending}
             form='role-form'
             type='submit'>
-            {pending ? 'Adding role...' : 'Add role'}
+            {form.formState.isSubmitting ? 'Adding role...' : 'Add role'}
           </Button>
         </CardFooter>
       </Card>

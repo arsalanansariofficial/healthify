@@ -1,7 +1,7 @@
 'use client';
 
 import { CloudUpload, ImageIcon, Upload, XIcon } from 'lucide-react';
-import { RefObject, useState } from 'react';
+import { type RefObject, useState } from 'react';
 import Image from 'next/image';
 
 import { useFileUpload } from '~/hooks/use-file-upload';

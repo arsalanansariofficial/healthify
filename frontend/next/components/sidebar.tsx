@@ -1,6 +1,6 @@
 'use client';
 
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 
 import { ScrollArea } from '~/components/ui/scroll-area';
 import Menu from '~/components/menu';

@@ -1,11 +1,11 @@
 'use client';
 
+import { type Permission, type Role } from '@prisma/client';
 import { IconDotsVertical } from '@tabler/icons-react';
+import { type ColumnDef } from '@tanstack/react-table';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Permission, Role } from '@prisma/client';
-import { ColumnDef } from '@tanstack/react-table';
 import { useForm } from 'react-hook-form';
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 import { toast } from 'sonner';
 import Link from 'next/link';
 
@@ -33,18 +33,19 @@ import {
   FormItem,
   Form
 } from '~/components/ui/form';
+import {
+  deletePermissions,
+  deletePermission,
+  updatePermission
+} from '@/(private)/permissions/page';
 import { DragHandle, DataTable } from '~/components/ui/data-table';
-import { hasPermission, catchErrors } from '~/lib/utils';
+import action, { hasPermission, catchErrors } from '~/lib/utils';
 import { Checkbox } from '~/components/ui/checkbox';
-import handler from '~/components/display-toast';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { Input } from '~/components/ui/input';
 import { roleSchema } from '~/lib/schemas';
 import Footer from '~/components/footer';
-
-import { deletePermissions, deletePermission, updatePermission } from './page';
 
 export default function Component(props: {
   permissions: Permission[];
@@ -144,12 +145,13 @@ export function TableCellViewer(props: { item: Role }) {
     resolver: zodResolver(roleSchema)
   });
 
-  const { handleSubmit } = useHookForm(
-    handler,
-    updatePermission.bind(null, props.item.id) as (
-      data: unknown
-    ) => Promise<unknown>
-  );
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      handler: async data => updatePermission({ id: props.item.id, data }),
+      loading: 'Updating...',
+      data
+    });
+  });
 
   return (
     <Drawer direction={isMobile ? 'bottom' : 'right'}>
@@ -168,7 +170,7 @@ export function TableCellViewer(props: { item: Role }) {
         <Form {...form}>
           <form
             className='space-y-2 overflow-y-auto p-4 text-sm'
-            onSubmit={form.handleSubmit(handleSubmit)}
+            onSubmit={handleSubmit}
             id='pharma-salt-form'>
             <FormField
               render={({ field }) => (
@@ -192,11 +194,11 @@ export function TableCellViewer(props: { item: Role }) {
         </Form>
         <DrawerFooter>
           <Button
-            disabled={form.formState.isLoading}
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
             form='pharma-salt-form'
             type='submit'>
-            {form.formState.isLoading ? 'Saving...' : 'Save'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save'}
           </Button>
           <DrawerClose asChild>
             <Button variant='outline'>Done</Button>

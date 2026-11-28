@@ -4,9 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useWatch, useForm } from 'react-hook-form';
 import rehypeHighlight from 'rehype-highlight';
 import ReactMarkdown from 'react-markdown';
-import { User } from '@prisma/client';
+import { type User } from '@prisma/client';
 import remarkGfm from 'remark-gfm';
-import { toast } from 'sonner';
 
 import {
   CardDescription,
@@ -18,46 +17,32 @@ import {
 import { TabsContent, TabsTrigger, TabsList, Tabs } from '~/components/ui/tabs';
 import { FormControl, FormField, FormItem, Form } from '~/components/ui/form';
 import { Textarea } from '~/components/ui/textarea';
-import handler from '~/components/display-toast';
+import { updateBio } from '@/(private)/about/page';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { bioSchema } from '~/lib/schemas';
-import { getDate } from '~/lib/utils';
+import action from '~/lib/utils';
 
-import { updateBio } from './page';
-
-export default function Component({
-  user
-}: {
-  user: Pick<User, 'name' | 'bio' | 'id'>;
-}) {
-  const { handleSubmit } = useHookForm(
-    handler,
-    updateBio.bind(null, user.id as string) as (
-      data: unknown
-    ) => Promise<unknown>,
-    true
-  );
-
-  const userForm = useForm({
-    defaultValues: { bio: user.bio || String() },
+export default function Component(props: { user: User }) {
+  const form = useForm({
+    defaultValues: { bio: props.user.bio || String() },
     resolver: zodResolver(bioSchema)
   });
 
-  function onError(errors: typeof userForm.formState.errors): void {
-    if (errors.bio?.message)
-      toast(<h2 className='text-destructive'>{errors.bio.message}</h2>, {
-        description: <p className='text-destructive'>{getDate()}</p>,
-        position: 'top-center'
-      });
-  }
-  const { bio } = useWatch({ control: userForm.control });
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      handler: async data => await updateBio({ id: props.user.id, data }),
+      loading: 'Updating...',
+      data
+    });
+  });
+
+  const { bio } = useWatch({ control: form.control });
 
   return (
     <Tabs defaultValue='write' className='h-full'>
       <Card>
         <CardHeader>
-          <CardTitle>{user.name}</CardTitle>
+          <CardTitle>{props.user.name}</CardTitle>
           <CardDescription>
             Add a description about yourself in markdown, click save when
             you&apos;re done.
@@ -68,19 +53,19 @@ export default function Component({
           </TabsList>
           <CardAction>
             <Button
-              disabled={userForm.formState.isSubmitting}
+              disabled={form.formState.isSubmitting}
               className='cursor-pointer'
               form='bio-form'
               type='submit'>
-              {userForm.formState.isSubmitting ? 'Saving...' : 'Save'}
+              {form.formState.isSubmitting ? 'Saving...' : 'Save'}
             </Button>
           </CardAction>
         </CardHeader>
       </Card>
-      <Form {...userForm}>
+      <Form {...form}>
         <form
-          onSubmit={userForm.handleSubmit(handleSubmit, onError)}
           className='h-full space-y-2'
+          onSubmit={handleSubmit}
           id='bio-form'>
           <TabsContent className='h-full' value='write'>
             <FormField
@@ -95,7 +80,7 @@ export default function Component({
                   </FormControl>
                 </FormItem>
               )}
-              control={userForm.control}
+              control={form.control}
               name='bio'
             />
           </TabsContent>

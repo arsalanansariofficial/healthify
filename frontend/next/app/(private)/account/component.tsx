@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Gender, Prisma, Day } from '@prisma/client';
 import { useWatch, useForm } from 'react-hook-form';
 import { TrashIcon, PlusIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useState, useRef } from 'react';
 import z from 'zod';
 
@@ -58,6 +59,7 @@ export default function Component(props: {
   const userFormButtonRef = useRef<HTMLButtonElement | null>(null);
   const doctorFormButtonRef = useRef<HTMLButtonElement | null>(null);
   const { specialities, user } = props;
+  const router = useRouter();
 
   const [role, setRole] = useState(
     hasRole(user.roles, 'doctor') ? 'doctor' : 'user'
@@ -96,20 +98,26 @@ export default function Component(props: {
 
   const submitDoctor = doctorForm.handleSubmit(async data => {
     await action({
-      handler: async data =>
-        await updateDoctorProfile({ doctorId: props.user.id, data }),
+      async handler(data) {
+        return await updateDoctorProfile({ doctorId: props.user.id, data });
+      },
       loading: 'Updating...',
       data
     });
+
+    router.refresh();
   });
 
   const submitUser = userForm.handleSubmit(async data => {
     await action({
-      handler: async data =>
-        await updateUserProfile({ userId: props.user.id, data }),
+      async handler(data) {
+        return await updateUserProfile({ userId: props.user.id, data });
+      },
       loading: 'Updating...',
       data
     });
+
+    router.refresh();
   });
 
   return (
@@ -273,6 +281,7 @@ export default function Component(props: {
                         useWatch({ control: userForm.control })
                       ) || userForm.formState.isSubmitting
                     }
+                    className='cursor-pointer'
                     ref={userFormButtonRef}
                     type='submit'>
                     {userForm.formState.isSubmitting ? 'Saving...' : 'Save'}
@@ -494,7 +503,7 @@ export default function Component(props: {
                                       <SelectContent>
                                         {Object.values(Day).map(day => (
                                           <SelectItem value={day} key={day}>
-                                            {day}
+                                            {capitalize(day)}
                                           </SelectItem>
                                         ))}
                                       </SelectContent>
@@ -556,6 +565,7 @@ export default function Component(props: {
                         useWatch({ control: doctorForm.control })
                       ) || doctorForm.formState.isSubmitting
                     }
+                    className='cursor-pointer'
                     ref={doctorFormButtonRef}
                     type='submit'>
                     {doctorForm.formState.isSubmitting ? 'Saving...' : 'Save'}

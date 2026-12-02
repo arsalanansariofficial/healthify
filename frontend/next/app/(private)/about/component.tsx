@@ -42,7 +42,7 @@ export default function Component(props: { user: User }) {
     <Tabs defaultValue='write' className='h-full'>
       <Card>
         <CardHeader>
-          <CardTitle>{props.user.name}</CardTitle>
+          <CardTitle className='capitalize'>{props.user.name}</CardTitle>
           <CardDescription>
             Add a description about yourself in markdown, click save when
             you&apos;re done.

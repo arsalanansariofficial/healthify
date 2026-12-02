@@ -75,7 +75,7 @@ export default function Menu(props: { user: User }) {
           hasPermission(props.user.permissions, header.permission) && (
             <li className='space-y-2' key={header.label}>
               <h1 className='text-muted-foreground text-sm'>{header.label}</h1>
-              <ul className='space-y-1'>
+              <ul className='space-y-1 px-4'>
                 {items.map(
                   item =>
                     hasPermission(props.user.permissions, item.permission) && (

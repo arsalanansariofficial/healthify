@@ -39,7 +39,7 @@ import {
   updatePermission
 } from '@/(private)/permissions/page';
 import { DragHandle, DataTable } from '~/components/ui/data-table';
-import action, { hasPermission, catchErrors } from '~/lib/utils';
+import action, { hasPermission } from '~/lib/utils';
 import { Checkbox } from '~/components/ui/checkbox';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { Button } from '~/components/ui/button';
@@ -236,29 +236,17 @@ function Menu({
       {ids && ids.length > 0 && isHeader && menuTrigger}
       <DropdownMenuContent className='w-32' align='end'>
         <DropdownMenuItem
-          onClick={async () => {
-            if (!isHeader)
-              toast.promise(deletePermission(id as string), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
+          onClick={async () =>
+            toast.promise(
+              isHeader ? deletePermissions(ids!) : deletePermission(id!),
+              {
                 success: 'Deleted successfully.',
+                error: error => error.message,
                 loading: 'Deleting...',
                 position: 'top-center'
-              });
-
-            if (isHeader)
-              toast.promise(deletePermissions(ids as string[]), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                success: 'Deleted successfully.',
-                loading: 'Deleting...',
-                position: 'top-center'
-              });
-          }}
+              }
+            )
+          }
           variant='destructive'>
           Delete
         </DropdownMenuItem>

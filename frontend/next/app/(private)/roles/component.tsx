@@ -34,7 +34,7 @@ import {
   Form
 } from '~/components/ui/form';
 import { DragHandle, DataTable } from '~/components/ui/data-table';
-import action, { hasPermission, catchErrors } from '~/lib/utils';
+import action, { hasPermission } from '~/lib/utils';
 import { Checkbox } from '~/components/ui/checkbox';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { Button } from '~/components/ui/button';
@@ -223,29 +223,14 @@ function Menu(props: { isHeader: boolean; ids?: string[]; id?: string }) {
       {ids && ids.length > 0 && isHeader && menuTrigger}
       <DropdownMenuContent className='w-32' align='end'>
         <DropdownMenuItem
-          onClick={async () => {
-            if (!isHeader)
-              toast.promise(deleteRole(id as string), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                success: 'Deleted successfully.',
-                loading: 'Deleting...',
-                position: 'top-center'
-              });
-
-            if (isHeader)
-              toast.promise(deleteRoles(ids as string[]), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                success: 'Deleted successfully.',
-                loading: 'Deleting...',
-                position: 'top-center'
-              });
-          }}
+          onClick={async () =>
+            toast.promise(isHeader ? deleteRoles(ids!) : deleteRole(id!), {
+              success: 'Deleted successfully.',
+              error: error => error.message,
+              loading: 'Deleting...',
+              position: 'top-center'
+            })
+          }
           variant='destructive'>
           Delete
         </DropdownMenuItem>

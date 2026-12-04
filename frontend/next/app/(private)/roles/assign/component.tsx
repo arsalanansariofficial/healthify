@@ -143,7 +143,9 @@ export default function Component(props: {
             className='cursor-pointer'
             form='roles-form'
             type='submit'>
-            {form.formState.isSubmitting ? 'Adding roles...' : 'Add roles'}
+            {form.formState.isSubmitting
+              ? 'Assigning roles...'
+              : 'Assign roles'}
           </Button>
         </CardFooter>
       </Card>

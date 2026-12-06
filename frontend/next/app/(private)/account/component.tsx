@@ -5,7 +5,7 @@ import { Gender, Prisma, Day } from '@prisma/client';
 import { useWatch, useForm } from 'react-hook-form';
 import { TrashIcon, PlusIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import z from 'zod';
 
 import {
@@ -56,8 +56,7 @@ export default function Component(props: {
   }>;
   specialities: { value: string; label: string }[];
 }) {
-  const userFormButtonRef = useRef<HTMLButtonElement | null>(null);
-  const doctorFormButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const { specialities, user } = props;
   const router = useRouter();
 
@@ -120,6 +119,12 @@ export default function Component(props: {
     router.refresh();
   });
 
+  const userValues = useWatch({ control: userForm.control });
+  const doctorValues = useWatch({ control: doctorForm.control });
+
+  console.log('user values', userValues.cover, userValues.image);
+  console.log('doctor values', doctorValues.cover, doctorValues.image);
+
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>
       <Tabs onValueChange={setRole} defaultValue={role}>
@@ -144,9 +149,12 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <CoverUpload
+                        onImageChange={file => {
+                          doctorForm.setValue('cover', file);
+                          field.onChange(file);
+                        }}
                         imageUrl={getImageUrl(user.hasOAuth, user.cover)}
-                        onImageChange={field.onChange}
-                        buttonRef={userFormButtonRef}
+                        setIsUploading={setIsUploading}
                         className='h-80'
                       />
                     )}
@@ -156,9 +164,12 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <AvatarUpload
+                        onFileChange={file => {
+                          doctorForm.setValue('image', file);
+                          field.onChange(file);
+                        }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
                         defaultAvatar={getImageUrl(user.hasOAuth, user.image)}
-                        onFileChange={field.onChange}
                       />
                     )}
                     control={userForm.control}
@@ -279,10 +290,11 @@ export default function Component(props: {
                       !hasFormChanged(
                         defaultUserValues,
                         useWatch({ control: userForm.control })
-                      ) || userForm.formState.isSubmitting
+                      ) ||
+                      userForm.formState.isSubmitting ||
+                      isUploading
                     }
                     className='cursor-pointer'
-                    ref={userFormButtonRef}
                     type='submit'>
                     {userForm.formState.isSubmitting ? 'Saving...' : 'Save'}
                   </Button>
@@ -295,9 +307,12 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <CoverUpload
+                        onImageChange={file => {
+                          userForm.setValue('cover', file);
+                          field.onChange(file);
+                        }}
                         imageUrl={getImageUrl(user.hasOAuth, user.cover)}
-                        buttonRef={doctorFormButtonRef}
-                        onImageChange={field.onChange}
+                        setIsUploading={setIsUploading}
                         className='h-80'
                       />
                     )}
@@ -307,9 +322,12 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <AvatarUpload
+                        onFileChange={file => {
+                          userForm.setValue('image', file);
+                          field.onChange(file);
+                        }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
                         defaultAvatar={getImageUrl(user.hasOAuth, user.image)}
-                        onFileChange={field.onChange}
                       />
                     )}
                     control={doctorForm.control}
@@ -563,10 +581,11 @@ export default function Component(props: {
                       !hasFormChanged(
                         { ...defaultDoctorValues },
                         useWatch({ control: doctorForm.control })
-                      ) || doctorForm.formState.isSubmitting
+                      ) ||
+                      doctorForm.formState.isSubmitting ||
+                      isUploading
                     }
                     className='cursor-pointer'
-                    ref={doctorFormButtonRef}
                     type='submit'>
                     {doctorForm.formState.isSubmitting ? 'Saving...' : 'Save'}
                   </Button>

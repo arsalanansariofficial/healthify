@@ -6,7 +6,7 @@ import {
   ChevronLeftIcon
 } from 'lucide-react';
 import { getDefaultClassNames, DayButton, DayPicker } from 'react-day-picker';
-import { type ComponentProps, useEffect, useMemo, useRef } from 'react';
+import { type ComponentProps, useEffect, useRef } from 'react';
 
 import { buttonVariants, Button } from '~/components/ui/button';
 import { cn } from '~/lib/utils';
@@ -18,13 +18,13 @@ type Props = {
 type CalendarDayButtonProps = ComponentProps<typeof DayButton>;
 
 export function Calendar(props: Props) {
-  const defaultClassNames = useMemo(() => getDefaultClassNames(), []);
-
   const {
     buttonVariant = 'ghost',
     captionLayout = 'label',
     showOutsideDays = true
-  } = useMemo(() => props, [props]);
+  } = props;
+
+  const defaultClassNames = getDefaultClassNames();
 
   return (
     <DayPicker

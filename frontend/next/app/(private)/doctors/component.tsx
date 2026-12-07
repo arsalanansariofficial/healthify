@@ -2,7 +2,7 @@
 
 import type { Speciality, Prisma } from '@prisma/client';
 
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { getHours, parse } from 'date-fns';
@@ -135,18 +135,15 @@ export default function Component(props: {
     router.push('/doctors');
   }
 
-  const applyFilters = useCallback(
-    (event: FormEvent<HTMLFormElement>): void => {
-      event.preventDefault();
-      const formData = new FormData(event.target as HTMLFormElement);
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.target as HTMLFormElement);
 
-      setTime(formData.get('time') as string);
-      setGender(formData.get('gender') as string);
-      setSpeciality(formData.get('speciality') as string);
-      setExperience(formData.get('experience') as string);
-    },
-    []
-  );
+    setSpeciality(formData.get('speciality') as string);
+    setExperience(formData.get('experience') as string);
+    setGender(formData.get('gender') as string);
+    setTime(formData.get('time') as string);
+  }
 
   useEffect(() => {
     router.push(`/doctors?name=${debouncedQuery}`);

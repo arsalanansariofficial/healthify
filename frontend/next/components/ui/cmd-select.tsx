@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Check } from 'lucide-react';
 
 import {
@@ -31,12 +31,8 @@ export default function CmdSelect(props: CmdProps) {
   const [inputValue, setInputValue] = useState(String());
   const [triggerWidth, setTriggerWidth] = useState<undefined | number>();
 
-  const filteredOptions = useMemo(
-    () =>
-      props.options.filter(option =>
-        option.label.toLowerCase().includes(inputValue.toLowerCase())
-      ),
-    [inputValue, props.options]
+  const filteredOptions = props.options.filter(option =>
+    option.label.toLowerCase().includes(inputValue.toLowerCase())
   );
 
   useEffect(() => {

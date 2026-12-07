@@ -19,8 +19,7 @@ import {
   type RefObject,
   type Dispatch,
   useEffect,
-  useState,
-  useMemo
+  useState
 } from 'react';
 import Link from 'next/link';
 
@@ -85,28 +84,22 @@ export default function TableUpload({
   buttonRef,
   className
 }: TableUploadProps) {
-  const defaultFiles = useMemo(
-    () =>
-      files.map(f => ({
-        ...getFilePreview(
-          f,
-          toAbsoluteUrl(`/api/upload/${f}`),
-          2 * 1024 * 1024,
-          'application/pdf'
-        )
-      })),
-    [files]
-  );
+  const defaultFiles = files.map(f => ({
+    ...getFilePreview(
+      f,
+      toAbsoluteUrl(`/api/upload/${f}`),
+      2 * 1024 * 1024,
+      'application/pdf'
+    )
+  }));
 
-  const defaultUploadFiles: FileUploadItem[] = useMemo(
-    () =>
-      defaultFiles.map(f => ({
-        ...f,
-        status: 'completed' as const,
-        progress: 100
-      })),
-    [defaultFiles]
-  );
+  function defaultUploadFiles() {
+    return defaultFiles.map(f => ({
+      ...f,
+      status: 'completed' as const,
+      progress: 100
+    }));
+  }
 
   const [uploadFiles, setUploadFiles] =
     useState<FileUploadItem[]>(defaultUploadFiles);

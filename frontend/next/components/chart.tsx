@@ -1,7 +1,6 @@
 'use client';
 
 import { CartesianGrid, BarChart, XAxis, Bar } from 'recharts';
-import { useMemo } from 'react';
 
 import {
   ChartTooltipContent,
@@ -23,10 +22,7 @@ type Props = {
 type ChartData = Record<string, string | number>[];
 
 export default function Chart(props: Props) {
-  const color = useMemo(
-    () => props.chartConfig[props.dataKey]?.color || 'var(--primary)',
-    [props.chartConfig, props.dataKey]
-  );
+  const color = props.chartConfig[props.dataKey]?.color || 'var(--primary)';
 
   return (
     <ChartContainer className={props.className} config={props.chartConfig}>

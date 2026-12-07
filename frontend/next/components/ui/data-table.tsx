@@ -16,7 +16,15 @@ import {
   type Row
 } from '@tanstack/react-table';
 import {
-  type UniqueIdentifier,
+  IconLayoutColumns,
+  IconChevronsRight,
+  IconGripVertical,
+  IconChevronsLeft,
+  IconChevronRight,
+  IconChevronDown,
+  IconChevronLeft
+} from '@tabler/icons-react';
+import {
   type DragEndEvent,
   KeyboardSensor,
   closestCenter,
@@ -27,21 +35,12 @@ import {
   useSensor
 } from '@dnd-kit/core';
 import {
-  IconLayoutColumns,
-  IconChevronsRight,
-  IconGripVertical,
-  IconChevronsLeft,
-  IconChevronRight,
-  IconChevronDown,
-  IconChevronLeft
-} from '@tabler/icons-react';
-import {
   verticalListSortingStrategy,
   SortableContext,
   useSortable,
   arrayMove
 } from '@dnd-kit/sortable';
-import { type ReactNode, useEffect, useState, useMemo, useId } from 'react';
+import { type ReactNode, useEffect, useState, useId } from 'react';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { CalendarIcon } from 'lucide-react';
 import { useDebounce } from 'use-debounce';
@@ -102,10 +101,7 @@ export function DataTable<T extends { id: string }>(props: {
 
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 
-  const dataIds = useMemo<UniqueIdentifier[]>(
-    () => data?.map(({ id }) => id) || [],
-    [data]
-  );
+  const dataIds = data?.map(({ id }) => id) || [];
 
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
@@ -163,8 +159,8 @@ export function DataTable<T extends { id: string }>(props: {
     const { active, over } = event;
     if (active && over && active.id !== over.id)
       setData(data => {
-        const oldIndex = dataIds.indexOf(active.id);
-        const newIndex = dataIds.indexOf(over.id);
+        const oldIndex = dataIds.indexOf(active.id.toString());
+        const newIndex = dataIds.indexOf(over.id.toString());
         return arrayMove(data, oldIndex, newIndex);
       });
   }

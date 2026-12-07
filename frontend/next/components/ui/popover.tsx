@@ -7,7 +7,6 @@ import {
   Portal,
   Root
 } from '@radix-ui/react-popover';
-import { useMemo } from 'react';
 
 import { cn } from '~/lib/utils';
 
@@ -19,7 +18,7 @@ type PopoverAnchorProps = React.ComponentProps<typeof Anchor>;
 type PopoverProps = React.ComponentProps<typeof Root>;
 
 export function PopoverContent(props: PopoverContentProps) {
-  const { align = 'center', sideOffset = 4 } = useMemo(() => props, [props]);
+  const { align = 'center', sideOffset = 4 } = props;
 
   return (
     <Portal>

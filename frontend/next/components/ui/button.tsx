@@ -1,6 +1,5 @@
 import { type VariantProps, cva } from 'class-variance-authority';
 import { Slot } from '@radix-ui/react-slot';
-import { useMemo } from 'react';
 
 import { cn } from '~/lib/utils';
 
@@ -36,7 +35,7 @@ export const buttonVariants = cva(
 );
 
 export function Button({ asChild = false, ...props }: Props) {
-  const Comp = useMemo(() => (asChild ? Slot : 'button'), [asChild]);
+  const Comp = asChild ? Slot : 'button';
 
   return (
     <Comp

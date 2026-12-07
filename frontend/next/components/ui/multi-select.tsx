@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import { ChevronsUpDown, Check, X } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
 
 import {
   CommandEmpty,
@@ -32,14 +32,10 @@ export default function MultiSelect(props: MultiSelectProps) {
   const [inputValue, setInputValue] = useState(String());
   const [triggerWidth, setTriggerWidth] = useState<undefined | number>();
 
-  const allValues = useMemo(
-    () => props.options.map(opt => opt.value),
-    [props.options]
-  );
+  const allValues = props.options.map(opt => opt.value);
 
-  const allSelected = useMemo(
-    () => allValues.every(val => props.selectedValues.includes(val)),
-    [allValues, props.selectedValues]
+  const allSelected = allValues.every(val =>
+    props.selectedValues.includes(val)
   );
 
   useEffect(() => {
@@ -56,39 +52,29 @@ export default function MultiSelect(props: MultiSelectProps) {
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
 
-  const removeSelected = useCallback(
-    (value: string) => {
-      props.setSelectedValues(
-        props.selectedValues.filter(item => item !== value)
-      );
-    },
-    [props]
-  );
+  function removeSelected(value: string) {
+    props.setSelectedValues(
+      props.selectedValues.filter(item => item !== value)
+    );
+  }
 
-  const toggleSelectAll = useCallback(() => {
+  function toggleSelectAll() {
     if (allSelected) return props.setSelectedValues([]);
     props.setSelectedValues(allValues);
-  }, [allSelected, allValues, props]);
+  }
 
-  const filteredOptions = useMemo(
-    () =>
-      props.options.filter(option =>
-        option.label.toLowerCase().includes(inputValue.toLowerCase())
-      ),
-    [inputValue, props.options]
+  const filteredOptions = props.options.filter(option =>
+    option.label.toLowerCase().includes(inputValue.toLowerCase())
   );
 
-  const toggleSelection = useCallback(
-    (value: string) => {
-      if (props.selectedValues.includes(value))
-        return props.setSelectedValues(
-          props.selectedValues.filter(item => item !== value)
-        );
+  function toggleSelection(value: string) {
+    if (props.selectedValues.includes(value))
+      return props.setSelectedValues(
+        props.selectedValues.filter(item => item !== value)
+      );
 
-      props.setSelectedValues([...props.selectedValues, value]);
-    },
-    [props]
-  );
+    props.setSelectedValues([...props.selectedValues, value]);
+  }
 
   return (
     <Popover onOpenChange={setOpen} open={open}>

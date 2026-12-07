@@ -13,25 +13,13 @@ import {
   type ReactNode,
   createContext,
   useContext,
-  useMemo,
   useId
 } from 'react';
 import { ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
 import { cn } from '~/lib/utils';
 
-const THEMES = { dark: '.dark', light: '' } as const;
-export const ChartLegend = Legend;
-export const ChartTooltip = Tooltip;
-export const ChartContext = createContext<ChartContextProps | null>(null);
-
-export type ChartConfig = {
-  [k in string]: (
-    | { theme: Record<keyof typeof THEMES, string>; color?: never }
-    | { color?: string; theme?: never }
-  ) & { icon?: ComponentType; label?: ReactNode };
-};
-type CharLegendContentProps = {
+export type CharLegendContentProps = {
   payload?: {
     payload: Record<string, string>;
     dataKey?: string | number;
@@ -45,7 +33,7 @@ type CharLegendContentProps = {
   nameKey?: string;
 } & ComponentProps<'div'>;
 
-type ChartTooltipContentProps = {
+export type ChartTooltipContentProps = {
   payload?: readonly Payload<ValueType, NameType>[];
   indicator?: 'dashed' | 'line' | 'dot';
   hideIndicator?: boolean;
@@ -56,47 +44,33 @@ type ChartTooltipContentProps = {
 } & ComponentProps<typeof Tooltip> &
   ComponentProps<'div'>;
 
-type ChartContainerProps = {
+export type ChartConfig = {
+  [k in string]: (
+    | { theme: Record<keyof typeof THEMES, string>; color?: never }
+    | { color?: string; theme?: never }
+  ) & { icon?: ComponentType; label?: ReactNode };
+};
+
+export type ChartContainerProps = {
   children: ComponentProps<typeof ResponsiveContainer>['children'];
   config: ChartConfig;
 } & ComponentProps<'div'>;
 
-type ChartStyleProps = { config: ChartConfig; id: string };
+export type ChartStyleProps = { config: ChartConfig; id: string };
+export type ChartContextProps = { config: ChartConfig };
 
-type ChartContextProps = { config: ChartConfig };
+export const ChartContext = createContext<ChartContextProps | null>(null);
+const THEMES = { dark: '.dark', light: '' } as const;
+export const ChartTooltip = Tooltip;
+export const ChartLegend = Legend;
 
 export function ChartTooltipContent(props: ChartTooltipContentProps) {
   const { config } = useChart();
+
   const { hideIndicator = false, hideLabel = false, indicator = 'dot' } = props;
-
-  const tooltipLabel = useMemo(() => {
-    if (hideLabel || !props.payload?.length) return null;
-
-    const [item] = props.payload;
-    const key = `${props.labelKey || item?.dataKey || item?.name || 'value'}`;
-
-    const itemConfig = getPayloadConfigFromPayload(config, item, key);
-    let value = itemConfig?.label;
-
-    if (!props.labelKey && typeof props.label === 'string')
-      value = config[props.label as keyof typeof config]?.label || props.label;
-
-    if (props.labelFormatter)
-      return (
-        <div className={cn('font-medium', props.labelClassName)}>
-          {props.labelFormatter(value, props.payload)}
-        </div>
-      );
-
-    if (!value) return null;
-
-    return (
-      <div className={cn('font-medium', props.labelClassName)}>{value}</div>
-    );
-  }, [props, config, hideLabel]);
+  const tooltipLabel = getLabel({ hideLabel, config, props });
 
   if (!props.active || !props.payload?.length) return null;
-
   const nestLabel = props.payload.length === 1 && indicator !== 'dot';
 
   return (
@@ -109,8 +83,8 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
       <div className='grid gap-1.5'>
         {props.payload.map((item, index) => {
           const key = `${props.nameKey || item.name || item.dataKey || 'value'}`;
-          const itemConfig = getPayloadConfigFromPayload(config, item, key);
           const indicatorColor = props.color || item.payload.fill || item.color;
+          const itemConfig = getPayloadConfigFromPayload(config, item, key);
 
           return (
             <div
@@ -312,4 +286,33 @@ export function useChart() {
     throw new Error('useChart must be used within a <ChartContainer />');
 
   return context;
+}
+
+function getLabel(params: {
+  props: ChartTooltipContentProps;
+  hideLabel?: boolean;
+  config: ChartConfig;
+}) {
+  const { hideLabel, config, props } = params;
+  if (hideLabel || !props.payload?.length) return null;
+
+  const [item] = props.payload;
+  const key = `${props.labelKey || item?.dataKey || item?.name || 'value'}`;
+
+  const itemConfig = getPayloadConfigFromPayload(config, item, key);
+  let value = itemConfig?.label;
+
+  if (!props.labelKey && typeof props.label === 'string')
+    value = config[props.label as keyof typeof config]?.label || props.label;
+
+  if (props.labelFormatter)
+    return (
+      <div className={cn('font-medium', props.labelClassName)}>
+        {props.labelFormatter(value, props.payload)}
+      </div>
+    );
+
+  if (!value) return null;
+
+  return <div className={cn('font-medium', props.labelClassName)}>{value}</div>;
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { setMinutes, setHours, format, parse } from 'date-fns';
-import { useCallback, useMemo } from 'react';
 
 import {
   SelectContent,
@@ -18,10 +17,9 @@ type Props = {
 };
 
 export function TimePicker({ onChange, label, value }: Props) {
-  const date = useMemo(() => {
-    if (!value) return new Date(2024, 0, 1, 12, 0, 0);
-    return parse(value, 'HH:mm:ss', new Date());
-  }, [value]);
+  const date = value
+    ? parse(value, 'HH:mm:ss', new Date())
+    : new Date(2024, 0, 1, 12, 0, 0);
 
   const hours12 = format(date, 'hh');
   const minutes = format(date, 'mm');
@@ -35,22 +33,23 @@ export function TimePicker({ onChange, label, value }: Props) {
     i.toString().padStart(2, '0')
   );
 
-  const update = useCallback(
-    (newHours?: string, newMinutes?: string, newPeriod?: 'AM' | 'PM') => {
-      const hrs = Number(newHours ?? hours12);
-      const mins = Number(newMinutes ?? minutes);
-      const meridiem = newPeriod ?? period;
+  function update(
+    newHours?: string,
+    newMinutes?: string,
+    newPeriod?: 'AM' | 'PM'
+  ) {
+    const hrs = Number(newHours ?? hours12);
+    const mins = Number(newMinutes ?? minutes);
+    const meridiem = newPeriod ?? period;
 
-      let h24 = hrs % 12;
-      if (meridiem === 'PM') h24 += 12;
+    let h24 = hrs % 12;
+    if (meridiem === 'PM') h24 += 12;
 
-      let newDate = setHours(date, h24);
-      newDate = setMinutes(newDate, mins);
+    let newDate = setHours(date, h24);
+    newDate = setMinutes(newDate, mins);
 
-      onChange(format(newDate, 'HH:mm:ss'));
-    },
-    [date, hours12, minutes, onChange, period]
-  );
+    onChange(format(newDate, 'HH:mm:ss'));
+  }
 
   return (
     <div className='flex flex-col gap-2'>

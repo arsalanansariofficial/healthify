@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 type Handler<T, R> = (
   data: T,
@@ -18,15 +18,12 @@ export default function useHookForm<T, R>(
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
-  const handleSubmit = useCallback(
-    async (data: T) => {
-      setPending(true);
-      await handler(data, action, error);
-      if (updateClient) router.refresh();
-      setPending(false);
-    },
-    [action, error, handler, router, updateClient]
-  );
+  async function handleSubmit(data: T) {
+    setPending(true);
+    await handler(data, action, error);
+    if (updateClient) router.refresh();
+    setPending(false);
+  }
 
   return { handleSubmit, pending };
 }

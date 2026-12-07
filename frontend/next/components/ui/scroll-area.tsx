@@ -7,7 +7,6 @@ import {
   Corner,
   Root
 } from '@radix-ui/react-scroll-area';
-import { useMemo } from 'react';
 
 import { cn } from '~/lib/utils';
 
@@ -16,7 +15,7 @@ type ScrollbarProps = React.ComponentProps<typeof ScrollAreaScrollbar>;
 type ScrollAreaProps = React.ComponentProps<typeof Root>;
 
 export function ScrollBar(props: ScrollbarProps) {
-  const { orientation = 'vertical' } = useMemo(() => props, [props]);
+  const { orientation = 'vertical' } = props;
 
   return (
     <ScrollAreaScrollbar

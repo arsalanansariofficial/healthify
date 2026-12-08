@@ -1,0 +1,86 @@
+'use server';
+
+import { Suspense } from 'react';
+import bcrypt from 'bcrypt-mini';
+import Link from 'next/link';
+
+import {
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Card
+} from '@/lib/components/ui/card';
+import { loginWithCredentials, verifyToken } from '@/lib/actions';
+import Component from '@/app/(public)/create-password/component';
+import { loginSchema, type Model } from '@/lib/payload';
+import { Button } from '@/lib/components/ui/button';
+import { ApiError } from '@/lib/utils';
+import prisma from '@/lib/prisma';
+
+export default async function Page(props: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  const { token } = await props.searchParams;
+
+  if (!token)
+    return (
+      <section>
+        <ErrorCard message='Missing verification token' />
+      </section>
+    );
+
+  return (
+    <Suspense
+      fallback={
+        <section>
+          <p className='text-destructive animate-pulse font-semibold'>
+            Verifying...
+          </p>
+        </section>
+      }>
+      <Verify token={token} />
+    </Suspense>
+  );
+}
+
+export async function updatePassword(params: Model['loginSchema']) {
+  const result = loginSchema.safeParse(params);
+  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
+
+  await prisma.user.update({
+    data: { password: bcrypt.hashSync(params.password, 10) },
+    where: { email: params.email }
+  });
+
+  return await loginWithCredentials({ data: params });
+}
+
+function ErrorCard({ message }: { message: string }) {
+  return (
+    <Card className='min-w-sm'>
+      <CardHeader>
+        <CardTitle>{message}</CardTitle>
+        <CardDescription>
+          Place your token in the url to verify your authenticity
+        </CardDescription>
+      </CardHeader>
+      <CardFooter>
+        <Button className='w-full'>
+          <Link href={'/'}>Home</Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
+
+async function Verify({ token }: { token: string }) {
+  const { message, success, email } = await verifyToken(token);
+
+  return (
+    <section className='col-span-2 grid place-items-center place-self-center'>
+      {success && <Component email={email as string} />}
+      {!success && <ErrorCard message={message as string} />}
+    </section>
+  );
+}

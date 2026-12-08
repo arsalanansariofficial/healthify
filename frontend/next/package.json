@@ -18,6 +18,8 @@
     "fix": "tsc && eslint --fix && prettier -w .",
     "lint": "eslint .",
     "print:env": "dotenv -- printenv",
+    "prisma:generate": "bunx prisma generate --schema src/lib/prisma/schema.prisma",
+    "prisma:push": "bunx prisma db push --schema src/lib/prisma/schema.prisma",
     "start": "next start"
   },
   "dependencies": {

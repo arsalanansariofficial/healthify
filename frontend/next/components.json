@@ -1,13 +1,13 @@
 {
   "aliases": {
-    "components": "~/components",
-    "ui": "~/components/ui",
-    "utils": "~/lib/utils",
-    "hooks": "~/hooks",
-    "lib": "~/lib"
+    "components": "@/lib/components",
+    "ui": "@/lib/components/ui",
+    "utils": "@/lib/utils",
+    "hooks": "@/lib/hooks",
+    "lib": "@/lib"
   },
   "tailwind": {
-    "css": "app/globals.css",
+    "css": "src/app/globals.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "config": "",

@@ -1,6 +1,13 @@
 {
   "compilerOptions": {
-    "paths": { "@/tests/*": ["./tests/*"], "@/*": ["./app/*"], "~/*": ["./*"] },
+    "paths": {
+      "@/private/*": ["./src/app/(private)/*"],
+      "@/public/*": ["./src/app/(public)/*"],
+      "@/static/*": ["./src/app/(static)/*"],
+      "@/tests/*": ["./tests/*"],
+      "@/*": ["./src/*"],
+      "~/*": ["./*"]
+    },
     "noPropertyAccessFromIndexSignature": false,
     "forceConsistentCasingInFileNames": true,
     "lib": ["DOM", "DOM.Iterable", "ESNext"],

@@ -3,25 +3,25 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
 import {
-  Empty,
-  EmptyTitle,
-  EmptyHeader,
+  EmptyDescription,
   EmptyContent,
-  EmptyDescription
+  EmptyHeader,
+  EmptyTitle,
+  Empty
 } from '@/components/ui/empty';
 import {
-  Form,
-  FormItem,
-  FormField,
   FormMessage,
-  FormControl
+  FormControl,
+  FormField,
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import handler from '@/components/display-toast';
+import { forgetPassword } from '@/actions/user';
+import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
-import { forgetPassword } from '@/lib/actions';
+import { Input } from '@/components/ui/input';
 import { emailSchema } from '@/lib/schemas';
 
 export default function Page() {
@@ -44,12 +44,10 @@ export default function Page() {
         <EmptyContent>
           <Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='reset-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='reset-form'>
               <FormField
-                control={form.control}
-                name='email'
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
@@ -62,6 +60,8 @@ export default function Page() {
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='email'
               />
               <Button
                 className='cursor-pointer'

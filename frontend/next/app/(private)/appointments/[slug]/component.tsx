@@ -1,100 +1,80 @@
 'use client';
 
+import { AppointmentStatus, Prisma } from '@prisma/client';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AppointmentStatus, Facility, Hospital, Prisma } from '@prisma/client';
+import { useWatch, useForm } from 'react-hook-form';
 import { User as AuthUser } from 'next-auth';
-import { useMemo, useRef } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { isBefore } from 'date-fns';
+import { useRef } from 'react';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import TableUpload from '@/components/table-upload';
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  Form,
-  FormItem,
+  FormControl,
+  FormMessage,
   FormField,
   FormLabel,
-  FormControl,
-  FormMessage
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import MultiSelect from '@/components/ui/multi-select';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
-import useHookForm from '@/hooks/use-hook-form';
-import { updateAppointment } from '@/lib/actions';
-import { FILES } from '@/lib/constants';
-import { appointmentSummarySchema } from '@/lib/schemas';
-import {
+  hasFormChanged,
+  hasPermission,
   capitalize,
-  cn,
   formatTime,
   getDate,
-  hasFormChanged,
   hasRole
 } from '@/lib/utils';
+import {
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+  SelectItem,
+  Select
+} from '@/components/ui/select';
+import { updateAppointment } from '@/actions/appointment';
+import { appointmentSummarySchema } from '@/lib/schemas';
+import TableUpload from '@/components/table-upload';
+import { Textarea } from '@/components/ui/textarea';
+import handler from '@/components/display-toast';
+import { Button } from '@/components/ui/button';
+import useHookForm from '@/hooks/use-hook-form';
+import { Input } from '@/components/ui/input';
+import Footer from '@/components/footer';
+import { FILES } from '@/lib/constants';
 
 export default function Component({
   appointment,
-  facilities,
-  hospitals,
   user
 }: {
-  user: AuthUser;
-  hospitals: Hospital[];
-  facilities: Facility[];
   appointment: Prisma.AppointmentGetPayload<{
-    include: {
-      doctor: true;
-      patient: true;
-      timeSlot: true;
-      facilities: true;
-      benificiary: true;
-      prescriptions: true;
-      appointmentHospitals: true;
-    };
+    include: { timeSlot: true; reports: true; patient: true; doctor: true; };
   }>;
+  user: AuthUser;
 }) {
-  const isAdmin = hasRole(user.roles, 'admin');
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const defaultValues = useMemo(
-    () => ({
-      appointmentHospitals: appointment.appointmentHospitals.map(
-        ah => ah.hospitalId
-      ),
-      benificiaryId: appointment.benificiary?.id || String(),
-      city: appointment.city,
-      date: appointment.date,
-      doctorId: appointment.doctor.id,
-      email: appointment.email,
-      facilities: appointment.facilities.map(f => f.id),
-      isReferred: (appointment.isReferred ? 'yes' : 'no') as 'yes' | 'no',
-      name: appointment.name,
-      notes: capitalize(appointment.notes || String()),
-      patientId: appointment.patient.id,
-      phone: appointment.phone,
-      prescriptions: appointment.prescriptions.map(p => p.id),
-      reports: appointment.reports,
-      status: appointment.status,
-      timeSlotId: appointment.timeSlot.id
-    }),
-    [appointment]
-  );
+  const isAdmin = hasRole(user.roles, 'admin');
+
+  const defaultValues = {
+    notes: capitalize(appointment.notes || String()),
+    reports: appointment.reports.map(r => r.url),
+    timeSlotId: appointment.timeSlot.id,
+    patientId: appointment.patient.id,
+    doctorId: appointment.doctor.id,
+    status: appointment.status,
+    email: appointment.email,
+    phone: appointment.phone,
+    city: appointment.city,
+    date: appointment.date,
+    name: appointment.name
+  };
+
   const { handleSubmit, pending } = useHookForm(
     handler,
     updateAppointment.bind(null, appointment.id) as (
@@ -103,14 +83,18 @@ export default function Component({
   );
 
   const form = useForm({
-    defaultValues,
-    resolver: zodResolver(appointmentSummarySchema)
+    resolver: zodResolver(appointmentSummarySchema),
+    defaultValues
   });
 
   const isChanged = hasFormChanged(
     defaultValues,
     useWatch({ control: form.control })
   );
+
+  const canUpdate =
+    isBefore(appointment.date, new Date()) &&
+    hasPermission(user.permissions, 'update:appointment');
 
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
@@ -128,263 +112,169 @@ export default function Component({
           <Form {...form}>
             <form
               className='space-y-4 lg:grid lg:grid-cols-2 lg:gap-4'
-              id='appointment-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              onSubmit={form.handleSubmit(handleSubmit)}
+              id='appointment-form'>
               <FormField
-                control={form.control}
-                name='doctorId'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Doctor</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        className='capitalize'
-                        disabled
-                        placeholder='Gwen Tennyson'
-                        type='text'
                         value={appointment.doctor.name || String()}
+                        placeholder='Gwen Tennyson'
+                        className='capitalize'
+                        type='text'
+                        disabled
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='doctorId'
               />
               <FormField
-                control={form.control}
-                name='name'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Name</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        className='capitalize'
-                        disabled
                         placeholder='Gwen Tennyson'
+                        className='capitalize'
                         type='text'
+                        disabled
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='name'
               />
               <FormField
-                control={form.control}
-                name='email'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        disabled
                         placeholder='your.name@domain.com'
                         type='email'
+                        disabled
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='email'
               />
               <FormField
-                control={form.control}
-                name='phone'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Phone</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        disabled
                         placeholder='+919876543210'
                         type='tel'
+                        disabled
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='phone'
               />
               <FormField
-                control={form.control}
-                name='city'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>City</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        className='capitalize'
-                        disabled
                         placeholder='Moradabad'
+                        className='capitalize'
                         type='text'
+                        disabled
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='city'
               />
               <FormField
-                control={form.control}
-                name='date'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Date</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        disabled
-                        placeholder='January 01, 2025'
                         value={getDate(field.value.toString(), false, false)}
+                        placeholder='January 01, 2025'
+                        disabled
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='date'
               />
               <FormField
-                control={form.control}
-                name='timeSlotId'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Time</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        disabled
-                        placeholder='10:00 AM'
                         value={formatTime(appointment.timeSlot.time)}
+                        placeholder='10:00 AM'
+                        disabled
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
-              />
-              {appointment.appointmentHospitals.length > 0 && (
-                <FormField
-                  control={form.control}
-                  name='appointmentHospitals'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Hospitals</FormLabel>
-                      <FormControl>
-                        <MultiSelect
-                          options={hospitals.map(h => ({
-                            label: h.name,
-                            value: h.id
-                          }))}
-                          placeholder='Select hospitals...'
-                          selectedValues={field.value}
-                          setSelectedValues={field.onChange}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-              {appointment.benificiary && (
-                <FormField
-                  control={form.control}
-                  name='benificiaryId'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Benificiary</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          className='capitalize'
-                          {...field}
-                          placeholder='Gwen Tennyson'
-                          value={appointment.benificiary?.name}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-              <FormField
                 control={form.control}
-                name='facilities'
-                render={({ field }) => (
-                  <FormItem className={cn({ 'pointer-events-none': !isAdmin })}>
-                    <FormLabel>Facilites</FormLabel>
-                    <FormControl>
-                      <MultiSelect
-                        options={facilities.map(f => ({
-                          label: f.name,
-                          value: f.id
-                        }))}
-                        placeholder='Select facilities...'
-                        selectedValues={field.value}
-                        setSelectedValues={field.onChange}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                name='timeSlotId'
               />
               <FormField
-                control={form.control}
-                name='isReferred'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Referred to another hospital</FormLabel>
-                    <FormControl>
-                      <Select
-                        defaultValue={field.value}
-                        disabled={!isAdmin}
-                        onValueChange={field.onChange}>
-                        <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
-                          <SelectValue placeholder='Select a value' />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem className='capitalize' value='yes'>
-                            Yes
-                          </SelectItem>
-                          <SelectItem className='capitalize' value='no'>
-                            No
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='status'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
                     <FormControl>
                       <Select
+                        onValueChange={field.onChange}
                         defaultValue={field.value}
-                        disabled={!isAdmin}
-                        onValueChange={field.onChange}>
+                        disabled={!isAdmin}>
                         <SelectTrigger className='w-full capitalize [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
                           <SelectValue placeholder='Select a value' />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem
-                            className='capitalize'
-                            value={AppointmentStatus.pending}>
+                            value={AppointmentStatus.pending}
+                            className='capitalize'>
                             {AppointmentStatus.pending}
                           </SelectItem>
                           <SelectItem
-                            className='capitalize'
-                            value={AppointmentStatus.confirmed}>
+                            value={AppointmentStatus.confirmed}
+                            className='capitalize'>
                             {AppointmentStatus.confirmed}
                           </SelectItem>
                           <SelectItem
-                            className='capitalize'
-                            value={AppointmentStatus.cancelled}>
+                            value={AppointmentStatus.cancelled}
+                            className='capitalize'>
                             {AppointmentStatus.cancelled}
                           </SelectItem>
                           <SelectItem
-                            className='capitalize'
-                            value={AppointmentStatus.done}>
+                            value={AppointmentStatus.done}
+                            className='capitalize'>
                             {AppointmentStatus.done}
                           </SelectItem>
                         </SelectContent>
@@ -393,52 +283,56 @@ export default function Component({
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='status'
               />
               <FormField
-                control={form.control}
-                name='notes'
                 render={({ field }) => (
                   <FormItem className='lg:col-span-2'>
                     <FormLabel>Notes</FormLabel>
                     <FormControl>
                       <Textarea
                         {...field}
-                        disabled={!isAdmin}
                         placeholder='Any prior medical history or symptoms...'
+                        disabled={!canUpdate}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='notes'
               />
               <FormField
-                control={form.control}
-                name='reports'
                 render={({ field }) => (
                   <FormItem className='overflow-x-auto lg:col-span-2'>
                     <FormLabel>Reports</FormLabel>
                     <FormControl>
                       <TableUpload
-                        accept={FILES.PDF.TYPE}
-                        buttonRef={isAdmin && isChanged ? buttonRef : undefined}
-                        canDelete={isAdmin}
-                        canUpload={isAdmin}
-                        files={appointment.reports}
+                        buttonRef={
+                          canUpdate && isChanged ? buttonRef : undefined
+                        }
+                        files={appointment.reports.map(r => r.url)}
                         onFilesChange={field.onChange}
+                        accept={FILES.PDF.TYPE}
+                        canUpload={canUpdate}
+                        canDelete={isAdmin}
                         simulateUpload
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='reports'
               />
             </form>
           </Form>
         </CardContent>
         <CardFooter>
           <Button
+            disabled={!isChanged || !canUpdate || pending}
             className='cursor-pointer'
-            disabled={!isChanged || !isAdmin || pending}
             form='appointment-form'
             ref={buttonRef}
             type='submit'>

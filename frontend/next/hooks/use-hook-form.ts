@@ -1,13 +1,13 @@
-import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
-
-type Action<T, R> = (data: T) => Promise<R>;
+import { useRouter } from 'next/navigation';
 
 type Handler<T, R> = (
   data: T,
   action: Action<T, R>,
   error?: string
 ) => Promise<void>;
+
+type Action<T, R> = (data: T) => Promise<R>;
 
 export default function useHookForm<T, R>(
   handler: Handler<T, R>,

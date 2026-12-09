@@ -1,22 +1,22 @@
 import { SearchIcon } from 'lucide-react';
 
-import Router from '@/components/router';
 import {
-  Empty,
-  EmptyTitle,
-  EmptyHeader,
+  EmptyDescription,
   EmptyContent,
-  EmptyDescription
+  EmptyHeader,
+  EmptyTitle,
+  Empty
 } from '@/components/ui/empty';
 import {
-  InputGroup,
   InputGroupAddon,
-  InputGroupInput
+  InputGroupInput,
+  InputGroup
 } from '@/components/ui/input-group';
 import { Kbd } from '@/components/ui/kbd';
+import Router from '@/components/router';
 import { SOCIAL } from '@/lib/constants';
 
-export default function Info(props: { title: string; message: string }) {
+export default function Info(props: { message: string; title: string; }) {
   return (
     <Empty>
       <EmptyHeader>
@@ -27,8 +27,8 @@ export default function Info(props: { title: string; message: string }) {
         <InputGroup className='sm:w-3/4'>
           <Router>
             <InputGroupInput
-              name='search'
               placeholder='Try searching for pages...'
+              name='search'
             />
           </Router>
           <InputGroupAddon>

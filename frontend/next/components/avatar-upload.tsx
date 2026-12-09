@@ -3,21 +3,21 @@
 import { User, X } from 'lucide-react';
 import Image from 'next/image';
 
+import { useFileUpload } from '@/hooks/use-file-upload';
+import { getFilePreview, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { FILES } from '@/constants/file';
-import { useFileUpload } from '@/hooks/use-file-upload';
-import { cn, getFilePreview } from '@/lib/utils';
 
 export default function AvatarUpload({
-  className,
-  defaultAvatar,
   maxSize = FILES.IMAGE.MAX_SIZE,
-  onFileChange
+  defaultAvatar,
+  onFileChange,
+  className
 }: {
-  maxSize?: number;
-  className?: string;
-  defaultAvatar?: string;
   onFileChange?: (file: File) => void;
+  defaultAvatar?: string;
+  className?: string;
+  maxSize?: number;
 }) {
   const [
     {
@@ -25,23 +25,23 @@ export default function AvatarUpload({
       isDragging
     },
     {
-      getInputProps,
       handleDragEnter,
       handleDragLeave,
       handleDragOver,
-      handleDrop,
       openFileDialog,
+      getInputProps,
+      handleDrop,
       removeFile
     }
   ] = useFileUpload({
-    accept: FILES.IMAGE.ACCEPT,
-    initialFiles: [getFilePreview('image', defaultAvatar).file],
-    maxFiles: 1,
-    maxSize,
-    multiple: false,
     onFilesChange([file]) {
       if (file && file.id !== FILES.IMAGE.ID) onFileChange?.(file.file as File);
-    }
+    },
+    initialFiles: [getFilePreview('image', defaultAvatar).file],
+    accept: FILES.IMAGE.ACCEPT,
+    multiple: false,
+    maxFiles: 1,
+    maxSize
   });
 
   function handleRemove() {
@@ -58,20 +58,20 @@ export default function AvatarUpload({
             : 'border-muted-foreground/25 hover:border-muted-foreground/20',
           currentFile?.preview && 'border-solid'
         )}
-        onClick={openFileDialog}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
+        onClick={openFileDialog}
         onDrop={handleDrop}>
         <input {...getInputProps()} className='sr-only' />
         {currentFile?.preview ? (
           <div className='relative h-full w-full'>
             <Image
-              alt='Avatar'
               className='h-full w-full object-cover'
-              fill
               src={currentFile.preview}
+              alt='Avatar'
               unoptimized
+              fill
             />
           </div>
         ) : (
@@ -82,12 +82,12 @@ export default function AvatarUpload({
       </div>
       {currentFile && (
         <Button
-          aria-label='Remove avatar'
           className='absolute end-0 top-0 size-6 rounded-full'
+          aria-label='Remove avatar'
           onClick={handleRemove}
-          size='icon'
+          variant='outline'
           type='button'
-          variant='outline'>
+          size='icon'>
           <X className='size-3.5' />
         </Button>
       )}

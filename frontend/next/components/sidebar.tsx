@@ -2,9 +2,9 @@
 
 import { User } from 'next-auth';
 
-import Menu from '@/components/menu';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { SIDEBAR } from '@/lib/constants';
+import Menu from '@/components/menu';
 
 export default function Sidebar({ user }: { user: User }) {
   return (

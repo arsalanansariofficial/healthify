@@ -1,17 +1,17 @@
+import { notFound } from 'next/navigation';
+
 import Component from '@/app/(private)/account/component';
-import { auth } from '@/auth';
 import prisma from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export default async function Page() {
   const session = await auth();
   const user = await prisma.user.findUnique({
-    include: {
-      timings: true,
-      UserRoles: { include: { role: true } },
-      UserSpecialities: { include: { speciality: true } }
-    },
+    include: { specialities: true, timings: true, roles: true },
     where: { id: session?.user?.id }
   });
+
+  if (!user) notFound();
 
   return (
     <Component
@@ -19,7 +19,7 @@ export default async function Page() {
         label: s.name,
         value: s.id
       }))}
-      user={user!}
+      user={user}
     />
   );
 }

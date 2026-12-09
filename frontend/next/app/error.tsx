@@ -1,13 +1,13 @@
 'use client';
 
-import Info from '@/components/info';
 import { ENVIRONMENT } from '@/lib/constants';
+import Info from '@/components/info';
 
 export default function Page({
   error
 }: {
+  error: { digest?: string } & Error;
   reset: () => void;
-  error: Error & { digest?: string };
 }) {
   return (
     <main className='grid min-h-screen place-items-center'>

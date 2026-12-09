@@ -1,118 +1,90 @@
 import {
-  faKey,
+  faCalendarCheck,
+  faBuildingUser,
+  faHouseMedical,
+  faStethoscope,
+  faUserDoctor,
+  faUserShield,
+  faTrademark,
+  faHospital,
+  faIndustry,
+  faBarcode,
+  faIdCard,
+  faRepeat,
   faFlask,
   faPills,
   faUsers,
-  faIdCard,
-  faRepeat,
-  faBarcode,
-  faHospital,
-  faIndustry,
-  faTrademark,
-  faUserDoctor,
-  faUserShield,
-  faStethoscope,
-  faBuildingUser,
-  faHouseMedical,
-  faCalendarCheck
+  faKey
 } from '@fortawesome/free-solid-svg-icons';
 
 export const SIDEBAR = new Map([
   [
-    { label: 'Appointments', permission: 'view:appointments' },
+    { permission: 'view:pharmacy', label: 'Pharmacy' },
     [
       {
-        icon: faCalendarCheck,
-        label: 'Appointments',
-        permission: 'view:appointments',
-        url: '/appointments'
-      }
-    ]
-  ],
-  [
-    { label: 'Memberships & Billing', permission: 'view:billing' },
-    [
-      {
-        icon: faIdCard,
-        label: 'Memberships',
-        permission: 'view:memberships',
-        url: '/memberships'
+        permission: 'view:pharma-brands',
+        label: 'Pharma Brands',
+        url: '/pharma-brands',
+        icon: faTrademark
       },
       {
-        icon: faRepeat,
-        label: 'Subscriptions',
-        permission: 'view:subscriptions',
-        url: '/subscriptions'
+        permission: 'view:pharma-manufacturers',
+        label: 'Pharma Manufacturers',
+        url: '/pharma-manufacturers',
+        icon: faIndustry
+      },
+      {
+        permission: 'view:pharma-codes',
+        label: 'Pharma Codes',
+        url: '/pharma-codes',
+        icon: faBarcode
+      },
+      {
+        permission: 'view:pharma-salts',
+        label: 'Pharma Salts',
+        url: '/pharma-salts',
+        icon: faFlask
+      },
+      {
+        permission: 'view:medication-forms',
+        label: 'Medication Forms',
+        url: '/medication-forms',
+        icon: faPills
       }
     ]
   ],
   [
-    { label: 'Healthcare', permission: 'view:healthcare' },
+    { permission: 'view:healthcare', label: 'Healthcare' },
     [
       {
+        permission: 'view:doctors',
         icon: faUserDoctor,
         label: 'Doctors',
-        permission: 'view:doctors',
         url: '/doctors'
       },
       {
+        permission: 'view:hospitals',
         icon: faHouseMedical,
         label: 'Hospitals',
-        permission: 'view:hospitals',
         url: '/hospitals'
       },
       {
+        permission: 'view:departments',
         icon: faBuildingUser,
         label: 'Departments',
-        permission: 'view:departments',
         url: '/departments'
       },
       {
-        icon: faStethoscope,
-        label: 'Specialities',
         permission: 'view:specialities',
-        url: '/specialities'
+        label: 'Specialities',
+        url: '/specialities',
+        icon: faStethoscope
       },
       {
-        icon: faHospital,
-        label: 'Facilities',
         permission: 'view:facilities',
-        url: '/facilities'
-      }
-    ]
-  ],
-  [
-    { label: 'Pharmacy', permission: 'view:pharmacy' },
-    [
-      {
-        icon: faTrademark,
-        label: 'Pharma Brands',
-        permission: 'view:pharma-brands',
-        url: '/pharma-brands'
-      },
-      {
-        icon: faIndustry,
-        label: 'Pharma Manufacturers',
-        permission: 'view:pharma-manufacturers',
-        url: '/pharma-manufacturers'
-      },
-      {
-        icon: faBarcode,
-        label: 'Pharma Codes',
-        permission: 'view:pharma-codes',
-        url: '/pharma-codes'
-      },
-      {
-        icon: faFlask,
-        label: 'Pharma Salts',
-        permission: 'view:pharma-salts',
-        url: '/pharma-salts'
-      },
-      {
-        icon: faPills,
-        label: 'Medication Forms',
-        permission: 'view:medication-forms',
-        url: '/medication-forms'
+        label: 'Facilities',
+        url: '/facilities',
+        icon: faHospital
       }
     ]
   ],
@@ -120,22 +92,50 @@ export const SIDEBAR = new Map([
     { label: 'User & Access Management', permission: 'view:access-control' },
     [
       {
-        icon: faUsers,
-        label: 'Users',
         permission: 'view:users',
+        label: 'Users',
+        icon: faUsers,
         url: '/users'
       },
       {
+        permission: 'view:roles',
         icon: faUserShield,
         label: 'Roles',
-        permission: 'view:roles',
         url: '/roles'
       },
       {
-        icon: faKey,
-        label: 'Permissions',
         permission: 'view:permissions',
-        url: '/permissions'
+        label: 'Permissions',
+        url: '/permissions',
+        icon: faKey
+      }
+    ]
+  ],
+  [
+    { label: 'Memberships & Billing', permission: 'view:billing' },
+    [
+      {
+        permission: 'view:memberships',
+        label: 'Memberships',
+        url: '/memberships',
+        icon: faIdCard
+      },
+      {
+        permission: 'view:subscriptions',
+        label: 'Subscriptions',
+        url: '/subscriptions',
+        icon: faRepeat
+      }
+    ]
+  ],
+  [
+    { permission: 'view:appointments', label: 'Appointments' },
+    [
+      {
+        permission: 'view:appointments',
+        icon: faCalendarCheck,
+        label: 'Appointments',
+        url: '/appointments'
       }
     ]
   ]

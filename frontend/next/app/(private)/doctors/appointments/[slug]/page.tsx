@@ -1,9 +1,9 @@
-import { User } from 'next-auth';
 import { notFound } from 'next/navigation';
+import { User } from 'next-auth';
 
 import Component from '@/app/(private)/doctors/appointments/[slug]/component';
-import { auth } from '@/auth';
 import prisma from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export default async function Page({
   params
@@ -22,5 +22,5 @@ export default async function Page({
 
   if (!doctor) notFound();
 
-  return <Component doctor={doctor} user={session?.user as User} />;
+  return <Component user={session?.user as User} doctor={doctor} />;
 }

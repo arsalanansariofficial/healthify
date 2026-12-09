@@ -1,7 +1,7 @@
-import { faGithub } from '@fortawesome/free-brands-svg-icons/faGithub';
 import { faLinkedin } from '@fortawesome/free-brands-svg-icons/faLinkedin';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons/faWhatsapp';
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope';
+import { faGithub } from '@fortawesome/free-brands-svg-icons/faGithub';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 
@@ -41,8 +41,8 @@ export default function Footer() {
           <a
             className='text-muted-foreground hover:text-foreground grid'
             href={SOCIAL.LINKEDIN as string}
-            target='_blank'
-            title='LinkedIn'>
+            title='LinkedIn'
+            target='_blank'>
             <FontAwesomeIcon icon={faLinkedin} size='sm' />
           </a>
         </li>
@@ -50,8 +50,8 @@ export default function Footer() {
           <a
             className='text-muted-foreground hover:text-foreground grid'
             href={SOCIAL.WHATSAPP as string}
-            target='_blank'
-            title='WhatsApp'>
+            title='WhatsApp'
+            target='_blank'>
             <FontAwesomeIcon icon={faWhatsapp} size='sm' />
           </a>
         </li>

@@ -3,29 +3,29 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  Form,
-  FormItem,
+  FormControl,
+  FormMessage,
   FormField,
   FormLabel,
-  FormControl,
-  FormMessage
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { addSpeciality } from '@/actions/speciality';
+import handler from '@/components/display-toast';
+import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
-import { addSpeciality } from '@/lib/actions';
+import { Input } from '@/components/ui/input';
 import { nameSchema } from '@/lib/schemas';
+import Footer from '@/components/footer';
 
 export default function Page() {
   const { handleSubmit, pending } = useHookForm(handler, addSpeciality);
@@ -47,32 +47,32 @@ export default function Page() {
         <CardContent>
           <Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='speciality-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='speciality-form'>
               <FormField
-                control={form.control}
-                name='name'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Name</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        className='capitalize'
                         placeholder='Physician'
+                        className='capitalize'
                         type='text'
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='name'
               />
             </form>
           </Form>
         </CardContent>
         <CardFooter>
-          <Button disabled={pending} form='speciality-form' type='submit'>
+          <Button form='speciality-form' disabled={pending} type='submit'>
             {pending ? 'Saving...' : 'Save'}
           </Button>
         </CardFooter>

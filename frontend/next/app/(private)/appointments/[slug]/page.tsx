@@ -1,9 +1,9 @@
-import { User } from 'next-auth';
 import { redirect } from 'next/navigation';
+import { User } from 'next-auth';
 
 import Component from '@/app/(private)/appointments/[slug]/component';
-import { auth } from '@/auth';
 import prisma from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export default async function Page({
   params
@@ -15,31 +15,12 @@ export default async function Page({
 
   if (!slug) redirect('/not-found');
 
-  const [appointment, hospitals, facilities] = await Promise.all([
-    prisma.appointment.findUnique({
-      include: {
-        appointmentHospitals: true,
-        benificiary: true,
-        doctor: true,
-        facilities: true,
-        patient: true,
-        prescriptions: true,
-        timeSlot: true
-      },
-      where: { id: slug }
-    }),
-    prisma.hospital.findMany(),
-    prisma.facility.findMany()
-  ]);
+  const appointment = await prisma.appointment.findUnique({
+    include: { timeSlot: true, patient: true, reports: true, doctor: true },
+    where: { id: slug }
+  });
 
   if (!appointment) redirect('/not-found');
 
-  return (
-    <Component
-      appointment={appointment}
-      facilities={facilities}
-      hospitals={hospitals}
-      user={session?.user as User}
-    />
-  );
+  return <Component user={session?.user as User} appointment={appointment} />;
 }

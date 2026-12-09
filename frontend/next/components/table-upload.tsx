@@ -1,81 +1,81 @@
 'use client';
 
 import {
-  Trash2,
-  Upload,
-  Download,
-  ImageIcon,
-  VideoIcon,
-  CloudUpload,
-  FileTextIcon,
+  FileSpreadsheetIcon,
+  FileArchiveIcon,
+  HeadphonesIcon,
   RefreshCwIcon,
   TriangleAlert,
-  HeadphonesIcon,
-  FileArchiveIcon,
-  FileSpreadsheetIcon
+  FileTextIcon,
+  CloudUpload,
+  ImageIcon,
+  VideoIcon,
+  Download,
+  Trash2,
+  Upload
 } from 'lucide-react';
+import { RefObject, useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { RefObject, useEffect, useMemo, useState } from 'react';
 
 import {
-  Alert,
-  AlertIcon,
-  AlertTitle,
-  AlertContent,
-  AlertDescription
-} from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+  type FileWithPreview,
+  type FileMetadata,
+  useFileUpload,
+  formatBytes
+} from '@/hooks/use-file-upload';
 import {
-  Table,
-  TableRow,
+  TableHeader,
   TableBody,
   TableCell,
   TableHead,
-  TableHeader
+  TableRow,
+  Table
 } from '@/components/ui/table';
-import { FILES } from '@/constants/file';
 import {
-  formatBytes,
-  useFileUpload,
-  type FileMetadata,
-  type FileWithPreview
-} from '@/hooks/use-file-upload';
-import { cn, getFilePreview, toAbsoluteUrl } from '@/lib/utils';
+  AlertDescription,
+  AlertContent,
+  AlertTitle,
+  AlertIcon,
+  Alert
+} from '@/components/ui/alert';
+import { getFilePreview, toAbsoluteUrl, cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { FILES } from '@/constants/file';
 
 import { Badge } from './ui/badge';
 
-interface FileUploadItem extends FileWithPreview {
-  error?: string;
-  progress: number;
-  status: 'uploading' | 'completed' | 'error';
-}
-
 interface TableUploadProps {
-  accept?: string;
-  maxSize?: number;
-  files?: string[];
-  maxFiles?: number;
-  multiple?: boolean;
-  className?: string;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
+  onFilesChange?: (files: File[]) => void;
+  simulateUpload?: boolean;
   canUpload?: boolean;
   canDelete?: boolean;
-  simulateUpload?: boolean;
-  onFilesChange?: (files: File[]) => void;
-  buttonRef?: RefObject<HTMLButtonElement | null>;
+  multiple?: boolean;
+  className?: string;
+  maxFiles?: number;
+  maxSize?: number;
+  files?: string[];
+  accept?: string;
+}
+
+interface FileUploadItem extends FileWithPreview {
+  status: 'uploading' | 'completed' | 'error';
+  progress: number;
+  error?: string;
 }
 
 export default function TableUpload({
+  maxSize = FILES.FILE.MAX_SIZE,
   accept = FILES.FILE.ACCEPT,
-  buttonRef,
+  simulateUpload = true,
   canDelete = true,
   canUpload = true,
-  className,
-  files = [],
-  maxFiles = 10,
-  maxSize = FILES.FILE.MAX_SIZE,
   multiple = true,
+  maxFiles = 10,
   onFilesChange,
-  simulateUpload = true
+  files = [],
+  buttonRef,
+  className
 }: TableUploadProps) {
   const defaultFiles = useMemo(
     () =>
@@ -94,8 +94,8 @@ export default function TableUpload({
     () =>
       defaultFiles.map(f => ({
         ...f,
-        progress: 100,
-        status: 'completed' as const
+        status: 'completed' as const,
+        progress: 100
       })),
     [defaultFiles]
   );
@@ -104,23 +104,18 @@ export default function TableUpload({
     useState<FileUploadItem[]>(defaultUploadFiles);
 
   const [
-    { errors, isDragging },
+    { isDragging, errors },
     {
-      clearFiles,
-      getInputProps,
       handleDragEnter,
       handleDragLeave,
       handleDragOver,
-      handleDrop,
       openFileDialog,
+      getInputProps,
+      clearFiles,
+      handleDrop,
       removeFile
     }
   ] = useFileUpload({
-    accept,
-    initialFiles: defaultFiles.map(f => f.file),
-    maxFiles,
-    maxSize,
-    multiple,
     onFilesChange(newFiles) {
       const newUploadFiles = newFiles.map(file => {
         const existingFile = uploadFiles.find(
@@ -129,12 +124,17 @@ export default function TableUpload({
 
         return existingFile
           ? { ...existingFile, ...file }
-          : { ...file, progress: 0, status: 'uploading' as const };
+          : { ...file, status: 'uploading' as const, progress: 0 };
       });
       setUploadFiles(newUploadFiles);
       onFilesChange?.(newUploadFiles.map(f => f.file as File));
       if (buttonRef?.current) buttonRef.current.disabled = true;
-    }
+    },
+    initialFiles: defaultFiles.map(f => f.file),
+    maxFiles,
+    multiple,
+    maxSize,
+    accept
   });
 
   useEffect(() => {
@@ -149,7 +149,7 @@ export default function TableUpload({
           const newProgress = Math.min(file.progress + increment, 100);
 
           if (newProgress >= 100)
-            return { ...file, progress: 100, status: 'completed' as const };
+            return { ...file, status: 'completed' as const, progress: 100 };
 
           return { ...file, progress: newProgress };
         });
@@ -177,16 +177,16 @@ export default function TableUpload({
         file.id === fileId
           ? {
               ...file,
+              status: 'uploading' as const,
               error: undefined,
-              progress: 0,
-              status: 'uploading' as const
+              progress: 0
             }
           : file
       )
     );
   }
 
-  function getFileIcon(file: File | FileMetadata) {
+  function getFileIcon(file: FileMetadata | File) {
     const type = file instanceof File ? file.type : file.type;
     if (type.startsWith('image/')) return <ImageIcon className='size-4' />;
     if (type.startsWith('video/')) return <VideoIcon className='size-4' />;
@@ -201,7 +201,7 @@ export default function TableUpload({
     return <FileTextIcon className='size-4' />;
   }
 
-  function getFileTypeLabel(file: File | FileMetadata) {
+  function getFileTypeLabel(file: FileMetadata | File) {
     const type = file instanceof File ? file.type : file.type;
     if (type.startsWith('image/')) return 'Image';
     if (type.startsWith('video/')) return 'Video';
@@ -217,37 +217,36 @@ export default function TableUpload({
 
   return (
     <div className={cn('w-full space-y-4', className)}>
-      {canUpload && (
-        <div
-          className={cn(
-            'relative rounded-lg border border-dashed p-6 text-center transition-colors',
-            isDragging
-              ? 'border-primary bg-primary/5'
-              : 'border-muted-foreground/25 hover:border-muted-foreground/50'
-          )}
-          onDragEnter={handleDragEnter}
-          onDragLeave={handleDragLeave}
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}>
-          <input {...getInputProps()} className='sr-only' />
-          <div className='flex flex-col items-center gap-4'>
-            <div
-              className={cn(
-                'bg-muted flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors',
-                isDragging
-                  ? 'border-primary bg-primary/10'
-                  : 'border-muted-foreground/25'
-              )}
-              onClick={openFileDialog}>
-              <Upload className='text-muted-foreground h-5 w-5 cursor-pointer' />
-            </div>
-            <p className='text-muted-foreground text-xs'>
-              Maximum file size: {formatBytes(maxSize)}, Maximum files:
-              {maxFiles}
-            </p>
+      <div
+        className={cn(
+          'relative rounded-lg border border-dashed p-6 text-center transition-colors',
+          isDragging
+            ? 'border-primary bg-primary/5'
+            : 'border-muted-foreground/25 hover:border-muted-foreground/50'
+        )}
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}>
+        <input {...getInputProps()} className='sr-only' />
+        <div className='flex flex-col items-center gap-4'>
+          <div
+            className={cn(
+              'bg-muted flex h-12 w-12 items-center justify-center rounded-full transition-colors',
+              isDragging
+                ? 'border-primary bg-primary/10'
+                : 'border-muted-foreground/25',
+              canUpload && 'cursor-pointer'
+            )}
+            onClick={canUpload ? openFileDialog : undefined}>
+            <Upload className='text-muted-foreground h-5 w-5' />
           </div>
+          <p className='text-muted-foreground text-xs'>
+            Maximum file size: {formatBytes(maxSize)}, Maximum files:
+            {maxFiles}
+          </p>
         </div>
-      )}
+      </div>
       {uploadFiles.length > 0 && (
         <div className='space-y-4'>
           <div className='flex items-center justify-between'>
@@ -260,9 +259,9 @@ export default function TableUpload({
               {canUpload && (
                 <Button
                   onClick={openFileDialog}
-                  size='sm'
+                  variant='outline'
                   type='button'
-                  variant='outline'>
+                  size='sm'>
                   <CloudUpload />
                   Add files
                 </Button>
@@ -273,9 +272,9 @@ export default function TableUpload({
                     clearFiles();
                     if (buttonRef?.current) buttonRef.current.disabled = false;
                   }}
-                  size='sm'
+                  variant='outline'
                   type='button'
-                  variant='outline'>
+                  size='sm'>
                   <Trash2 />
                   Remove all
                 </Button>
@@ -310,24 +309,24 @@ export default function TableUpload({
                                 viewBox='0 0 32 32'>
                                 <circle
                                   className='text-muted-foreground/20'
-                                  cx='16'
-                                  cy='16'
-                                  fill='none'
-                                  r='14'
                                   stroke='currentColor'
                                   strokeWidth='2'
+                                  fill='none'
+                                  cx='16'
+                                  cy='16'
+                                  r='14'
                                 />
                                 <circle
-                                  className='text-primary transition-all duration-300'
-                                  cx='16'
-                                  cy='16'
-                                  fill='none'
-                                  r='14'
-                                  stroke='currentColor'
-                                  strokeDasharray={`${2 * Math.PI * 14}`}
                                   strokeDashoffset={`${2 * Math.PI * 14 * (1 - fileItem.progress / 100)}`}
+                                  className='text-primary transition-all duration-300'
+                                  strokeDasharray={`${2 * Math.PI * 14}`}
+                                  stroke='currentColor'
                                   strokeLinecap='round'
                                   strokeWidth='2'
+                                  fill='none'
+                                  cx='16'
+                                  cy='16'
+                                  r='14'
                                 />
                               </svg>
                               <div className='absolute inset-0 flex items-center justify-center'>
@@ -367,11 +366,11 @@ export default function TableUpload({
                         })}>
                         {fileItem.preview && (
                           <Button
-                            asChild
+                            variant='secondary'
                             className='size-8'
-                            size='icon'
                             type='button'
-                            variant='secondary'>
+                            size='icon'
+                            asChild>
                             <Link href={fileItem.preview} target='_blank'>
                               <Download className='size-3.5' />
                             </Link>
@@ -381,19 +380,19 @@ export default function TableUpload({
                           <Button
                             className='text-destructive/80 hover:text-destructive size-8'
                             onClick={() => retryUpload(fileItem.id)}
-                            size='icon'
+                            variant='secondary'
                             type='button'
-                            variant='secondary'>
+                            size='icon'>
                             <RefreshCwIcon className='size-3.5' />
                           </Button>
                         ) : (
                           canDelete && (
                             <Button
-                              className='size-8'
                               onClick={() => removeUploadFile(fileItem.id)}
-                              size='icon'
+                              variant='secondary'
+                              className='size-8'
                               type='button'
-                              variant='secondary'>
+                              size='icon'>
                               <Trash2 className='size-3.5' />
                             </Button>
                           )
@@ -408,7 +407,7 @@ export default function TableUpload({
         </div>
       )}
       {errors.length > 0 && (
-        <Alert appearance='light' className='mt-5' variant='destructive'>
+        <Alert variant='destructive' appearance='light' className='mt-5'>
           <AlertIcon>
             <TriangleAlert />
           </AlertIcon>

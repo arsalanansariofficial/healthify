@@ -1,26 +1,26 @@
 'use client';
 
+import { CartesianGrid, BarChart, XAxis, Bar } from 'recharts';
 import { useMemo } from 'react';
-import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 
 import {
-  ChartConfig,
-  ChartLegend,
-  ChartTooltip,
-  ChartContainer,
+  ChartTooltipContent,
   ChartLegendContent,
-  ChartTooltipContent
+  ChartContainer,
+  ChartTooltip,
+  ChartConfig,
+  ChartLegend
 } from '@/components/ui/chart';
 
-type ChartData = Record<string, string | number>[];
-
 type Props = {
+  chartConfig: ChartConfig;
+  className?: string;
+  xAxisKey?: string;
   data: ChartData;
   dataKey: string;
-  xAxisKey?: string;
-  className?: string;
-  chartConfig: ChartConfig;
 };
+
+type ChartData = Record<string, string | number>[];
 
 export default function Chart(props: Props) {
   const color = useMemo(
@@ -33,8 +33,8 @@ export default function Chart(props: Props) {
       <BarChart accessibilityLayer data={props.data}>
         <CartesianGrid vertical={false} />
         <XAxis
-          axisLine={false}
           dataKey={props.xAxisKey}
+          axisLine={false}
           tickLine={false}
           tickMargin={10}
         />

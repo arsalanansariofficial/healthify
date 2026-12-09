@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 import { config } from '@fortawesome/fontawesome-svg-core';
+import { Playfair_Display, Inter } from 'next/font/google';
 import { SessionProvider } from 'next-auth/react';
-import { Inter, Playfair_Display } from 'next/font/google';
 
 import { ThemeProvider } from '@/components/theme-provider';
 import '@fortawesome/fontawesome-svg-core/styles.css';
@@ -10,8 +10,8 @@ import '@fortawesome/fontawesome-svg-core/styles.css';
 import '@/app/globals.css';
 
 config.autoAddCss = false;
-const serif = Inter({ subsets: ['latin'], variable: '--font-sans' });
-const sans = Playfair_Display({ subsets: ['latin'], variable: '--font-serif' });
+const serif = Inter({ variable: '--font-sans', subsets: ['latin'] });
+const sans = Playfair_Display({ variable: '--font-serif', subsets: ['latin'] });
 
 export const metadata: Metadata = {
   description: 'Created by Arsalan Ansari',
@@ -22,11 +22,11 @@ export default async function RootLayout({
   children
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang='en' suppressHydrationWarning>
+    <html suppressHydrationWarning lang='en'>
       <body
         className={`${serif.variable} ${sans.variable} font-sans antialiased`}>
         <SessionProvider>
-          <ThemeProvider attribute='class' defaultTheme='system' enableSystem>
+          <ThemeProvider defaultTheme='system' attribute='class' enableSystem>
             {children}
           </ThemeProvider>
         </SessionProvider>

@@ -1,44 +1,44 @@
 'use client';
 
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { signIn } from 'next-auth/react';
-import Link from 'next/link';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { signIn } from 'next-auth/react';
+import { useState } from 'react';
 import { toast } from 'sonner';
+import Link from 'next/link';
 import z from 'zod';
 
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardAction,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  Form,
-  FormItem,
+  FormControl,
+  FormMessage,
   FormField,
   FormLabel,
-  FormControl,
-  FormMessage
+  FormItem,
+  Form
 } from '@/components/ui/form';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { login } from '@/lib/actions';
-import { ROUTES } from '@/lib/constants';
 import { loginSchema } from '@/lib/schemas';
+import { ROUTES } from '@/lib/constants';
+import { login } from '@/actions/auth';
 import { getDate } from '@/lib/utils';
 
 export default function Component({ error }: { error?: string }) {
   const [pending, setPending] = useState(false);
 
   const form = useForm({
-    defaultValues: { email: String(), password: String() },
+    defaultValues: { password: String(), email: String() },
     resolver: zodResolver(loginSchema)
   });
 
@@ -84,12 +84,10 @@ export default function Component({ error }: { error?: string }) {
         <CardContent>
           <Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='login-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='login-form'>
               <FormField
-                control={form.control}
-                name='email'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Email</FormLabel>
@@ -103,10 +101,10 @@ export default function Component({ error }: { error?: string }) {
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='email'
               />
               <FormField
-                control={form.control}
-                name='password'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className='flex items-center justify-between'>
@@ -127,6 +125,8 @@ export default function Component({ error }: { error?: string }) {
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='password'
               />
             </form>
           </Form>
@@ -140,8 +140,8 @@ export default function Component({ error }: { error?: string }) {
             {pending ? 'Logging in...' : 'Login'}
           </Button>
           <Button
-            className='cursor-pointer'
             onClick={() => signIn('github')}
+            className='cursor-pointer'
             variant='outline'>
             <FontAwesomeIcon icon={faGithub} size='5x' />
           </Button>

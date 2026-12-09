@@ -1,35 +1,35 @@
 'use client';
 
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { Check } from 'lucide-react';
-import { useState, useRef, useEffect, useMemo } from 'react';
 
-import { Button } from '@/components/ui/button';
 import {
-  Command,
   CommandEmpty,
   CommandInput,
   CommandItem,
-  CommandList
+  CommandList,
+  Command
 } from '@/components/ui/command';
 import {
-  Popover,
   PopoverContent,
-  PopoverTrigger
+  PopoverTrigger,
+  Popover
 } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 type CmdProps = {
-  selected: string;
-  placeholder?: string;
-  setSelected: (value: string) => void;
   options: { value: string; label: string }[];
+  setSelected: (value: string) => void;
+  placeholder?: string;
+  selected: string;
 };
 
 export default function CmdSelect(props: CmdProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [inputValue, setInputValue] = useState(String());
-  const [triggerWidth, setTriggerWidth] = useState<number | undefined>();
+  const [triggerWidth, setTriggerWidth] = useState<undefined | number>();
 
   const filteredOptions = useMemo(
     () =>
@@ -54,8 +54,8 @@ export default function CmdSelect(props: CmdProps) {
       <PopoverTrigger asChild>
         <Button
           className='w-full items-center justify-between px-2 pb-2'
-          ref={triggerRef}
-          variant='outline'>
+          variant='outline'
+          ref={triggerRef}>
           {props.selected ? (
             <span className='truncate font-normal'>
               {props.options.find(opt => opt.value === props.selected)?.label}
@@ -68,9 +68,9 @@ export default function CmdSelect(props: CmdProps) {
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        align='start'
+        style={{ width: triggerWidth }}
         className='p-0'
-        style={{ width: triggerWidth }}>
+        align='start'>
         <Command>
           <CommandInput
             onValueChange={setInputValue}
@@ -85,11 +85,11 @@ export default function CmdSelect(props: CmdProps) {
               const isSelected = props.selected === option.value;
               return (
                 <CommandItem
-                  key={option.value}
                   onSelect={() => {
                     setOpen(false);
                     props.setSelected(option.value);
-                  }}>
+                  }}
+                  key={option.value}>
                   <div className='flex items-center'>
                     <Check
                       className={cn('mr-2 h-4 w-4 opacity-0', {

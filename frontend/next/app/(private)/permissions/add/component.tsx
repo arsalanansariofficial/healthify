@@ -3,36 +3,36 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import handler from '@/components/display-toast';
-import Footer from '@/components/footer';
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardTitle,
+  CardDescription,
+  CardContent,
   CardFooter,
   CardHeader,
-  CardContent,
-  CardDescription
+  CardTitle,
+  Card
 } from '@/components/ui/card';
 import {
-  Form,
-  FormItem,
+  FormControl,
+  FormMessage,
   FormField,
   FormLabel,
-  FormControl,
-  FormMessage
+  FormItem,
+  Form
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import useHookForm from '@/hooks/use-hook-form';
-import { addPermission } from '@/lib/actions';
+import { addPermission } from '@/actions/permission';
+import handler from '@/components/display-toast';
 import { permissionSchema } from '@/lib/schemas';
+import { Button } from '@/components/ui/button';
+import useHookForm from '@/hooks/use-hook-form';
+import { Input } from '@/components/ui/input';
+import Footer from '@/components/footer';
 
 export default function Component() {
   const { handleSubmit, pending } = useHookForm(handler, addPermission);
 
   const form = useForm({
-    defaultValues: { name: String() },
-    resolver: zodResolver(permissionSchema)
+    resolver: zodResolver(permissionSchema),
+    defaultValues: { name: String() }
   });
 
   return (
@@ -47,12 +47,10 @@ export default function Component() {
         <CardContent>
           <Form {...form}>
             <form
+              onSubmit={form.handleSubmit(handleSubmit)}
               className='space-y-2'
-              id='permission-form'
-              onSubmit={form.handleSubmit(handleSubmit)}>
+              id='permission-form'>
               <FormField
-                control={form.control}
-                name='name'
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Name</FormLabel>
@@ -66,6 +64,8 @@ export default function Component() {
                     <FormMessage />
                   </FormItem>
                 )}
+                control={form.control}
+                name='name'
               />
             </form>
           </Form>
@@ -73,8 +73,8 @@ export default function Component() {
         <CardFooter>
           <Button
             className='cursor-pointer'
-            disabled={pending}
             form='permission-form'
+            disabled={pending}
             type='submit'>
             {pending ? 'Adding permission...' : 'Add permission'}
           </Button>

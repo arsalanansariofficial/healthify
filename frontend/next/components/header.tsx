@@ -1,29 +1,29 @@
 'use client';
 
-import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Moon, Sun } from 'lucide-react';
-import { User } from 'next-auth';
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { signOut } from 'next-auth/react';
+import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import Link from 'next/link';
+import { User } from 'next-auth';
 import { useState } from 'react';
+import Link from 'next/link';
 
-import Menu from '@/components/menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuGroup,
+  DropdownMenuSeparator,
   DropdownMenuContent,
   DropdownMenuTrigger,
-  DropdownMenuSeparator
+  DropdownMenuLabel,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenu
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
+import { AvatarFallback, AvatarImage, Avatar } from '@/components/ui/avatar';
 import { SIDEBAR, ROUTES } from '@/lib/constants';
-import { cn, getImageUrl } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { getImageUrl, cn } from '@/lib/utils';
+import Menu from '@/components/menu';
 
 export default function Header({ user }: { user: User }) {
   const { setTheme, theme } = useTheme();
@@ -76,8 +76,8 @@ export default function Header({ user }: { user: User }) {
           <div className='grid grid-flow-col items-center gap-4'>
             <Input
               className='placeholder:text-muted-foreground hidden placeholder:font-semibold md:block'
-              name='search'
               placeholder='Search...'
+              name='search'
               type='text'
             />
             <DropdownMenu>
@@ -115,8 +115,8 @@ export default function Header({ user }: { user: User }) {
               onClick={() =>
                 theme === 'light' ? setTheme('dark') : setTheme('light')
               }
-              size='icon'
-              variant='ghost'>
+              variant='ghost'
+              size='icon'>
               <Sun className='h-[1.2rem] w-[1.2rem] scale-0 -rotate-90 transition-all dark:scale-100 dark:rotate-0' />
               <Moon className='absolute h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:rotate-90' />
               <span className='sr-only'>Theme Toggle</span>

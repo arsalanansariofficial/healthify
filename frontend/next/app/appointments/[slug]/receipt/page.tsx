@@ -10,22 +10,10 @@ export default async function Page(props: {
   const { slug } = await props.params;
 
   const appointment = await prisma.appointment.findUnique({
-    select: {
-      city: true,
-      date: true,
-      doctor: {
-        select: {
-          name: true,
-          phone: true,
-          UserSpecialities: {
-            select: { speciality: { select: { name: true } } }
-          }
-        }
-      },
-      id: true,
-      patient: { select: { name: true } },
-      status: true,
-      timeSlot: { select: { time: true } }
+    include: {
+      doctor: { include: { specialities: true } },
+      timeSlot: true,
+      patient: true
     },
     where: { id: slug }
   });

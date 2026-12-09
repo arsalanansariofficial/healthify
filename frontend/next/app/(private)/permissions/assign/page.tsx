@@ -1,50 +1,32 @@
-import { RolePermission } from '@prisma/client';
 import { User } from 'next-auth';
 
 import Component from '@/app/(private)/permissions/assign/component';
-import { auth } from '@/auth';
 import prisma from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export default async function Page({
   searchParams
 }: {
   searchParams: Promise<{ role: string }>;
 }) {
-  const session = await auth();
+  const permissions = await prisma.permission.findMany();
   const { role } = await searchParams;
+  const session = await auth();
 
-  const { permissions, rolePermissions, roles } = await prisma.$transaction(
-    async transaction => {
-      const [roles, permissions] = await Promise.all([
-        transaction.role.findMany(),
-        transaction.permission.findMany()
-      ]);
+  const roles = await prisma.role.findMany({ include: { permissions: true } });
 
-      let existingRole = null;
-      let rolePermissions: RolePermission[] = [];
-
-      if (role)
-        existingRole = await transaction.role.findUnique({
-          where: { name: role }
-        });
-
-      if (existingRole)
-        rolePermissions = await transaction.rolePermission.findMany({
-          where: { roleId: existingRole.id }
-        });
-
-      return { permissions, rolePermissions, roles };
-    }
-  );
+  const assigned = await prisma.permission.findMany({
+    where: { roles: { some: { name: role } } }
+  });
 
   return (
     <Component
-      assigned={rolePermissions.map(p => p.permissionId) || []}
-      key={role}
       permissions={permissions.map(p => ({ label: p.name, value: p.id }))}
-      role={role}
-      roles={roles}
+      assigned={role ? assigned.map(r => r.id) : []}
       user={session?.user as User}
+      roles={roles}
+      role={role}
+      key={role}
     />
   );
 }

@@ -1,21 +1,21 @@
 'use client';
 
 import {
-  useId,
-  useMemo,
-  ReactNode,
-  useContext,
+  ComponentProps,
   ComponentType,
   createContext,
   CSSProperties,
-  ComponentProps
+  useContext,
+  ReactNode,
+  useMemo,
+  useId
 } from 'react';
-import { Legend, ResponsiveContainer, Tooltip } from 'recharts';
 import {
-  Payload,
+  ValueType,
   NameType,
-  ValueType
+  Payload
 } from 'recharts/types/component/DefaultTooltipContent';
+import { ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
 import { cn } from '@/lib/utils';
 
@@ -24,179 +24,45 @@ export const ChartLegend = Legend;
 export const ChartTooltip = Tooltip;
 export const ChartContext = createContext<ChartContextProps | null>(null);
 
-type ChartContextProps = { config: ChartConfig };
-type ChartStyleProps = { id: string; config: ChartConfig };
-
 export type ChartConfig = {
-  [k in string]: { label?: ReactNode; icon?: ComponentType } & (
+  [k in string]: (
+    | { theme: Record<keyof typeof THEMES, string>; color?: never; }
     | { color?: string; theme?: never }
-    | { color?: never; theme: Record<keyof typeof THEMES, string> }
-  );
+  ) & { icon?: ComponentType; label?: ReactNode; };
 };
-
-type ChartContainerProps = ComponentProps<'div'> & {
-  config: ChartConfig;
-  children: ComponentProps<typeof ResponsiveContainer>['children'];
-};
-
-type ChartTooltipContentProps = ComponentProps<typeof Tooltip> &
-  ComponentProps<'div'> & {
-    label?: string;
-    nameKey?: string;
-    labelKey?: string;
-    hideLabel?: boolean;
-    hideIndicator?: boolean;
-    indicator?: 'line' | 'dot' | 'dashed';
-    payload?: readonly Payload<ValueType, NameType>[];
-  };
-
-type CharLegendContentProps = ComponentProps<'div'> & {
-  nameKey?: string;
-  hideIcon?: boolean;
-  verticalAlign?: 'top' | 'bottom' | 'middle';
+type CharLegendContentProps = {
   payload?: {
-    type?: string;
-    color?: string;
-    id?: string | number;
-    value: string | number;
-    dataKey?: string | number;
     payload: Record<string, string>;
+    dataKey?: string | number;
+    value: string | number;
+    id?: string | number;
+    color?: string;
+    type?: string;
   }[];
-};
+  verticalAlign?: 'bottom' | 'middle' | 'top';
+  hideIcon?: boolean;
+  nameKey?: string;
+} & ComponentProps<'div'>;
 
-export function useChart() {
-  const context = useContext(ChartContext);
+type ChartTooltipContentProps = {
+    payload?: readonly Payload<ValueType, NameType>[];
+    indicator?: 'dashed' | 'line' | 'dot';
+    hideIndicator?: boolean;
+    hideLabel?: boolean;
+    labelKey?: string;
+    nameKey?: string;
+    label?: string;
+  } &
+  ComponentProps<typeof Tooltip> & ComponentProps<'div'>;
 
-  if (!context)
-    throw new Error('useChart must be used within a <ChartContainer />');
+type ChartContainerProps = {
+  children: ComponentProps<typeof ResponsiveContainer>['children'];
+  config: ChartConfig;
+} & ComponentProps<'div'>;
 
-  return context;
-}
+type ChartStyleProps = { config: ChartConfig; id: string; };
 
-export function ChartContainer(props: ChartContainerProps) {
-  const uniqueId = useId();
-  const chartId = `chart-${props.id || uniqueId.replace(/:/g, '')}`;
-
-  return (
-    <ChartContext.Provider value={{ config: props.config }}>
-      <div
-        {...props}
-        className={cn(
-          "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
-          props.className
-        )}
-        data-chart={chartId}
-        data-slot='chart'>
-        <ChartStyle config={props.config} id={chartId} />
-        <ResponsiveContainer>{props.children}</ResponsiveContainer>
-      </div>
-    </ChartContext.Provider>
-  );
-}
-
-export function ChartStyle({ config, id }: ChartStyleProps) {
-  const colorConfig = Object.entries(config).filter(
-    ([, config]) => config.theme || config.color
-  );
-
-  if (!colorConfig.length) return null;
-
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `${prefix} [data-chart=${id}] {
-                ${colorConfig
-                  .map(([key, itemConfig]) => {
-                    const color =
-                      itemConfig.theme?.[
-                        theme as keyof typeof itemConfig.theme
-                      ] || itemConfig.color;
-                    return color ? `  --color-${key}: ${color};` : null;
-                  })
-                  .join('\n')}
-              }`
-          )
-          .join('\n')
-      }}
-    />
-  );
-}
-
-export function getPayloadConfigFromPayload(
-  config: ChartConfig,
-  payload: unknown,
-  key: string
-) {
-  let payloadPayload = null;
-  let configLabelKey: string = key;
-  if (typeof payload !== 'object' || payload === null) return undefined;
-
-  if (
-    'payload' in payload &&
-    typeof payload.payload === 'object' &&
-    payload.payload
-  )
-    payloadPayload = payload.payload;
-
-  if (
-    key in payload &&
-    typeof payload[key as keyof typeof payload] === 'string'
-  )
-    configLabelKey = payload[key as keyof typeof payload] as string;
-
-  if (
-    payloadPayload &&
-    key in payloadPayload &&
-    typeof payloadPayload[key as keyof typeof payloadPayload] === 'string'
-  )
-    configLabelKey = payloadPayload[
-      key as keyof typeof payloadPayload
-    ] as string;
-
-  if (configLabelKey in config) return config[configLabelKey];
-  return config[key as keyof typeof config];
-}
-
-export function ChartLegendContent(props: CharLegendContentProps) {
-  const { config } = useChart();
-  const { hideIcon = false, verticalAlign = 'bottom' } = props;
-
-  if (!props.payload?.length) return null;
-
-  return (
-    <div
-      className={cn(
-        'flex items-center justify-center gap-4',
-        verticalAlign === 'top' ? 'pb-3' : 'pt-3',
-        props.className
-      )}>
-      {props.payload.map(item => {
-        const key = `${props.nameKey || item.dataKey || 'value'}`;
-        const itemConfig = getPayloadConfigFromPayload(config, item, key);
-
-        return (
-          <div
-            className={cn(
-              '[&>svg]:text-muted-foreground flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3'
-            )}
-            key={item.value}>
-            {itemConfig?.icon && !hideIcon ? (
-              <itemConfig.icon />
-            ) : (
-              <div
-                className='h-2 w-2 shrink-0 rounded-[2px]'
-                style={{ backgroundColor: item.color }}
-              />
-            )}
-            {itemConfig?.label}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+type ChartContextProps = { config: ChartConfig };
 
 export function ChartTooltipContent(props: ChartTooltipContentProps) {
   const { config } = useChart();
@@ -270,17 +136,17 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
                         className={cn(
                           'shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)',
                           {
-                            'h-2.5 w-2.5': indicator === 'dot',
-                            'my-0.5': nestLabel && indicator === 'dashed',
                             'w-0 border-[1.5px] border-dashed bg-transparent':
                               indicator === 'dashed',
+                            'my-0.5': nestLabel && indicator === 'dashed',
+                            'h-2.5 w-2.5': indicator === 'dot',
                             'w-1': indicator === 'line'
                           }
                         )}
                         style={
                           {
-                            '--color-bg': indicatorColor,
-                            '--color-border': indicatorColor
+                            '--color-border': indicatorColor,
+                            '--color-bg': indicatorColor
                           } as CSSProperties
                         }
                       />
@@ -311,4 +177,138 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
       </div>
     </div>
   );
+}
+
+export function ChartContainer(props: ChartContainerProps) {
+  const uniqueId = useId();
+  const chartId = `chart-${props.id || uniqueId.replace(/:/g, '')}`;
+
+  return (
+    <ChartContext.Provider value={{ config: props.config }}>
+      <div
+        {...props}
+        className={cn(
+          "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
+          props.className
+        )}
+        data-chart={chartId}
+        data-slot='chart'>
+        <ChartStyle config={props.config} id={chartId} />
+        <ResponsiveContainer>{props.children}</ResponsiveContainer>
+      </div>
+    </ChartContext.Provider>
+  );
+}
+
+export function ChartLegendContent(props: CharLegendContentProps) {
+  const { config } = useChart();
+  const { verticalAlign = 'bottom', hideIcon = false } = props;
+
+  if (!props.payload?.length) return null;
+
+  return (
+    <div
+      className={cn(
+        'flex items-center justify-center gap-4',
+        verticalAlign === 'top' ? 'pb-3' : 'pt-3',
+        props.className
+      )}>
+      {props.payload.map(item => {
+        const key = `${props.nameKey || item.dataKey || 'value'}`;
+        const itemConfig = getPayloadConfigFromPayload(config, item, key);
+
+        return (
+          <div
+            className={cn(
+              '[&>svg]:text-muted-foreground flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3'
+            )}
+            key={item.value}>
+            {itemConfig?.icon && !hideIcon ? (
+              <itemConfig.icon />
+            ) : (
+              <div
+                className='h-2 w-2 shrink-0 rounded-[2px]'
+                style={{ backgroundColor: item.color }}
+              />
+            )}
+            {itemConfig?.label}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function getPayloadConfigFromPayload(
+  config: ChartConfig,
+  payload: unknown,
+  key: string
+) {
+  let payloadPayload = null;
+  let configLabelKey: string = key;
+  if (typeof payload !== 'object' || payload === null) return undefined;
+
+  if (
+    'payload' in payload &&
+    typeof payload.payload === 'object' &&
+    payload.payload
+  )
+    payloadPayload = payload.payload;
+
+  if (
+    key in payload &&
+    typeof payload[key as keyof typeof payload] === 'string'
+  )
+    configLabelKey = payload[key as keyof typeof payload] as string;
+
+  if (
+    payloadPayload &&
+    key in payloadPayload &&
+    typeof payloadPayload[key as keyof typeof payloadPayload] === 'string'
+  )
+    configLabelKey = payloadPayload[
+      key as keyof typeof payloadPayload
+    ] as string;
+
+  if (configLabelKey in config) return config[configLabelKey];
+  return config[key as keyof typeof config];
+}
+
+export function ChartStyle({ config, id }: ChartStyleProps) {
+  const colorConfig = Object.entries(config).filter(
+    ([, config]) => config.theme || config.color
+  );
+
+  if (!colorConfig.length) return null;
+
+  return (
+    <style
+      dangerouslySetInnerHTML={{
+        __html: Object.entries(THEMES)
+          .map(
+            ([theme, prefix]) => `${prefix} [data-chart=${id}] {
+                ${colorConfig
+                  .map(([key, itemConfig]) => {
+                    const color =
+                      itemConfig.theme?.[
+                        theme as keyof typeof itemConfig.theme
+                      ] || itemConfig.color;
+                    return color ? `  --color-${key}: ${color};` : null;
+                  })
+                  .join('\n')}
+              }`
+          )
+          .join('\n')
+      }}
+    />
+  );
+}
+
+export function useChart() {
+  const context = useContext(ChartContext);
+
+  if (!context)
+    throw new Error('useChart must be used within a <ChartContainer />');
+
+  return context;
 }

@@ -1,11 +1,9 @@
 'use client';
 
 import { ArrowDown, Printer } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import * as htmlToImage from 'html-to-image';
-import { useEffect, useRef } from 'react';
 import { Prisma } from '@prisma/client';
-import { useTheme } from 'next-themes';
+import { useRef } from 'react';
 import jsPDF from 'jspdf';
 
 import { CardContent, Card } from '@/components/ui/card';
@@ -23,20 +21,7 @@ export default function Page({
     };
   }>;
 }) {
-  const pathname = usePathname();
-  const { setTheme, theme } = useTheme();
   const receiptRef = useRef<HTMLDivElement>(null);
-  const originalTheme = useRef<string | null>(null);
-
-  useEffect(() => {
-    setTheme('light');
-
-    if (!originalTheme.current) originalTheme.current = theme || 'system';
-
-    return () => {
-      if (originalTheme.current) setTheme(originalTheme.current);
-    };
-  }, [pathname, setTheme, theme]);
 
   async function downloadPdf() {
     const element = receiptRef.current;

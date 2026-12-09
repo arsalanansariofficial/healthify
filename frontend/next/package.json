@@ -13,10 +13,10 @@
   "type": "module",
   "scripts": {
     "build": "next build",
+    "check": "tsc",
     "dev": "next dev --turbopack",
+    "fix": "tsc && eslint --fix && prettier -w .",
     "lint": "eslint .",
-    "mongo:export": "node scripts/export.js",
-    "mongo:import": "node scripts/import.js",
     "print:env": "dotenv -- printenv",
     "start": "next start"
   },

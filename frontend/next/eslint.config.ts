@@ -15,6 +15,7 @@ export default defineConfig([
         { argsIgnorePattern: '^_', args: 'all' }
       ],
       'react-refresh/only-export-components': 'off',
+      'import/no-anonymous-default-export': 'off',
       'arrow-body-style': ['error', 'as-needed'],
       'no-unused-private-class-members': 'error',
       'prefer-exponentiation-operator': 'error',

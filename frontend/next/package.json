@@ -1,11 +1,11 @@
 {
   "name": "healthify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A healthcare appointment management platform with user registration, doctor search, scheduling, and role-based access control built using Next.js and NextAuth",
   "keywords": [
-    "nextauth",
-    "tailwind",
-    "shadcnui",
+    "next-auth",
+    "tailwind-css",
+    "shadcn-ui",
     "next.js"
   ],
   "license": "MIT",

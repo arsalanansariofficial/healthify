@@ -17,7 +17,7 @@ It includes secure authentication, role-based access control, and an admin-frien
 ### Requirements
 
 - Node.js 20+
-- MongoDB (depending on your Prisma setup)
+- Sqlite (depending on your Prisma setup)
 - A configured .env file (see .env.example)
 
 ### Installation
@@ -47,26 +47,8 @@ Use the .env.example file to configure:
 - Database connection URL
 - Email provider credentials
 
-### Database Import/Export
-
-#### Export Database
-
-```bash
-npm run mongo:export
-```
-
-#### Import Database
-
-```bash
-npm run mongo:import
-```
-
 ### Author
 
-**Arsalan Ansari**
-
-[<img src="https://raw.githubusercontent.com/arsalanansariofficial/resources/refs/heads/main/images/icons/website.png" alt="Website" width="25">](https://arsalanansariofficial.github.io/arsalanansariofficial)&nbsp;&nbsp;
-[<img src="https://raw.githubusercontent.com/arsalanansariofficial/resources/refs/heads/main/images/icons/discord.png" alt="Discord" width="25">](https://discordapp.com/users/1343911893852491869)&nbsp;&nbsp;
-[<img src="https://raw.githubusercontent.com/arsalanansariofficial/resources/refs/heads/main/images/icons/linkedin.png" alt="LinkedIn" width="25">](https://www.linkedin.com/in/arsalanansariofficial/)&nbsp;&nbsp;
-[<img src="https://raw.githubusercontent.com/arsalanansariofficial/resources/refs/heads/main/images/icons/email.png" alt="Email" width="25">](mailto:theansaricompany@gmail.com?subject=Mail%20To%20Arsalan%20Ansari)&nbsp;&nbsp;
-[<img src="https://raw.githubusercontent.com/arsalanansariofficial/resources/refs/heads/main/images/icons/frontendmentor.png" alt="Frontend Mentor" width="25">](https://www.frontendmentor.io/profile/arsalanansariofficial)
+- [Email](mailto:theansaricompany@gmail.com?subject=Mail%20To%20Arsalan%20Ansari)
+- [Website](https://arsalanansariofficial.github.io/arsalanansariofficial)
+- [LinkedIn](https://www.linkedin.com/in/arsalanansariofficial/)

@@ -1,22 +1,10 @@
-generator client {
-  provider = "prisma-client-js"
-}
-
 datasource db {
   url      = env("DATABASE_URL")
   provider = "sqlite"
 }
 
-enum Gender {
-  male
-  female
-}
-
-enum AppointmentStatus {
-  pending
-  confirmed
-  cancelled
-  done
+generator client {
+  provider = "prisma-client-js"
 }
 
 enum Day {
@@ -29,78 +17,46 @@ enum Day {
   saturday
 }
 
-model Speciality {
-  id String @id @default(uuid())
-
-  name String @unique
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  users User[]
+enum AppointmentStatus {
+  pending
+  confirmed
+  cancelled
+  done
 }
 
-model Permission {
-  id String @id @default(uuid())
-
-  name String @unique
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  roles Role[]
+enum Gender {
+  male
+  female
 }
 
-model Role {
+model User {
   id String @id @default(uuid())
 
-  name String @unique
+  email String @unique
 
-  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  permissions Permission[]
-  users       User[]
-}
-
-model TimeSlot {
-  id String @id @default(uuid())
-
-  time     String
-  duration Int
-  day      Day
-
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  hasOAuth  Boolean  @default(false)
 
-  User   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId String?
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  cover         String?
+  password      String?
+  city          String?
+  gender        Gender?
+  bio           String?
+  phone         String?
+  experience    Int?
 
-  Appointment Appointment[]
-}
+  specialities Speciality[]
+  timings      TimeSlot[]
+  accounts     Account[]
+  roles        Role[]
+  token        Token?
 
-model Account {
-  id String @id @default(uuid())
-
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId String
-
-  type              String
-  provider          String
-  providerAccountId String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  refresh_token String?
-  access_token  String?
-  token_type    String?
-  scope         String?
-  id_token      String?
-  session_state String?
-  expires_at    Int?
-
-  @@unique([provider, providerAccountId])
+  appointmentsOfPatient Appointment[] @relation("patient")
+  appointmentsOfDoctor  Appointment[] @relation("doctor")
 }
 
 model Appointment {
@@ -132,13 +88,78 @@ model Appointment {
   @@unique([patientId, doctorId, date, timeSlotId])
 }
 
-model Report {
+model Account {
   id String @id @default(uuid())
 
-  url String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
-  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
-  appointmentId String?
+  type              String
+  provider          String
+  providerAccountId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  refresh_token String?
+  access_token  String?
+  token_type    String?
+  scope         String?
+  id_token      String?
+  session_state String?
+  expires_at    Int?
+
+  @@unique([provider, providerAccountId])
+}
+
+model TimeSlot {
+  id String @id @default(uuid())
+
+  time     String
+  duration Int
+  day      Day
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  User   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String?
+
+  Appointment Appointment[]
+}
+
+model Role {
+  id String @id @default(uuid())
+
+  name String @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  permissions Permission[]
+  users       User[]
+}
+
+model Speciality {
+  id String @id @default(uuid())
+
+  name String @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users User[]
+}
+
+model Permission {
+  id String @id @default(uuid())
+
+  name String @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roles Role[]
 }
 
 model Token {
@@ -152,32 +173,11 @@ model Token {
   expires   DateTime
 }
 
-model User {
+model Report {
   id String @id @default(uuid())
 
-  email String @unique
+  url String
 
-  updatedAt DateTime @updatedAt
-  createdAt DateTime @default(now())
-  hasOAuth  Boolean  @default(false)
-
-  emailVerified DateTime?
-  name          String?
-  image         String?
-  cover         String?
-  password      String?
-  city          String?
-  gender        Gender?
-  bio           String?
-  phone         String?
-  experience    Int?
-
-  specialities Speciality[]
-  timings      TimeSlot[]
-  accounts     Account[]
-  roles        Role[]
-  token        Token?
-
-  appointmentsOfPatient Appointment[] @relation("patient")
-  appointmentsOfDoctor  Appointment[] @relation("doctor")
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  appointmentId String?
 }

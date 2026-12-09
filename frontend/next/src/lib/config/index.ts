@@ -3,6 +3,25 @@ import path from 'path';
 import z from 'zod';
 
 export const envSchema = z.object({
+  DATABASE_URL: z.union([
+    z
+      .string('DATABASE_URL should be a valid string.')
+      .nonempty('DATABASE_URL should not be empty.')
+      .trim()
+      .default('file:healthify')
+      .meta({
+        description: 'File path for SQLITE, defaults to file:healthify.'
+      }),
+    z
+      .url('DATABASE_URL should be a valid url.')
+      .nonempty('DATABASE_URL should not be empty.')
+      .trim()
+      .default('mysql://user:passwrod@localhost:3306/healthify')
+      .meta({
+        description:
+          'Database server url for db other than SQLITE, defaults to mysql://user:passwrod@localhost:3306/healthify.'
+      })
+  ]),
   GITHUB_CLIENT_SECRET: z
     .string('GITHUB_CLIENT_SECRET should be valid string.')
     .nonempty('GITHUB_CLIENT_SECRET should not be empty.')

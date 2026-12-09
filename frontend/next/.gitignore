@@ -1,51 +1,51 @@
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
+# Dependencies
 !.yarn/releases
 !.yarn/versions
+!.yarn/patches
+!.yarn/plugins
+/node_modules
+.yarn/*
+.pnp.*
 
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
+# Debug
+.pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
+npm-debug.log*
 
-# env files
-.env
+# IDE Files
+.VSCodeCounter
+.vscode
+.idea
+/.pnp
 
-# vercel
-.vercel
-
-# typescript
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
-# database
-db
+# Next.JS
+/.next/
+/out/
+
+# Misc
+.DS_Store
+*.pem
+
+# Database
 *.db
+db
 
-# ide files
-.idea
-.vscode
-.VSCodeCounter
+# Production
+/build
 
-# public
+# Testing
+/coverage
+
+# Environment
+.env
+
+# Vercel
+.vercel
+
+# Public
 public

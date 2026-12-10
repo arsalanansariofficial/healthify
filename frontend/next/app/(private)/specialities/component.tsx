@@ -273,7 +273,7 @@ function Menu({
 
             if (
               isHeader &&
-              hasPermission(user.permissions, 'delte:specialities')
+              hasPermission(user.permissions, 'delete:specialities')
             )
               toast.promise(deleteSpecialities(ids as string[]), {
                 error(error) {

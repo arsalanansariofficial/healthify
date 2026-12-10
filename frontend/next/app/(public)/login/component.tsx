@@ -30,8 +30,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { loginSchema } from '@/lib/schemas';
-import { ROUTES } from '@/lib/constants';
-import { login } from '@/actions/auth';
+import { login } from '@/lib/actions';
 import { getDate } from '@/lib/utils';
 
 export default function Component({ error }: { error?: string }) {
@@ -77,7 +76,7 @@ export default function Component({ error }: { error?: string }) {
           </CardDescription>
           <CardAction>
             <Button variant='link'>
-              <Link href={ROUTES.SIGNUP}>Signup</Link>
+              <Link href='/signup'>Signup</Link>
             </Button>
           </CardAction>
         </CardHeader>
@@ -109,9 +108,7 @@ export default function Component({ error }: { error?: string }) {
                   <FormItem>
                     <FormLabel className='flex items-center justify-between'>
                       <span>Password</span>
-                      <Link
-                        className='text-primary font-normal'
-                        href={ROUTES.FORGET}>
+                      <Link className='text-primary font-normal' href='/forget'>
                         Forget Password?
                       </Link>
                     </FormLabel>

@@ -10,7 +10,6 @@ import {
 } from 'react';
 
 import { getFileErrorMessage, ext } from '@/lib/utils';
-import { FILES } from '@/constants/file';
 
 export type FileUploadActions = {
   getInputProps: (
@@ -67,10 +66,10 @@ export function useFileUpload(
   const {
     maxFiles = Number.POSITIVE_INFINITY,
     maxSize = Number.POSITIVE_INFINITY,
-    accept = FILES.FILE.ACCEPT,
     initialFiles = [],
     multiple = false,
     onFilesChange,
+    accept = '*',
     onFilesAdded,
     onError
   } = options;
@@ -92,7 +91,7 @@ export function useFileUpload(
           file
         });
 
-      if (accept !== FILES.FILE.ACCEPT) {
+      if (accept !== '*') {
         const acceptedTypes = accept.split(',').map(type => type.trim());
         const fileType =
           file instanceof File ? file.type || String() : file.type;
@@ -102,7 +101,7 @@ export function useFileUpload(
           if (type.startsWith('.'))
             return fileExtension.toLowerCase() === type.toLowerCase();
 
-          if (type.endsWith(`/${FILES.FILE.ACCEPT}`)) {
+          if (type.endsWith(`/${'*'}`)) {
             const [baseType] = type.split('/');
             return fileType.startsWith(`${baseType}/`);
           }
@@ -138,7 +137,7 @@ export function useFileUpload(
       if (
         file.preview &&
         file.file instanceof File &&
-        file.file.type.startsWith(`${FILES.IMAGE.ID}/`)
+        file.file.type.startsWith(`${'image'}/`)
       )
         URL.revokeObjectURL(file.preview);
 
@@ -246,7 +245,7 @@ export function useFileUpload(
         fileToRemove &&
         fileToRemove.preview &&
         fileToRemove.file instanceof File &&
-        fileToRemove.file.type.startsWith(`${FILES.IMAGE.ID}/`)
+        fileToRemove.file.type.startsWith(`${'image'}/`)
       )
         URL.revokeObjectURL(fileToRemove.preview);
 
@@ -340,10 +339,10 @@ export function useFileUpload(
 }
 
 export function formatBytes(bytes: number, decimals = 2): string {
-  if (!bytes) return `${bytes} ${FILES.UNITS.SIZES[0]}`;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+  if (!bytes) return `${bytes} ${sizes}`;
 
-  const k = FILES.UNITS.KILO_BYTE;
-  const sizes = FILES.UNITS.SIZES;
+  const k = 1024;
   const dm = decimals < 0 ? 0 : decimals;
   const i = Math.floor(Math.log(bytes) / Math.log(k));
 

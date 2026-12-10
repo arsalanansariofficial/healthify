@@ -1,4 +1,7 @@
+'use server';
+
 import { Suspense } from 'react';
+import bcrypt from 'bcrypt-mini';
 import Link from 'next/link';
 
 import {
@@ -8,17 +11,17 @@ import {
   CardTitle,
   Card
 } from '@/components/ui/card';
+import { loginWithCredentials, verifyToken } from '@/lib/actions';
 import Component from '@/app/(public)/create-password/component';
+import { loginSchema, Model } from '@/lib/schemas';
 import { Button } from '@/components/ui/button';
-import { verifyToken } from '@/actions/user';
-import { ROUTES } from '@/lib/constants';
+import { catchErrors } from '@/lib/utils';
+import prisma from '@/prisma/prisma';
 
-export default async function Page({
-  searchParams
-}: {
+export default async function Page(props: {
   searchParams: Promise<{ token?: string }>;
 }) {
-  const { token } = await searchParams;
+  const { token } = await props.searchParams;
 
   if (!token)
     return (
@@ -41,6 +44,23 @@ export default async function Page({
   );
 }
 
+export async function updatePassword(props: Model['loginSchema']) {
+  const { password, email } = props;
+  const result = loginSchema.safeParse({ password, email });
+  if (!result.success) return { message: 'Invalid inputs.', success: false };
+
+  try {
+    await prisma.user.update({
+      data: { password: bcrypt.hashSync(password, 10) },
+      where: { email }
+    });
+  } catch (error) {
+    return catchErrors(error as Error);
+  }
+
+  return await loginWithCredentials({ password, email });
+}
+
 function ErrorCard({ message }: { message: string }) {
   return (
     <Card className='min-w-sm'>
@@ -52,7 +72,7 @@ function ErrorCard({ message }: { message: string }) {
       </CardHeader>
       <CardFooter>
         <Button className='w-full'>
-          <Link href={ROUTES.HOME}>Home</Link>
+          <Link href={'/'}>Home</Link>
         </Button>
       </CardFooter>
     </Card>

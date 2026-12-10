@@ -29,7 +29,6 @@ import {
   SelectItem,
   Select
 } from '@/components/ui/select';
-import { assignPermissions } from '@/actions/permission';
 import MultiSelect from '@/components/ui/multi-select';
 import { rolePermissionsSchema } from '@/lib/schemas';
 import handler from '@/components/display-toast';
@@ -37,6 +36,8 @@ import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import Footer from '@/components/footer';
 import { capitalize } from '@/lib/utils';
+
+import { assignPermissions } from './page';
 
 export default function Component(props: {
   permissions: { label: string; value: string }[];

@@ -13,13 +13,35 @@ import {
   isFuture,
   isPast
 } from 'date-fns';
+import { writeFile, unlink, mkdir } from 'fs/promises';
 import { AppointmentStatus } from '@prisma/client';
 import { capitalize } from 'moderndash';
+import nodemailer from 'nodemailer';
+import bcrypt from 'bcrypt-mini';
+import path from 'path';
+import z from 'zod';
 
-import { formatChange } from '@/lib/utils';
-import { ROLES } from '@/constants/roles';
-import { DATES } from '@/constants/date';
-import prisma from '@/lib/prisma';
+import { catchAuthError, formatChange, catchErrors } from '@/lib/utils';
+import { signupSchema, loginSchema, Model } from '@/lib/schemas';
+import { VerifyEmail } from '@/components/email/account/email';
+import prisma from '@/prisma/prisma';
+import { env } from '@/lib/config';
+import { signIn } from '@/auth';
+
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec'
+];
 
 export async function getDashboardCards() {
   const now = new Date();
@@ -41,7 +63,7 @@ export async function getDashboardCards() {
   ]);
 
   const doctors = users.filter(u =>
-    u.roles.map(r => r.name).includes(ROLES.DOCTOR as string)
+    u.roles.map(r => r.name).includes('doctor')
   );
 
   const appointmentsThisWeek = appointments.filter(a =>
@@ -137,9 +159,7 @@ export async function getUserDashboardCards(userId: string) {
   const [specialities, appointments, doctors] = await Promise.all([
     prisma.speciality.findMany({ select: { name: true } }),
     prisma.appointment.findMany({ where: { patientId: userId } }),
-    prisma.user.findMany({
-      where: { roles: { some: { name: ROLES.DOCTOR as string } } }
-    })
+    prisma.user.findMany({ where: { roles: { some: { name: 'doctor' } } } })
   ]);
 
   const upcoming = appointments.filter(
@@ -188,6 +208,116 @@ export async function getUserDashboardCards(userId: string) {
   ];
 }
 
+export async function verifyToken(id: string) {
+  try {
+    const result = await prisma.$transaction(async transaction => {
+      const token = await transaction.token.findUnique({ where: { id } });
+      if (!token) return { message: 'Invalid inputs.', success: false };
+
+      const hasExpired = new Date(token.expires) < new Date();
+      if (hasExpired) return { message: 'Invalid inputs.', success: false };
+
+      const user = await transaction.user.findUnique({
+        where: { id: token.userId }
+      });
+
+      if (!user) return { message: 'Invalid inputs.', success: false };
+      await transaction.user.update({
+        data: { emailVerified: new Date() },
+        where: { id: user.id }
+      });
+
+      await transaction.token.delete({ where: { id: token.id } });
+      return { hasExpired, token, user };
+    });
+
+    if (!result?.token)
+      return { message: 'Auth token not found.', success: false };
+
+    if (!result?.user) return { message: 'Email not found.', success: false };
+
+    if (result?.hasExpired)
+      return { message: 'Token expired.', success: false };
+
+    return {
+      message: 'Email verified.',
+      email: result.user.email,
+      success: true
+    };
+  } catch (error) {
+    return { email: undefined, ...catchErrors(error as Error) };
+  }
+}
+
+export async function loginWithCredentials(
+  { password, email }: Model['loginSchema'],
+  redirectTo?: string
+) {
+  try {
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    if (!user) return { message: 'Email not found.!', success: false };
+
+    if (!user.emailVerified) {
+      const token = await generateToken(user.id as string);
+
+      if (!token)
+        return { message: 'Failed to generate token.', success: false };
+
+      const html = VerifyEmail({ data: { token: token.id } });
+      const subject = `${env.BASE_URL}/verify?token=${token.id}`;
+      const emailSent = await sendEmail(email, subject, html);
+
+      if (!emailSent) return { message: 'Email not found.', success: false };
+
+      return { message: 'Please confirm your email to login.', success: true };
+    }
+
+    await signIn('credentials', {
+      redirectTo: redirectTo || '/dashboard',
+      password,
+      email
+    });
+  } catch (error) {
+    return catchAuthError(error as Error);
+  }
+}
+
+export async function signup(
+  data: z.infer<typeof signupSchema>,
+  redirectTo?: string
+) {
+  const result = signupSchema.safeParse(data);
+  if (!result.success) return { message: 'Invalid inputs.', success: false };
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email: result.data.email as string }
+    });
+
+    if (user)
+      return {
+        message: 'Email already registered, please login to continue.',
+        success: false
+      };
+
+    await prisma.user.create({
+      data: {
+        roles: {
+          connectOrCreate: { create: { name: 'user' }, where: { name: 'user' } }
+        },
+        password: bcrypt.hashSync(result.data.password as string, 10),
+        email: result.data.email,
+        name: result.data.name
+      }
+    });
+  } catch (error) {
+    return catchErrors(error as Error);
+  }
+
+  return loginWithCredentials(data, redirectTo);
+}
+
 export async function getMonthlyAppointmentData(
   userId: string,
   year: number = new Date().getFullYear()
@@ -203,7 +333,7 @@ export async function getMonthlyAppointmentData(
     select: { doctorId: true, status: true, date: true }
   });
 
-  const data = DATES.MONTHS.map(month => ({ appointments: 0, month }));
+  const data = MONTHS.map(month => ({ appointments: 0, month }));
 
   appointments.forEach(appointment => {
     data[appointment.date.getMonth()].appointments++;
@@ -225,8 +355,51 @@ export async function getMonthlyUserData(
     select: { createdAt: true }
   });
 
-  const data = DATES.MONTHS.map(month => ({ users: 0, month }));
+  const data = MONTHS.map(month => ({ users: 0, month }));
   users.forEach(user => data[user.createdAt.getMonth()].users++);
 
   return data;
+}
+
+export async function generateToken(userId: string) {
+  return await prisma.$transaction(async transaction => {
+    const token = await transaction.token.findUnique({ where: { userId } });
+    if (token) await transaction.token.delete({ where: { userId } });
+    return await transaction.token.create({
+      data: {
+        expires: new Date(Date.now() + env.SESSION_EXPIRES_AT * 1000),
+        userId
+      }
+    });
+  });
+}
+
+export async function login(
+  data: z.infer<typeof loginSchema>,
+  redirectTo?: string
+) {
+  const email = data.email as string;
+  const password = data.password as string;
+
+  const result = loginSchema.safeParse({ password, email });
+  if (!result.success) return { message: 'Invalid inputs.', success: false };
+
+  return await loginWithCredentials({ password, email }, redirectTo);
+}
+
+export async function saveFile(file: File) {
+  await mkdir(env.UPLOAD_DIR, { recursive: true });
+  await writeFile(
+    path.join(env.UPLOAD_DIR, file.name),
+    Buffer.from(await file.arrayBuffer())
+  );
+}
+
+export async function sendEmail(to: string, subject: string, html: string) {
+  const transporter = nodemailer.createTransport(env.SMTP_URL);
+  return await transporter.sendMail({ subject, html, to });
+}
+
+export async function removeFile(slug: string) {
+  await unlink(path.join(env.UPLOAD_DIR, slug));
 }

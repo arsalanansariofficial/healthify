@@ -46,7 +46,6 @@ import {
   Select
 } from '@/components/ui/select';
 import { CardContent, Card } from '@/components/ui/card';
-import { updateSpeciality } from '@/actions/speciality';
 import handler from '@/components/display-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
@@ -54,14 +53,16 @@ import useHookForm from '@/hooks/use-hook-form';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { DOMAIN, UI } from '@/lib/constants';
 import { nameSchema } from '@/lib/schemas';
 import Footer from '@/components/footer';
 import { formatTime } from '@/lib/utils';
+import { env } from '@/lib/config';
+
+import { updateSpeciality } from './page';
 
 export default function Component(props: {
   doctors: Prisma.UserGetPayload<{
-    include: { specialities: true; timings: true; };
+    include: { specialities: true; timings: true };
   }>[];
   specialities: Speciality[];
   user: User;
@@ -265,8 +266,8 @@ export default function Component(props: {
                   href={`/doctors/${doctor.id}`}>
                   <Image
                     src={
-                      `${doctor.hasOAuth ? String() : `${DOMAIN.LOCAL}/api/upload/`}${doctor.image}` ||
-                      (UI.DEFAULT_PROFILE_IMAGE as string)
+                      `${doctor.hasOAuth ? String() : `${env.BASE_URL}/api/upload/`}${doctor.image}` ||
+                      '/user.jpeg'
                     }
                     sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
                     alt={doctor.name as string}

@@ -5,7 +5,7 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons/faGithub';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 
-import { SOCIAL } from '@/lib/constants';
+import { env } from '@/lib/config';
 
 export default function Footer() {
   return (
@@ -14,7 +14,7 @@ export default function Footer() {
         <span>Created By</span>
         <Link
           className='text-muted-foreground hover:text-foreground'
-          href={SOCIAL.WEBSITE as string}>
+          href={env.WEBSITE}>
           Arsalan Ansari
         </Link>
       </p>
@@ -22,7 +22,7 @@ export default function Footer() {
         <li>
           <a
             className='text-muted-foreground hover:text-foreground grid'
-            href={SOCIAL.EMAIL as string}
+            href={env.MAIL_TO_LINK}
             target='_blank'
             title='Email'>
             <FontAwesomeIcon icon={faEnvelope} size='sm' />
@@ -31,7 +31,7 @@ export default function Footer() {
         <li>
           <a
             className='text-muted-foreground hover:text-foreground grid'
-            href={SOCIAL.GITHUB as string}
+            href={env.GITHUB}
             target='_blank'
             title='GitHub'>
             <FontAwesomeIcon icon={faGithub} size='sm' />
@@ -40,7 +40,7 @@ export default function Footer() {
         <li>
           <a
             className='text-muted-foreground hover:text-foreground grid'
-            href={SOCIAL.LINKEDIN as string}
+            href={env.LINKED_IN}
             title='LinkedIn'
             target='_blank'>
             <FontAwesomeIcon icon={faLinkedin} size='sm' />
@@ -49,7 +49,7 @@ export default function Footer() {
         <li>
           <a
             className='text-muted-foreground hover:text-foreground grid'
-            href={SOCIAL.WHATSAPP as string}
+            href={env.WHATS_APP}
             title='WhatsApp'
             target='_blank'>
             <FontAwesomeIcon icon={faWhatsapp} size='sm' />

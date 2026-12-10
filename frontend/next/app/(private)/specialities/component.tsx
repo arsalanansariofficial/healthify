@@ -33,11 +33,6 @@ import {
   FormItem,
   Form
 } from '@/components/ui/form';
-import {
-  deleteSpecialities,
-  deleteSpeciality,
-  updateSpeciality
-} from '@/actions/speciality';
 import { DragHandle, DataTable } from '@/components/ui/data-table';
 import { hasPermission, catchErrors } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -46,9 +41,11 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
-import { MESSAGES } from '@/lib/constants';
 import { nameSchema } from '@/lib/schemas';
 import Footer from '@/components/footer';
+
+import { deleteSpecialities, deleteSpeciality } from './page';
+import { updateSpeciality } from '../doctors/page';
 
 export default function Component(props: {
   specialities: Speciality[];
@@ -269,8 +266,8 @@ function Menu({
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.SPECIALITY.DELETED,
-                loading: 'Deleting speciality',
+                success: 'Deleted successfully.',
+                loading: 'Deleting...',
                 position: 'top-center'
               });
 
@@ -283,8 +280,8 @@ function Menu({
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.SPECIALITY.BULK_DELETED,
-                loading: 'Deleting specialities',
+                success: 'Deleted successfully.',
+                loading: 'Deleting...',
                 position: 'top-center'
               });
           }}

@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
-import { ROUTES } from '@/lib/constants';
 
 export default async function Page({
   searchParams
@@ -14,7 +13,7 @@ export default async function Page({
     <section className='space-y-4 text-center'>
       <h1 className='text-xl font-bold'>{error}</h1>
       <Button>
-        <Link href={ROUTES.HOME}>Home Page</Link>
+        <Link href={'/'}>Home Page</Link>
       </Button>
     </section>
   );

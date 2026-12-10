@@ -38,7 +38,6 @@ import {
   shortId
 } from '@/lib/utils';
 import { TabsContent, TabsTrigger, TabsList, Tabs } from '@/components/ui/tabs';
-import { updateDoctorProfile, updateUserProfile } from '@/actions/user';
 import { doctorProfileSchema, userProfileSchema } from '@/lib/schemas';
 import MultiSelect from '@/components/ui/multi-select';
 import AvatarUpload from '@/components/avatar-upload';
@@ -49,14 +48,15 @@ import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Footer from '@/components/footer';
-import { DATES } from '@/constants/date';
+
+import { updateDoctorProfile, updateUserProfile } from './page';
 
 export default function Component({
   specialities,
   user
 }: {
   user: Prisma.UserGetPayload<{
-    include: { specialities: true; timings: true; roles: true; };
+    include: { specialities: true; timings: true; roles: true };
   }>;
   specialities: { value: string; label: string }[];
 }) {
@@ -498,11 +498,9 @@ export default function Component({
                                         <SelectValue placeholder='Select a day' />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        {DATES.DAYS.map(day => (
-                                          <SelectItem
-                                            value={day.value}
-                                            key={day.value}>
-                                            {day.value}
+                                        {Object.values(Day).map(day => (
+                                          <SelectItem value={day} key={day}>
+                                            {day}
                                           </SelectItem>
                                         ))}
                                       </SelectContent>

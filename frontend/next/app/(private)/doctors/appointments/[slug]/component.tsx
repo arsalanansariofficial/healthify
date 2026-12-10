@@ -40,13 +40,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { appointmentSchema } from '@/lib/schemas';
 import { formatTime, getDate } from '@/lib/utils';
 import handler from '@/components/display-toast';
-import { getAppointment } from '@/actions/user';
 import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Footer from '@/components/footer';
-import { DATES } from '@/constants/date';
+import { env } from '@/lib/config';
+
+import { getAppointment } from './page';
 
 export default function Component({
   doctor,
@@ -200,7 +201,7 @@ export default function Component({
 
                               const maxOffset = isAfter(
                                 date,
-                                DATES.MAX_DATE as Date
+                                env.MAX_THRESHOLD
                               );
                               const minOffset = isBefore(date, new Date());
 

@@ -1,43 +1,40 @@
-import {
-  setMinutes,
-  setSeconds,
-  isBefore,
-  setHours,
-  format,
-  parse
-} from 'date-fns';
+import { isBefore, format, parse, set } from 'date-fns';
 import { type ClassValue, clsx } from 'clsx';
 import { AuthError, User } from 'next-auth';
 import { twMerge } from 'tailwind-merge';
 import { titleCase } from 'moderndash';
 import { Day } from '@prisma/client';
 
-import { MESSAGES, DOMAIN, FILES, SMTP, UI } from '@/lib/constants';
 import { FileMetadata } from '@/hooks/use-file-upload';
+
+import { env } from './config';
 
 export function catchErrors(error: Error) {
   if (error.name === 'PrismaClientKnownRequestError')
-    return { message: MESSAGES.SYSTEM.UNIQUE_ERROR, success: false };
+    return { message: 'Unique constraint violation.', success: false };
 
   if (error.name === 'PrismaClientInitializationError')
-    return { message: MESSAGES.SYSTEM.PRISMA_INIT_FAILED, success: false };
+    return { message: 'Failed to initialize prisma client.', success: false };
 
   if (error instanceof Error && 'code' in error)
     switch (error.code) {
       case 'ECONNECTION':
-        return { message: SMTP.ERRORS.CONNECT_FAILED, success: false };
+        return { message: 'Could not connect to SMTP server!', success: false };
       case 'ETIMEDOUT':
-        return { message: SMTP.ERRORS.TIMEOUT, success: false };
+        return { message: 'SMTP connection timed out!', success: false };
       case 'ENOENT':
-        return { message: MESSAGES.FILE.NOT_FOUND, success: false };
+        return { message: 'File not found.', success: false };
       case 'ENOSPC':
-        return { message: MESSAGES.FILE.SPACE_FULL, success: false };
+        return { message: 'Disk storage full.', success: false };
       case 'EAUTH':
-        return { message: SMTP.ERRORS.AUTH_FAILED, success: false };
+        return {
+          message: 'Authentication failed with SMTP server!',
+          success: false
+        };
       case 'EDNS':
-        return { message: MESSAGES.USER.EMAIL_BOUNCED, success: false };
+        return { message: 'Email does not exist.', success: false };
       default:
-        return { message: MESSAGES.FILE.PERMISSION_DENIED, success: false };
+        return { message: 'File permission denied.', success: false };
     }
 
   return { message: error.message, success: false };
@@ -79,9 +76,9 @@ export function hasFormChanged<T extends Record<string, unknown>>(
 
 export function getFileErrorMessage(
   reason:
-    | { file: FileMetadata | File; maxSize: string | number; name: 'size'; }
-    | { maxFiles: string | number; name: 'count'; }
-    | { file: FileMetadata | File; name: 'type'; }
+    | { file: FileMetadata | File; maxSize: string | number; name: 'size' }
+    | { maxFiles: string | number; name: 'count' }
+    | { file: FileMetadata | File; name: 'type' }
 ) {
   switch (reason.name) {
     case 'type':
@@ -109,25 +106,12 @@ export function catchAuthError(error: Error) {
   if (error instanceof AuthError)
     switch (error.type) {
       case 'CredentialsSignin':
-        return { message: MESSAGES.AUTH.INVALID_CREDENTIALS, success: false };
+        return { message: 'Invalid credentials.', success: false };
       default:
-        return { message: MESSAGES.SYSTEM.SERVER_ERROR, success: false };
+        return { message: 'Something went wrong.', success: false };
     }
 
   throw error;
-}
-
-export function isPastByTime(date: string | Date, time: string, diff: number) {
-  const [hours, minutes, seconds] = time.split(':').map(Number);
-  return isBefore(
-    new Date(),
-    new Date(
-      setSeconds(
-        setMinutes(setHours(date, hours), minutes),
-        seconds
-      ).getTime() - diff
-    )
-  );
 }
 
 export function formatChange(current: number, previous: number) {
@@ -147,7 +131,7 @@ export function getDate(date?: string, day = true, time = true): string {
 }
 
 export function removeDuplicateTimes(
-  timings: { duration: number; time: string; id: string; day: Day; }[]
+  timings: { duration: number; time: string; id: string; day: Day }[]
 ) {
   const timeSet = new Set();
 
@@ -158,21 +142,17 @@ export function removeDuplicateTimes(
   });
 }
 
-export function env<T>(key: string, fallback: T) {
-  const value = process.env[key];
-
-  if (!value) return fallback;
-  if (typeof fallback === 'number') return Number(value);
-  if (typeof fallback === 'boolean') return value === 'true';
-
-  return value;
+export function threshold(date: string | Date, time: string, diff: number) {
+  const [hours, minutes, seconds] = time.split(':').map(Number);
+  const target = set(date, { minutes, seconds, hours });
+  return isBefore(Date.now(), target.getTime() - diff);
 }
 
 export function getFilePreview(
   attribute: string,
   url = String(),
-  size = FILES.FILE.MAX_SIZE,
-  type = FILES.FILE.TYPE
+  size = 2 * 1024 * 1024,
+  type = 'image/jpg'
 ) {
   return {
     file: { name: attribute, id: attribute, size, type, url },
@@ -181,14 +161,14 @@ export function getFilePreview(
   };
 }
 
-export function getImageUrl(hasOAuth: boolean, image?: string | null) {
-  return `${hasOAuth ? image : `${DOMAIN.LOCAL}/api/upload`}${image ? `/${image}` : UI.DEFAULT_PROFILE_IMAGE}`;
-}
-
 export function hasPermission(permissions: User['permissions'], name: string) {
   return permissions
     ?.map(p => p.name.toLowerCase())
     .includes(name.toLowerCase());
+}
+
+export function getImageUrl(hasOAuth: boolean, image?: string | null) {
+  return `${hasOAuth ? image : `${env.BASE_URL}/api/upload`}${image ? `/${image}` : '/user.jpeg'}`;
 }
 
 export function hasRole(roles: User['roles'], name: string) {

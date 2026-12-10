@@ -7,11 +7,10 @@ import Image from 'next/image';
 import { useFileUpload } from '@/hooks/use-file-upload';
 import { getFilePreview, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { FILES } from '@/constants/file';
 
 export default function CoverUpload({
-  maxSize = FILES.COVER.MAX_SIZE,
-  accept = FILES.COVER.ACCEPT,
+  maxSize = 5 * 1024 * 1024,
+  accept = 'image/*',
   onImageChange,
   buttonRef,
   className,
@@ -46,7 +45,7 @@ export default function CoverUpload({
         setUploadProgress(0);
         setImageLoading(true);
         if (buttonRef.current) buttonRef.current.disabled = true;
-        if (file.id !== FILES.COVER.ID) onImageChange?.(file.file as File);
+        if (file.id !== 'cover') onImageChange?.(file.file as File);
       }
     },
     initialFiles: [getFilePreview('cover', imageUrl).file],

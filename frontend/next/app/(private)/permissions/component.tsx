@@ -33,11 +33,6 @@ import {
   FormItem,
   Form
 } from '@/components/ui/form';
-import {
-  deletePermissions,
-  deletePermission,
-  updatePermission
-} from '@/actions/permission';
 import { DragHandle, DataTable } from '@/components/ui/data-table';
 import { hasPermission, catchErrors } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -46,9 +41,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
-import { MESSAGES } from '@/lib/constants';
 import { roleSchema } from '@/lib/schemas';
 import Footer from '@/components/footer';
+
+import { deletePermissions, deletePermission, updatePermission } from './page';
 
 export default function Component(props: {
   permissions: Permission[];
@@ -245,8 +241,8 @@ function Menu({
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.PHARMA_SALT.DELETED,
-                loading: 'Deleting pharma salt',
+                success: 'Deleted successfully.',
+                loading: 'Deleting...',
                 position: 'top-center'
               });
 
@@ -256,8 +252,8 @@ function Menu({
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.PHARMA_SALT.BULK_DELETED,
-                loading: 'Deleting pharma salts',
+                success: 'Deleted successfully.',
+                loading: 'Deleting...',
                 position: 'top-center'
               });
           }}

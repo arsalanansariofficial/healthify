@@ -1,14 +1,13 @@
 import { redirect } from 'next/navigation';
 
 import { Toaster } from '@/components/ui/sonner';
-import { ROUTES } from '@/lib/constants';
 import { auth } from '@/auth';
 
 export default async function Layout({
   children
 }: Readonly<{ children: React.ReactNode }>) {
   const session = await auth();
-  if (session && session.expires && session.user) redirect(ROUTES.DASHBOARD);
+  if (session && session.expires && session.user) redirect('/dashboard');
 
   return (
     <>

@@ -1,7 +1,10 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
 import { User } from 'next-auth';
 
 import Component from '@/app/(private)/specialities/component';
-import prisma from '@/lib/prisma';
+import prisma from '@/prisma/prisma';
 import { auth } from '@/auth';
 
 export default async function Page() {
@@ -17,4 +20,14 @@ export default async function Page() {
       specialities={specialities}
     />
   );
+}
+
+export async function deleteSpecialities(ids: string[]) {
+  await prisma.speciality.deleteMany({ where: { id: { in: ids } } });
+  revalidatePath('/');
+}
+
+export async function deleteSpeciality(id: string) {
+  await prisma.speciality.delete({ where: { id } });
+  revalidatePath('/');
 }

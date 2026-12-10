@@ -40,12 +40,6 @@ import {
   SelectItem,
   Select
 } from '@/components/ui/select';
-import {
-  deleteUsers,
-  verifyEmail,
-  deleteUser,
-  updateUser
-} from '@/actions/user';
 import { DragHandle, DataTable } from '@/components/ui/data-table';
 import { hasPermission, catchErrors } from '@/lib/utils';
 import { ChartConfig } from '@/components/ui/chart';
@@ -57,10 +51,11 @@ import { Switch } from '@/components/ui/switch';
 import useHookForm from '@/hooks/use-hook-form';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { MESSAGES } from '@/lib/constants';
 import { userSchema } from '@/lib/schemas';
 import Footer from '@/components/footer';
 import Chart from '@/components/chart';
+
+import { verifyEmail, deleteUsers, updateUser, deleteUser } from './page';
 
 type yesNo = 'yes' | 'no';
 
@@ -381,7 +376,7 @@ function Menu({
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.USER.DELETED,
+                success: 'Deleted successfully.',
                 loading: 'Deleting user',
                 position: 'top-center'
               });
@@ -392,7 +387,7 @@ function Menu({
                   const { message } = catchErrors(error as Error);
                   return <span className='text-destructive'>{message}</span>;
                 },
-                success: MESSAGES.USER.BULK_DELETED,
+                success: 'Deleted successfully.',
                 loading: 'Deleting users',
                 position: 'top-center'
               });

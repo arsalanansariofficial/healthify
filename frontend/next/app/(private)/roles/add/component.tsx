@@ -24,8 +24,9 @@ import { Button } from '@/components/ui/button';
 import useHookForm from '@/hooks/use-hook-form';
 import { Input } from '@/components/ui/input';
 import { roleSchema } from '@/lib/schemas';
-import { addRole } from '@/actions/role';
 import Footer from '@/components/footer';
+
+import { addRole } from './page';
 
 export default function Component() {
   const { handleSubmit, pending } = useHookForm(handler, addRole);

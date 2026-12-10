@@ -5,8 +5,9 @@ import { Permission, Role } from '@prisma/client';
 import GitHub from 'next-auth/providers/github';
 import bcrypt from 'bcrypt-mini';
 
-import { O_AUTH, ROUTES, DATES, ROLES } from '@/lib/constants';
-import prisma from '@/lib/prisma';
+import prisma from '@/prisma/prisma';
+
+import { env } from './lib/config';
 
 declare module 'next-auth' {
   interface User {
@@ -22,8 +23,8 @@ declare module 'next-auth' {
 export const authConfig = {
   providers: [
     GitHub({
-      clientSecret: O_AUTH.GITHUB.GITHUB_CLIENT_SECRET as string,
-      clientId: O_AUTH.GITHUB.GITHUB_CLIENT_ID as string
+      clientSecret: env.GITHUB_CLIENT_SECRET,
+      clientId: env.GITHUB_CLIENT_ID
     }),
     Credentials({
       async authorize(credentials) {
@@ -120,8 +121,8 @@ export const { unstable_update, handlers, signOut, signIn, auth } = NextAuth({
         data: {
           roles: {
             connectOrCreate: {
-              create: { name: ROLES.USER as string },
-              where: { name: ROLES.USER as string }
+              create: { name: 'user' },
+              where: { name: 'user' }
             }
           },
           emailVerified: new Date(),
@@ -132,7 +133,7 @@ export const { unstable_update, handlers, signOut, signIn, auth } = NextAuth({
       });
     }
   },
-  session: { maxAge: DATES.EXPIRES_AT as number, strategy: 'jwt' },
-  pages: { error: ROUTES.AUTH_ERROR, signIn: ROUTES.LOGIN },
+  session: { maxAge: env.SESSION_EXPIRES_AT, strategy: 'jwt' },
+  pages: { error: '/auth-error', signIn: '/login' },
   adapter: PrismaAdapter(prisma)
 });

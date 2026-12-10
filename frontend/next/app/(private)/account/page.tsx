@@ -78,6 +78,7 @@ export async function updateDoctorProfile(
         cover: coverName,
         image: imageName
       },
+      include: { roles: { include: { permissions: true } } },
       where: { id: doctorId }
     });
 
@@ -87,7 +88,14 @@ export async function updateDoctorProfile(
         email: result.data.email
       });
 
-    await update({ user: { ...session?.user, ...updated } });
+    await update({
+      user: {
+        ...session?.user,
+        ...updated,
+        permissions: updated.roles.flatMap(r => r.permissions),
+        roles: updated.roles
+      }
+    });
 
     return { message: 'Profile updated successfully.', success: true };
   } catch (error) {
@@ -152,6 +160,7 @@ export async function updateUserProfile(
         cover: coverName,
         image: imageName
       },
+      include: { roles: { include: { permissions: true } } },
       where: { id: userId }
     });
 
@@ -161,7 +170,14 @@ export async function updateUserProfile(
         email: result.data.email
       });
 
-    await update({ user: { ...session?.user, ...updated } });
+    await update({
+      user: {
+        ...session?.user,
+        ...updated,
+        permissions: updated.roles.flatMap(r => r.permissions),
+        roles: updated.roles
+      }
+    });
 
     return { message: 'Profile updated successfully.', success: true };
   } catch (error) {

@@ -10,7 +10,10 @@ import { catchErrors } from '@/lib/utils';
 import prisma from '@/prisma/prisma';
 import { auth } from '@/auth';
 
-export default async function Page() {
+export default async function Page(props: {
+  searchParams: Promise<{ name: string }>;
+}) {
+  const { name = undefined } = await props.searchParams;
   const [session, specialities] = await Promise.all([
     auth(),
     prisma.speciality.findMany()
@@ -19,7 +22,7 @@ export default async function Page() {
   if (!session?.user) notFound();
 
   const doctors = await prisma.user.findMany({
-    where: { roles: { some: { name: 'doctor' } } },
+    where: { roles: { some: { name: 'doctor' } }, name: { contains: name } },
     include: { specialities: true, timings: true }
   });
 

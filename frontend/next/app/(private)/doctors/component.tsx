@@ -1,8 +1,9 @@
 'use client';
 
+import { useCallback, FormEvent, useEffect, useState, useMemo } from 'react';
 import { User as Doctor, Speciality, Prisma } from '@prisma/client';
-import { useCallback, FormEvent, useState, useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
 import { getHours, parse } from 'date-fns';
 import { useDebounce } from 'use-debounce';
 import { useForm } from 'react-hook-form';
@@ -45,6 +46,12 @@ import {
   SelectItem,
   Select
 } from '@/components/ui/select';
+import {
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+  Empty
+} from '@/components/ui/empty';
 import { CardContent, Card } from '@/components/ui/card';
 import handler from '@/components/display-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -148,6 +155,14 @@ export default function Component(props: {
     },
     []
   );
+
+  const router = useRouter();
+
+  useEffect(() => {
+    router.push(
+      debouncedQuery ? `/doctors?name=${debouncedQuery}` : '/doctors'
+    );
+  }, [debouncedQuery, router]);
 
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
@@ -256,75 +271,87 @@ export default function Component(props: {
           Reset
         </Button>
       </form>
-      <ul className='grid grid-cols-[repeat(auto-fill,minmax(15em,1fr))] gap-4'>
-        {doctors.map(doctor => (
-          <li key={doctor.id}>
-            <Card className='rounded-md py-3'>
-              <CardContent className='space-y-3 px-3'>
-                <Link
-                  className='relative block min-h-40 overflow-hidden rounded-md'
-                  href={`/doctors/${doctor.id}`}>
-                  <Image
-                    src={
-                      `${doctor.hasOAuth ? String() : `${env.BASE_URL}/api/upload/`}${doctor.image}` ||
-                      '/user.jpeg'
-                    }
-                    sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
-                    alt={doctor.name as string}
-                    unoptimized
-                    priority
-                    fill
-                  />
-                </Link>
-                <ul className='flex flex-wrap gap-2'>
-                  {doctor.timings.map(t => (
-                    <li key={t.id}>
-                      <Badge
-                        className='text-xs font-semibold capitalize'
-                        variant='outline'>
-                        {formatTime(t.time)}
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-                <div className='flex items-start justify-between gap-2'>
-                  <div className='space-y-3'>
-                    <span className='block text-xs leading-none font-semibold capitalize'>
-                      {doctor.gender}
-                    </span>
-                    <h2 className='font-serif text-sm leading-none font-semibold capitalize underline underline-offset-2'>
-                      {doctor.name}
-                    </h2>
-                    <ul className='flex flex-wrap gap-2'>
-                      {doctor.specialities.map(({ name }) => (
-                        <li key={name}>
-                          <Badge
-                            className='text-xs font-semibold capitalize'
-                            variant='outline'>
-                            {name.toLowerCase()}
-                          </Badge>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <Badge
-                    className='text-xs font-semibold capitalize'
-                    variant='secondary'>
-                    {doctor.experience} Years
-                  </Badge>
-                </div>
-                <Button className='mt-4 block w-full cursor-pointer' asChild>
+      {doctors.length === 0 && (
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>No doctors found.</EmptyTitle>
+            <EmptyDescription>
+              Try searching for different name.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
+      {doctors.length > 0 && (
+        <ul className='grid grid-cols-[repeat(auto-fill,minmax(15em,1fr))] gap-4'>
+          {doctors.map(doctor => (
+            <li key={doctor.id}>
+              <Card className='rounded-md py-3'>
+                <CardContent className='space-y-3 px-3'>
                   <Link
-                    href={`/doctors/appointments/${doctor.id}`}
-                    className='text-center'>
-                    Get Appointment
+                    className='relative block min-h-40 overflow-hidden rounded-md'
+                    href={`/doctors/${doctor.id}`}>
+                    <Image
+                      src={
+                        `${doctor.hasOAuth ? String() : `${env.BASE_URL}/api/upload/`}${doctor.image}` ||
+                        '/user.jpeg'
+                      }
+                      sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
+                      alt={doctor.name as string}
+                      unoptimized
+                      priority
+                      fill
+                    />
                   </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </li>
-        ))}
-      </ul>
+                  <ul className='flex flex-wrap gap-2'>
+                    {doctor.timings.map(t => (
+                      <li key={t.id}>
+                        <Badge
+                          className='text-xs font-semibold capitalize'
+                          variant='outline'>
+                          {formatTime(t.time)}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className='flex items-start justify-between gap-2'>
+                    <div className='space-y-3'>
+                      <span className='block text-xs leading-none font-semibold capitalize'>
+                        {doctor.gender}
+                      </span>
+                      <h2 className='font-serif text-sm leading-none font-semibold capitalize underline underline-offset-2'>
+                        {doctor.name}
+                      </h2>
+                      <ul className='flex flex-wrap gap-2'>
+                        {doctor.specialities.map(({ name }) => (
+                          <li key={name}>
+                            <Badge
+                              className='text-xs font-semibold capitalize'
+                              variant='outline'>
+                              {name.toLowerCase()}
+                            </Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <Badge
+                      className='text-xs font-semibold capitalize'
+                      variant='secondary'>
+                      {doctor.experience} Years
+                    </Badge>
+                  </div>
+                  <Button className='mt-4 block w-full cursor-pointer' asChild>
+                    <Link
+                      href={`/doctors/appointments/${doctor.id}`}
+                      className='text-center'>
+                      Get Appointment
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
       <Footer />
     </div>
   );

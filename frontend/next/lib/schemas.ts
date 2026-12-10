@@ -389,6 +389,19 @@ export const departmentSchema = z.object({
 });
 
 export const appointmentSummarySchema = z.object({
+  reports: z.array(
+    z.union([
+      z.object({
+        name: z.string(),
+        size: z.number(),
+        type: z.string(),
+        url: z.string(),
+        id: z.string()
+      }),
+      z.string(),
+      z.file()
+    ])
+  ),
   phone: z
     .string({ error: valid('phone') })
     .regex(/^\+?\d{10,15}$/, { error: exp('phone', '+919876543210') })
@@ -409,8 +422,6 @@ export const appointmentSummarySchema = z.object({
     .nonempty({ error: required('doctor') })
     .trim()
     .toLowerCase(),
-
-  reports: z.array(z.union([z.string().trim().toLowerCase(), z.file()])),
   name: z
     .string({ error: valid('name') })
     .min(5, min('name', 5))
@@ -424,7 +435,6 @@ export const appointmentSummarySchema = z.object({
     .email({ error: valid('email') })
     .trim()
     .toLowerCase(),
-
   city: z
     .string({ error: valid('city') })
     .trim()

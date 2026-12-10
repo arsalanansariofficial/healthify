@@ -1,10 +1,12 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { User } from 'next-auth';
 
 import Component from '@/app/(private)/appointments/[slug]/component';
 import { appointmentSummarySchema, Model } from '@/lib/schemas';
+import { FileMetadata } from '@/hooks/use-file-upload';
 import { removeFile, saveFile } from '@/lib/actions';
 import { catchErrors } from '@/lib/utils';
 import prisma from '@/prisma/prisma';
@@ -27,16 +29,41 @@ export async function updateAppointment(
 
       if (!appointment) return { message: 'Bad request.', success: false };
 
-      if (result.data.reports.length)
+      if (result.data.reports.length) {
+        const oldFiles: FileMetadata[] = [];
+        const newFiles: File[] = [];
+
+        result.data.reports.forEach(f => {
+          if (f instanceof File) return newFiles.push(f);
+          if (typeof f === 'string') return;
+          oldFiles.push(f);
+        });
+
+        let changedFiles = oldFiles.map(f => f.name);
+
+        changedFiles = appointment.reports
+          .filter(r => !changedFiles.includes(r.url))
+          .map(r => r.url);
+
         await Promise.all([
-          ...appointment.reports.map(report => removeFile(report.url)),
-          ...result.data.reports.map(report => saveFile(report as File))
+          ...changedFiles.map(report => removeFile(report)),
+          ...result.data.reports
+            .filter((f): f is File => f instanceof File)
+            .map(report => saveFile(report))
         ]);
+      }
+
+      if (!result.data.reports.length && appointment.reports.length)
+        await Promise.all(
+          appointment.reports.map(report => removeFile(report.url))
+        );
 
       return await transaction.appointment.update({
         data: {
           ...result.data,
           reports: {
+            deleteMany: {},
+            // eslint-disable-next-line perfectionist/sort-objects
             create: result.data.reports.map(report => ({
               url: (report as File).name
             }))
@@ -45,6 +72,8 @@ export async function updateAppointment(
         where: { id }
       });
     });
+
+    revalidatePath('/');
 
     return {
       message:

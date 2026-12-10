@@ -90,7 +90,7 @@ export default function Component(props: {
                 cell: ({ row }) => (
                   <TableCellViewer item={row.original} key={Date.now()} />
                 ),
-                enableHiding: false,
+                enableHiding: true,
                 accessorKey: 'id',
                 header: 'Id'
               },

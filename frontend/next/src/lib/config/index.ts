@@ -86,7 +86,7 @@ export const envSchema = z.object({
       ['development', 'production', 'test'],
       'NODE_ENV should be a valid string.'
     )
-    .default('development')
+    .default('production')
     .meta({
       description: 'Server running environment, defaults to development.'
     }),

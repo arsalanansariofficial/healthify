@@ -19,18 +19,17 @@ import {
   FormItem,
   Form
 } from '@/lib/components/ui/form';
+import { addSpeciality } from '@/private/specialities/add/page';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import Footer from '@/lib/components/footer';
-import { nameSchema } from '@/lib/payload';
-import action from '@/lib/utils';
-
-import { addSpeciality } from './page';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
 export default function Component() {
   const form = useForm({
-    defaultValues: { name: String() },
-    resolver: zodResolver(nameSchema)
+    resolver: zodResolver(payload.name),
+    defaultValues: { name: String() }
   });
 
   const handleSubmit = form.handleSubmit(async data => {

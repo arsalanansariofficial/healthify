@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils';
 type DrawerDescriptionProps = React.ComponentProps<
   typeof DrawerPrimitive.Description
 >;
-type DrawerOverlayProps = React.ComponentProps<typeof DrawerPrimitive.Overlay>;
 
+type DrawerOverlayProps = React.ComponentProps<typeof DrawerPrimitive.Overlay>;
 type DrawerContentProps = React.ComponentProps<typeof DrawerPrimitive.Content>;
 type DrawerTriggerProps = React.ComponentProps<typeof DrawerPrimitive.Trigger>;
 

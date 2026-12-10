@@ -20,13 +20,13 @@ import {
 import { forgetPassword } from '@/public/forget/page';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
-import { emailSchema } from '@/lib/payload';
-import action from '@/lib/utils';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
 export default function Component() {
   const form = useForm({
-    defaultValues: { email: String() },
-    resolver: zodResolver(emailSchema)
+    resolver: zodResolver(payload.email),
+    defaultValues: { email: String() }
   });
 
   const handleSubmit = form.handleSubmit(

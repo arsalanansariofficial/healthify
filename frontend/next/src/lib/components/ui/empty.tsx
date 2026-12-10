@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+
 import { type VariantProps, cva } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
@@ -15,10 +17,7 @@ const emptyMediaVariants = cva(
   }
 );
 
-export function EmptyDescription({
-  className,
-  ...props
-}: React.ComponentProps<'p'>) {
+export function EmptyDescription({ className, ...props }: ComponentProps<'p'>) {
   return (
     <div
       {...props}
@@ -31,7 +30,7 @@ export function EmptyDescription({
   );
 }
 
-export function Empty({ className, ...props }: React.ComponentProps<'div'>) {
+export function Empty({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       {...props}
@@ -48,7 +47,7 @@ export function EmptyMedia({
   variant = 'default',
   className,
   ...props
-}: VariantProps<typeof emptyMediaVariants> & React.ComponentProps<'div'>) {
+}: VariantProps<typeof emptyMediaVariants> & ComponentProps<'div'>) {
   return (
     <div
       {...props}
@@ -59,10 +58,7 @@ export function EmptyMedia({
   );
 }
 
-export function EmptyContent({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+export function EmptyContent({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       {...props}
@@ -75,10 +71,7 @@ export function EmptyContent({
   );
 }
 
-export function EmptyHeader({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+export function EmptyHeader({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       {...props}
@@ -91,10 +84,7 @@ export function EmptyHeader({
   );
 }
 
-export function EmptyTitle({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+export function EmptyTitle({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       {...props}

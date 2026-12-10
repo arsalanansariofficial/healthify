@@ -4,6 +4,7 @@ import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type Role } from '@prisma/client';
 import { useForm } from 'react-hook-form';
+import { capitalize } from 'moderndash';
 import { type User } from 'next-auth';
 
 import {
@@ -31,10 +32,10 @@ import {
 } from '@/lib/components/ui/select';
 import { assignPermissions } from '@/private/permissions/assign/page';
 import MultiSelect from '@/lib/components/ui/multi-select';
-import { rolePermissionsSchema } from '@/lib/payload';
 import { Button } from '@/lib/components/ui/button';
-import action, { capitalize } from '@/lib/utils';
 import Footer from '@/lib/components/footer';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
 export default function Component(props: {
   permissions: { label: string; value: string }[];
@@ -53,7 +54,7 @@ export default function Component(props: {
       name: props.roles.some(r => r.name === role) ? role : String(),
       permissions: props.assigned
     },
-    resolver: zodResolver(rolePermissionsSchema)
+    resolver: zodResolver(payload.rolePermissions)
   });
 
   const handleSubmit = form.handleSubmit(async data => {

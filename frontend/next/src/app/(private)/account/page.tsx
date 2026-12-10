@@ -1,26 +1,25 @@
 'use server';
 
+import type { Day } from '@prisma/client';
+
+import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import bcrypt from 'bcrypt-mini';
 
-import {
-  doctorProfileSchema,
-  userProfileSchema,
-  type Model
-} from '@/lib/payload';
 import { loginWithCredentials, removeFile, saveFile } from '@/lib/actions';
-import { removeDuplicateTimes, ApiError } from '@/lib/utils';
-import { unstable_update as update, auth } from '@/lib/auth';
-import Component from '@/app/(private)/account/component';
+import { type Payload, payload } from '@/lib/payload';
+import Component from '@/private/account/component';
+import { update, auth } from '@/lib/auth';
+import { ApiError } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 
 export async function updateDoctorProfile(params: {
-  data: Model['doctorProfileSchema'];
+  data: Payload['doctorProfile'];
   doctorId: string;
 }) {
   const session = await auth();
   if (!session?.user) throw new ApiError({ message: 'Unauthorized.' });
-  const result = doctorProfileSchema.parse(params.data);
+  const result = payload.doctorProfile.parse(params.data);
 
   const user = await prisma.user.findUnique({ where: { id: params.doctorId } });
   if (!user) throw new ApiError({ message: 'User not found.' });
@@ -70,7 +69,7 @@ export async function updateDoctorProfile(params: {
       timings: {
         deleteMany: {},
         // eslint-disable-next-line perfectionist/sort-objects
-        create: removeDuplicateTimes(result.timings).map(t => ({
+        create: withoutDuplicates(result.timings).map(t => ({
           duration: t.duration,
           time: t.time,
           day: t.day
@@ -92,26 +91,20 @@ export async function updateDoctorProfile(params: {
   if (result.email !== user.email)
     return loginWithCredentials({ data: result });
 
-  await update({
-    user: {
-      ...session?.user,
-      ...updated,
-      permissions: updated.roles.flatMap(r => r.permissions),
-      roles: updated.roles
-    }
-  });
+  await update({ user: { ...session?.user, ...updated } });
+  revalidatePath('/');
 
   return 'Profile updated successfully.';
 }
 
 export async function updateUserProfile(params: {
-  data: Model['userProfileSchema'];
+  data: Payload['userProfile'];
   userId: string;
 }) {
   const session = await auth();
   if (!session?.user) throw new ApiError({ message: 'Unauthorized.' });
+  const result = payload.userProfile.parse(params.data);
 
-  const result = userProfileSchema.parse(params.data);
   const user = await prisma.user.findUnique({ where: { id: params.userId } });
   if (!user) throw new ApiError({ message: 'User not found.' });
 
@@ -171,14 +164,8 @@ export async function updateUserProfile(params: {
   if (result.email !== user.email)
     return loginWithCredentials({ data: result });
 
-  await update({
-    user: {
-      ...session?.user,
-      ...updated,
-      permissions: updated.roles.flatMap(r => r.permissions),
-      roles: updated.roles
-    }
-  });
+  await update({ user: { ...session?.user, ...updated } });
+  revalidatePath('/');
 
   return 'Profile updated successfully.';
 }
@@ -186,7 +173,11 @@ export async function updateUserProfile(params: {
 export default async function Page() {
   const session = await auth();
   const user = await prisma.user.findUnique({
-    include: { specialities: true, timings: true, roles: true },
+    include: {
+      roles: { include: { permissions: true } },
+      specialities: true,
+      timings: true
+    },
     where: { id: session?.user?.id }
   });
 
@@ -201,4 +192,16 @@ export default async function Page() {
       user={user}
     />
   );
+}
+
+function withoutDuplicates(
+  timings: { duration: number; time: string; id: string; day: Day }[]
+) {
+  const timeSet = new Set();
+
+  return timings.filter(item => {
+    if (timeSet.has(item.time)) return false;
+    timeSet.add(item.time);
+    return true;
+  });
 }

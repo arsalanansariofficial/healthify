@@ -1,22 +1,21 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
-import { type User } from 'next-auth';
+import { notFound } from 'next/navigation';
 
-import Component from '@/app/(private)/appointments/[slug]/component';
-import { appointmentSummarySchema, type Model } from '@/lib/payload';
+import Component from '@/private/appointments/[slug]/component';
 import { type FileMetadata } from '@/lib/hooks/use-file-upload';
+import { type Payload, payload } from '@/lib/payload';
 import { removeFile, saveFile } from '@/lib/actions';
+import { type User, auth } from '@/lib/auth';
 import { ApiError } from '@/lib/utils';
 import prisma from '@/lib/prisma';
-import { auth } from '@/lib/auth';
 
 export async function updateAppointment(params: {
-  data: Model['appointmentSummarySchema'];
+  data: Payload['appointmentSummary'];
   id: string;
 }) {
-  const result = appointmentSummarySchema.parse(params.data);
+  const result = payload.appointmentSummary.parse(params.data);
 
   await prisma.$transaction(async transaction => {
     const appointment = await transaction.appointment.findUnique({
@@ -69,26 +68,21 @@ export async function updateAppointment(params: {
   });
 
   revalidatePath('/');
-
-  return 'Appointment created. You will receive an email on confirmation.';
+  return 'Updated successfully.';
 }
 
-export default async function Page({
-  params
-}: {
+export default async function Page(props: {
   params: Promise<{ slug: string }>;
 }) {
+  const { slug } = await props.params;
   const session = await auth();
-  const { slug } = await params;
-
-  if (!slug) redirect('/not-found');
+  if (!slug) notFound();
 
   const appointment = await prisma.appointment.findUnique({
     include: { timeSlot: true, patient: true, reports: true, doctor: true },
     where: { id: slug }
   });
 
-  if (!appointment) redirect('/not-found');
-
+  if (!appointment) notFound();
   return <Component user={session?.user as User} appointment={appointment} />;
 }

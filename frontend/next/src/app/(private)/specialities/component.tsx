@@ -38,14 +38,14 @@ import {
   deleteSpeciality
 } from '@/private/specialities/page';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
-import action, { hasPermission, catchErrors } from '@/lib/utils';
+import { hasPermission, hasRole, action } from '@/lib/utils';
 import { updateSpeciality } from '@/private/doctors/page';
 import { Checkbox } from '@/lib/components/ui/checkbox';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import Footer from '@/lib/components/footer';
-import { nameSchema } from '@/lib/payload';
+import { payload } from '@/lib/payload';
 
 export default function Component(props: {
   specialities: Speciality[];
@@ -53,24 +53,27 @@ export default function Component(props: {
 }) {
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
-      {hasPermission(props.user.permissions, 'view:specialities') && (
+      {hasPermission({
+        name: 'view:specialities',
+        roles: props.user.roles
+      }) && (
         <DataTable
           columns={
             [
               {
                 cell: ({ row }) =>
-                  hasPermission(
-                    props.user.permissions,
-                    'update:specialities'
-                  ) && <DragHandle id={row.original.id} />,
+                  hasPermission({
+                    name: 'update:specialities',
+                    roles: props.user.roles
+                  }) && <DragHandle id={row.original.id} />,
                 id: 'drag'
               },
               {
                 header: ({ table }) =>
-                  hasPermission(
-                    props.user.permissions,
-                    'update:specialities'
-                  ) && (
+                  hasPermission({
+                    name: 'update:specialities',
+                    roles: props.user.roles
+                  }) && (
                     <Checkbox
                       checked={
                         table.getIsAllPageRowsSelected() ||
@@ -83,10 +86,10 @@ export default function Component(props: {
                     />
                   ),
                 cell: ({ row }) =>
-                  hasPermission(
-                    props.user.permissions,
-                    'update:specialities'
-                  ) && (
+                  hasPermission({
+                    name: 'update:specialities',
+                    roles: props.user.roles
+                  }) && (
                     <Checkbox
                       onCheckedChange={value =>
                         row.toggleSelected(Boolean(value))
@@ -101,7 +104,10 @@ export default function Component(props: {
               },
               {
                 cell: ({ row }) =>
-                  hasPermission(props.user.permissions, 'update:speciality') ? (
+                  hasPermission({
+                    name: 'update:speciality',
+                    roles: props.user.roles
+                  }) ? (
                     <TableCellViewer item={row.original} key={Date.now()} />
                   ) : (
                     <span>{row.original.name}</span>
@@ -121,10 +127,10 @@ export default function Component(props: {
               },
               {
                 cell: ({ row }) =>
-                  hasPermission(
-                    props.user.permissions,
-                    'update:specialities'
-                  ) && (
+                  hasPermission({
+                    name: 'update:specialities',
+                    roles: props.user.roles
+                  }) && (
                     <Menu
                       id={row.original.id.toString()}
                       user={props.user}
@@ -162,8 +168,8 @@ export function TableCellViewer(props: { item: Speciality }) {
   const isMobile = useIsMobile();
 
   const form = useForm({
-    defaultValues: { name: String() },
-    resolver: zodResolver(nameSchema)
+    defaultValues: { name: props.item.name || String() },
+    resolver: zodResolver(payload.name)
   });
 
   const handleSubmit = form.handleSubmit(async data => {
@@ -228,64 +234,40 @@ export function TableCellViewer(props: { item: Speciality }) {
   );
 }
 
-function Menu({
-  isHeader = false,
-  user,
-  ids,
-  id
-}: {
+function Menu(props: {
   isHeader: boolean;
   ids?: string[];
   id?: string;
   user: User;
 }) {
-  const menuTrigger = (
-    <DropdownMenuTrigger asChild>
-      <Button
-        className='data-[state=open]:bg-muted text-muted-foreground flex size-8'
-        variant='ghost'
-        size='icon'>
-        <IconDotsVertical />
-        <span className='sr-only'>Open menu</span>
-      </Button>
-    </DropdownMenuTrigger>
-  );
-
   return (
     <DropdownMenu>
-      {!isHeader && menuTrigger}
-      {ids && ids.length > 0 && isHeader && menuTrigger}
+      {hasRole({ roles: props.user.roles, name: 'admin' }) && (
+        <DropdownMenuTrigger asChild>
+          <Button
+            className='data-[state=open]:bg-muted text-muted-foreground flex size-8'
+            variant='ghost'
+            size='icon'>
+            <IconDotsVertical />
+            <span className='sr-only'>Open menu</span>
+          </Button>
+        </DropdownMenuTrigger>
+      )}
       <DropdownMenuContent className='w-32' align='end'>
         <DropdownMenuItem
-          onClick={async () => {
-            if (
-              !isHeader &&
-              hasPermission(user.permissions, 'delete:speciality')
-            )
-              toast.promise(deleteSpeciality(id as string), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
+          onClick={async () =>
+            toast.promise(
+              props.isHeader
+                ? deleteSpecialities(props.ids!)
+                : deleteSpeciality(props.id!),
+              {
                 success: 'Deleted successfully.',
+                error: error => error.message,
                 loading: 'Deleting...',
                 position: 'top-center'
-              });
-
-            if (
-              isHeader &&
-              hasPermission(user.permissions, 'delete:specialities')
+              }
             )
-              toast.promise(deleteSpecialities(ids as string[]), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                success: 'Deleted successfully.',
-                loading: 'Deleting...',
-                position: 'top-center'
-              });
-          }}
+          }
           variant='destructive'>
           Delete
         </DropdownMenuItem>

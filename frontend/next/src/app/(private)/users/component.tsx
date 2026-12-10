@@ -1,10 +1,9 @@
 'use client';
 
-import type { Permission, User } from '@prisma/client';
-
 import { IconDotsVertical } from '@tabler/icons-react';
 import { type ColumnDef } from '@tanstack/react-table';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { type User, Prisma } from '@prisma/client';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -46,11 +45,11 @@ import {
   deleteUser
 } from '@/private/users/page';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
-import action, { hasPermission, catchErrors } from '@/lib/utils';
 import { type ChartConfig } from '@/lib/components/ui/chart';
 import { Checkbox } from '@/lib/components/ui/checkbox';
-import { userSchema, type Model } from '@/lib/payload';
+import { type Payload, payload } from '@/lib/payload';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
+import { hasPermission, action } from '@/lib/utils';
 import { Button } from '@/lib/components/ui/button';
 import { Switch } from '@/lib/components/ui/switch';
 import { Badge } from '@/lib/components/ui/badge';
@@ -70,8 +69,8 @@ export function TableCellViewer(props: {
       email: props.item.email,
       name: props.item.name!,
       password: String()
-    } as Model['userSchema'],
-    resolver: zodResolver(userSchema)
+    } as Payload['user'],
+    resolver: zodResolver(payload.user)
   });
 
   const handleSubmit = form.handleSubmit(async data => {
@@ -206,20 +205,22 @@ export function TableCellViewer(props: {
 
 export default function Component(props: {
   cardsData: {
+    title: string | number;
     description: string;
     subtitle: string;
     summary: string;
     action: string;
-    title: string;
   }[];
+  user: Prisma.UserGetPayload<{
+    include: { roles: { include: { permissions: true } } };
+  }>;
   chartData: { month: string; users: number }[];
-  user: { permissions: Permission[] } & User;
   chartConfig: ChartConfig;
   users: User[];
 }) {
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
-      {hasPermission(props.user.permissions, 'view:users') && (
+      {hasPermission({ roles: props.user.roles, name: 'view:users' }) && (
         <DataTable
           columns={
             [
@@ -290,14 +291,7 @@ export default function Component(props: {
                       toast.promise(
                         verifyEmail(row.original.email || String()),
                         {
-                          error(error) {
-                            const { message } = catchErrors(error as Error);
-                            return (
-                              <span className='text-destructive'>
-                                {message}
-                              </span>
-                            );
-                          },
+                          error: error => error.message,
                           loading: 'Verifying Email',
                           position: 'top-center',
                           success: 'Done'

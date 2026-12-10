@@ -1,5 +1,7 @@
 'use client';
 
+import type { ComponentProps } from 'react';
+
 import {
   ScrollAreaScrollbar,
   ScrollAreaThumb,
@@ -10,9 +12,8 @@ import {
 
 import { cn } from '@/lib/utils';
 
-type ScrollbarProps = React.ComponentProps<typeof ScrollAreaScrollbar>;
-
-type ScrollAreaProps = React.ComponentProps<typeof Root>;
+type ScrollbarProps = ComponentProps<typeof ScrollAreaScrollbar>;
+type ScrollAreaProps = ComponentProps<typeof Root>;
 
 export function ScrollBar(props: ScrollbarProps) {
   const { orientation = 'vertical' } = props;

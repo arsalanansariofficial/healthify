@@ -1,10 +1,9 @@
 'use client';
 
-import type { User } from 'next-auth';
-
 import { AppointmentStatus, Prisma } from '@prisma/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useWatch, useForm } from 'react-hook-form';
+import { capitalize } from 'moderndash';
 import { isBefore } from 'date-fns';
 import { useState } from 'react';
 
@@ -16,14 +15,6 @@ import {
   CardTitle,
   Card
 } from '@/lib/components/ui/card';
-import action, {
-  hasFormChanged,
-  hasPermission,
-  capitalize,
-  formatTime,
-  getDate,
-  hasRole
-} from '@/lib/utils';
 import {
   FormControl,
   FormMessage,
@@ -39,24 +30,34 @@ import {
   SelectItem,
   Select
 } from '@/lib/components/ui/select';
+import {
+  hasFormChanged,
+  hasPermission,
+  formatTime,
+  getDate,
+  hasRole,
+  action
+} from '@/lib/utils';
 import { updateAppointment } from '@/private/appointments/[slug]/page';
-import { appointmentSummarySchema } from '@/lib/payload';
 import TableUpload from '@/lib/components/table-upload';
 import { Textarea } from '@/lib/components/ui/textarea';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import Footer from '@/lib/components/footer';
+import { payload } from '@/lib/payload';
 
 export default function Component(props: {
   appointment: Prisma.AppointmentGetPayload<{
     include: { timeSlot: true; reports: true; patient: true; doctor: true };
   }>;
-  user: User;
+  user: Prisma.UserGetPayload<{
+    include: { roles: { include: { permissions: true } } };
+  }>;
 }) {
   const [isUploading, setIsUploading] = useState(false);
 
   const { appointment, user } = props;
-  const isAdmin = hasRole(user.roles, 'admin');
+  const isAdmin = hasRole({ roles: user.roles, name: 'admin' });
 
   const defaultValues = {
     notes: capitalize(appointment.notes || String()),
@@ -73,7 +74,7 @@ export default function Component(props: {
   };
 
   const form = useForm({
-    resolver: zodResolver(appointmentSummarySchema),
+    resolver: zodResolver(payload.appointmentSummary),
     defaultValues
   });
 
@@ -92,7 +93,7 @@ export default function Component(props: {
   );
 
   const canUpdate =
-    hasPermission(user.permissions, 'update:appointment') &&
+    hasPermission({ name: 'update:appointment', roles: user.roles }) &&
     isBefore(appointment.date, new Date()) &&
     appointment.status !== 'done';
 
@@ -215,7 +216,7 @@ export default function Component(props: {
                     <FormControl>
                       <Input
                         {...field}
-                        value={getDate(field.value.toString(), false, false)}
+                        value={getDate(field.value, false, false)}
                         placeholder='January 01, 2025'
                         disabled
                       />

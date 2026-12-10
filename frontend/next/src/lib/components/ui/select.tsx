@@ -23,18 +23,15 @@ import { cn } from '@/lib/utils';
 type SelectTriggerProps = React.ComponentProps<typeof Trigger> & {
   size?: 'default' | 'sm';
 };
+
 type SelectScrollDownProps = React.ComponentProps<typeof ScrollDownButton>;
 type SelectScrollUpProps = React.ComponentProps<typeof ScrollUpButton>;
 type SelectSeparatorProps = React.ComponentProps<typeof Separator>;
 type SelectContentProps = React.ComponentProps<typeof Content>;
 type SelectGroupProps = React.ComponentProps<typeof Group>;
-
 type SelectValueProps = React.ComponentProps<typeof Value>;
-
 type SelectLabelProps = React.ComponentProps<typeof Label>;
-
 type SelectItemProps = React.ComponentProps<typeof Item>;
-
 type SelectProps = React.ComponentProps<typeof Root>;
 
 export function SelectContent({

@@ -26,10 +26,10 @@ type CmdProps = {
 };
 
 export default function CmdSelect(props: CmdProps) {
-  const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [inputValue, setInputValue] = useState(String());
   const [triggerWidth, setTriggerWidth] = useState<undefined | number>();
+  const [inputValue, setInputValue] = useState(String());
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
 
   const filteredOptions = props.options.filter(option =>
     option.label.toLowerCase().includes(inputValue.toLowerCase())

@@ -1,3 +1,5 @@
+'use server';
+
 import { Suspense } from 'react';
 import Link from 'next/link';
 
@@ -5,12 +7,10 @@ import { Button } from '@/lib/components/ui/button';
 import { verifyToken } from '@/lib/actions';
 import { cn } from '@/lib/utils';
 
-export default async function Page({
-  searchParams
-}: {
+export default async function Page(props: {
   searchParams: Promise<{ token?: string }>;
 }) {
-  const { token } = await searchParams;
+  const { token } = await props.searchParams;
 
   if (!token)
     return (
@@ -27,8 +27,8 @@ export default async function Page({
   return <Verify token={token} />;
 }
 
-async function Verify({ token }: { token: string }) {
-  const { message, success } = await verifyToken(token);
+async function Verify(props: { token: string }) {
+  const { message, success } = await verifyToken(props.token);
 
   return (
     <Suspense

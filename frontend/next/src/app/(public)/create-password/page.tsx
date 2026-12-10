@@ -13,9 +13,8 @@ import {
 } from '@/lib/components/ui/card';
 import { loginWithCredentials, verifyToken } from '@/lib/actions';
 import Component from '@/app/(public)/create-password/component';
-import { loginSchema, type Model } from '@/lib/payload';
+import { type Payload, payload } from '@/lib/payload';
 import { Button } from '@/lib/components/ui/button';
-import { ApiError } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 
 export default async function Page(props: {
@@ -44,23 +43,20 @@ export default async function Page(props: {
   );
 }
 
-export async function updatePassword(params: Model['loginSchema']) {
-  const result = loginSchema.safeParse(params);
-  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
-
+export async function updatePassword(params: Payload['login']) {
   await prisma.user.update({
     data: { password: bcrypt.hashSync(params.password, 10) },
-    where: { email: params.email }
+    where: { email: payload.login.parse(params).email }
   });
 
   return await loginWithCredentials({ data: params });
 }
 
-function ErrorCard({ message }: { message: string }) {
+function ErrorCard(props: { message: string }) {
   return (
     <Card className='min-w-sm'>
       <CardHeader>
-        <CardTitle>{message}</CardTitle>
+        <CardTitle>{props.message}</CardTitle>
         <CardDescription>
           Place your token in the url to verify your authenticity
         </CardDescription>
@@ -79,8 +75,7 @@ async function Verify({ token }: { token: string }) {
 
   return (
     <section className='col-span-2 grid place-items-center place-self-center'>
-      {success && <Component email={email as string} />}
-      {!success && <ErrorCard message={message as string} />}
+      {success ? <Component email={email} /> : <ErrorCard message={message} />}
     </section>
   );
 }

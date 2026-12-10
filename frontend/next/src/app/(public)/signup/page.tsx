@@ -1,139 +1,42 @@
-'use client';
+'use server';
 
-import { faGithub } from '@fortawesome/free-brands-svg-icons/faGithub';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
-import { signIn } from 'next-auth/react';
-import Link from 'next/link';
+import bcrypt from 'bcrypt-mini';
 
-import {
-  CardDescription,
-  CardContent,
-  CardAction,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Card
-} from '@/lib/components/ui/card';
-import {
-  FormControl,
-  FormMessage,
-  FormField,
-  FormLabel,
-  FormItem,
-  Form
-} from '@/lib/components/ui/form';
-import { Button } from '@/lib/components/ui/button';
-import { Input } from '@/lib/components/ui/input';
-import { signupSchema } from '@/lib/payload';
-import { signup } from '@/lib/actions';
-import action from '@/lib/utils';
+import { type Payload, payload } from '@/lib/payload';
+import { loginWithCredentials } from '@/lib/actions';
+import Component from '@/public/signup/component';
+import { ApiError } from '@/lib/utils';
+import prisma from '@/lib/prisma';
 
-export default function Component() {
-  const form = useForm({
-    defaultValues: { password: String(), email: String(), name: String() },
-    resolver: zodResolver(signupSchema)
-  });
+export async function signup(params: {
+  data: Payload['signup'];
+  redirectTo?: string;
+}) {
+  const { password, email, name } = payload.signup.parse(params.data);
+  const user = await prisma.user.findUnique({ where: { email } });
 
-  const handleSubmit = form.handleSubmit(async data => {
-    await action({
-      handler: async data => await signup({ data }),
-      loading: 'Creating your account.',
-      data
+  if (user)
+    throw new ApiError({
+      message: 'Email already registered, please login to continue.'
     });
+
+  await prisma.user.create({
+    data: {
+      roles: {
+        connectOrCreate: { create: { name: 'user' }, where: { name: 'user' } }
+      },
+      password: bcrypt.hashSync(password, 10),
+      email,
+      name
+    }
   });
 
-  return (
-    <section>
-      <Card className='min-w-sm'>
-        <CardHeader>
-          <CardTitle>Create your account</CardTitle>
-          <CardDescription>
-            Enter your details below to create your account
-          </CardDescription>
-          <CardAction>
-            <Button variant='link'>
-              <Link href={'/login'}>Login</Link>
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form
-              onSubmit={handleSubmit}
-              className='space-y-2'
-              id='signup-form'>
-              <FormField
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder='Gwen Tennyson'
-                        type='text'
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-                control={form.control}
-                name='name'
-              />
-              <FormField
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder='your.name@domain.com'
-                        type='email'
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-                control={form.control}
-                name='email'
-              />
-              <FormField
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder='Secret@123'
-                        type='password'
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-                control={form.control}
-                name='password'
-              />
-            </form>
-          </Form>
-        </CardContent>
-        <CardFooter className='grid gap-2'>
-          <Button
-            disabled={form.formState.isSubmitting}
-            className='cursor-pointer'
-            form='signup-form'
-            type='submit'>
-            {form.formState.isSubmitting ? 'Signing up...' : 'Signup'}
-          </Button>
-          <Button
-            onClick={() => signIn('github')}
-            className='cursor-pointer'
-            variant='outline'>
-            <FontAwesomeIcon icon={faGithub} size='5x' />
-          </Button>
-        </CardFooter>
-      </Card>
-    </section>
-  );
+  return loginWithCredentials({
+    redirectTo: params.redirectTo,
+    data: params.data
+  });
+}
+
+export default async function Page() {
+  return <Component />;
 }

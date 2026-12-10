@@ -3,6 +3,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
@@ -26,20 +27,22 @@ import {
 } from '@/lib/components/ui/form';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
-import { loginSchema } from '@/lib/payload';
-import { login } from '@/lib/actions';
-import action from '@/lib/utils';
+import { login } from '@/public/login/page';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
-export default function Component(props: { error?: string }) {
+export default function Component() {
   const form = useForm({
     defaultValues: { password: String(), email: String() },
-    resolver: zodResolver(loginSchema)
+    resolver: zodResolver(payload.login)
   });
+
+  const searchParams = useSearchParams();
 
   const handleSubmit = form.handleSubmit(async data => {
     await action({
       handler: async data => await login({ data }),
-      error: props.error,
+      error: searchParams.get('error'),
       data
     });
   });

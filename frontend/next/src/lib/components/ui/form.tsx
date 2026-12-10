@@ -23,7 +23,6 @@ type FormFieldContextValue<
 
 type FormItemContextValue = { id: string };
 
-export const Form = FormProvider;
 export const FormFieldContext = createContext<FormFieldContextValue>(
   {} as FormFieldContextValue
 );
@@ -32,17 +31,20 @@ const FormItemContext = createContext<FormItemContextValue>(
   {} as FormItemContextValue
 );
 
+export const Form = FormProvider;
+
 export function useFormField() {
-  const { getFieldState } = useFormContext();
-  const itemContext = useContext(FormItemContext);
   const fieldContext = useContext(FormFieldContext);
+  const itemContext = useContext(FormItemContext);
+
+  const { getFieldState } = useFormContext();
+  const { id } = itemContext;
+
   const formState = useFormState({ name: fieldContext.name });
   const fieldState = getFieldState(fieldContext.name, formState);
 
   if (!fieldContext)
     throw new Error('useFormField should be used within <FormField>');
-
-  const { id } = itemContext;
 
   return {
     id,
@@ -73,8 +75,8 @@ export function FormControl({ ...props }: ComponentProps<typeof Slot>) {
 
 export function FormMessage({ className, ...props }: ComponentProps<'p'>) {
   const { formMessageId, error } = useFormField();
-  const body = error ? String(error?.message ?? '') : props.children;
 
+  const body = error ? String(error?.message ?? '') : props.children;
   if (!body) return null;
 
   return (

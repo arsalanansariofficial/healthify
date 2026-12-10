@@ -18,16 +18,17 @@ type CommandDialogProps = {
   className?: string;
   title?: string;
 } & React.ComponentProps<typeof Dialog>;
+
 type CommandSeparatorProps = React.ComponentProps<
   typeof CommandPrimitive.Separator
 >;
+
 type CommandInputProps = React.ComponentProps<typeof CommandPrimitive.Input>;
 type CommandEmptyProps = React.ComponentProps<typeof CommandPrimitive.Empty>;
 type CommandGroupProps = React.ComponentProps<typeof CommandPrimitive.Group>;
+
 type CommandListProps = React.ComponentProps<typeof CommandPrimitive.List>;
-
 type CommandItemProps = React.ComponentProps<typeof CommandPrimitive.Item>;
-
 type CommandProps = React.ComponentProps<typeof CommandPrimitive>;
 
 export function CommandDialog(props: CommandDialogProps) {

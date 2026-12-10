@@ -1,12 +1,10 @@
 import { isBefore, format, parse, set } from 'date-fns';
-import { AuthError, type User } from 'next-auth';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { titleCase } from 'moderndash';
-import { Day } from '@prisma/client';
+import { type User } from 'next-auth';
 import { toast } from 'sonner';
 
-import type { FileMetadata } from '@/lib/hooks/use-file-upload';
+import type { FactoryResults } from '@/lib/types';
 
 import { env } from '@/lib/config';
 
@@ -19,37 +17,6 @@ export class ApiError extends Error {
     if (env.NODE_ENV === 'production') this.message = message;
     this.name = config?.name || 'ApiError';
   }
-}
-
-export function catchErrors(error: Error) {
-  if (error.name === 'PrismaClientKnownRequestError')
-    return { message: 'Unique constraint violation.', success: false };
-
-  if (error.name === 'PrismaClientInitializationError')
-    return { message: 'Failed to initialize prisma client.', success: false };
-
-  if (error instanceof Error && 'code' in error)
-    switch (error.code) {
-      case 'ECONNECTION':
-        return { message: 'Could not connect to SMTP server!', success: false };
-      case 'ETIMEDOUT':
-        return { message: 'SMTP connection timed out!', success: false };
-      case 'ENOENT':
-        return { message: 'File not found.', success: false };
-      case 'ENOSPC':
-        return { message: 'Disk storage full.', success: false };
-      case 'EAUTH':
-        return {
-          message: 'Authentication failed with SMTP server!',
-          success: false
-        };
-      case 'EDNS':
-        return { message: 'Email does not exist.', success: false };
-      default:
-        return { message: 'File permission denied.', success: false };
-    }
-
-  return { message: error.message, success: false };
 }
 
 export function hasFormChanged<T extends Record<string, unknown>>(
@@ -86,15 +53,15 @@ export function hasFormChanged<T extends Record<string, unknown>>(
   });
 }
 
-export default async function action<T>(params: {
+export async function action<T>(params: {
   handler: (data: T) => Promise<string>;
+  error?: string | null;
   loading?: string;
-  error?: string;
   data: T;
 }) {
   const config = {
     id: params.loading && toast.loading(params.loading),
-    description: getDate()
+    description: getDate(new Date(), true, true)
   };
 
   try {
@@ -103,149 +70,78 @@ export default async function action<T>(params: {
   } catch (e) {
     const error = e as Error;
     if (error.message === 'NEXT_REDIRECT') toast.dismiss(config.id);
-    else toast.error(catchErrors(error).message, config);
+    else toast.error(error.message, config);
   }
 }
 
-export function getFileErrorMessage(
-  reason:
-    | { file: FileMetadata | File; maxSize: string | number; name: 'size' }
-    | { maxFiles: string | number; name: 'count' }
-    | { file: FileMetadata | File; name: 'type' }
-) {
-  switch (reason.name) {
-    case 'type':
-      return `File "${reason.file.name}" is not an accepted file type.`;
-    case 'size':
-      return `File "${reason.file.name}" exceeds the maximum size of ${reason.maxSize}.`;
-    default:
-      return `You can only upload a maximum of ${reason.maxFiles} files.`;
-  }
-}
-
-export function shortId(length = 5) {
-  const numbers = '0123456789';
-  const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const lower = 'abcdefghijklmnopqrstuvwxyz';
-
-  const chars = upper + lower + numbers;
-  const array = new Uint8Array(length);
-
-  crypto.getRandomValues(array);
-  return Array.from(array, x => chars[x % chars.length]).join('');
-}
-
-export function catchAuthError(error: Error) {
-  if (error instanceof AuthError)
-    switch (error.type) {
-      case 'CredentialsSignin':
-        return { message: 'Invalid credentials.', success: false };
-      default:
-        return { message: 'Something went wrong.', success: false };
-    }
-
-  throw error;
-}
-
-export function formatChange(current: number, previous: number) {
-  if (!previous && !current) return '0%';
-  if (!previous && current > 0) return '+100%';
-
-  const diff = ((current - previous) / previous) * 100;
-  const sign = diff > 0 ? '+' : String();
-
-  return `${sign}${diff.toFixed(1)}%`;
-}
-
-export function getDate(date?: string, day = true, time = true): string {
-  if (!day) return format(date || new Date(), 'MMMM dd, yyyy');
-  if (!time) return format(date || new Date(), 'EEEE, MMMM dd, yyyy');
-  return format(date || new Date(), 'EEEE, MMMM dd, yyyy h:mm a');
-}
-
-export function removeDuplicateTimes(
-  timings: { duration: number; time: string; id: string; day: Day }[]
-) {
-  const timeSet = new Set();
-
-  return timings.filter(item => {
-    if (timeSet.has(item.time)) return false;
-    timeSet.add(item.time);
-    return true;
-  });
-}
-
-export function threshold(date: string | Date, time: string, diff: number) {
-  const [hours, minutes, seconds] = time.split(':').map(Number);
-  const target = set(date, { minutes, seconds, hours });
-  return isBefore(Date.now(), target.getTime() - diff);
-}
-
-export function getFilePreview(
-  attribute: string,
-  url = String(),
-  size = 2 * 1024 * 1024,
-  type = 'image/jpg'
-) {
+export function getFilePreview(params: {
+  attribute: string;
+  size?: number;
+  type?: string;
+  url?: string;
+}) {
   return {
-    file: { name: attribute, id: attribute, size, type, url },
-    id: attribute,
-    preview: url
+    file: {
+      size: params.size || 2 * 1024 * 1024,
+      type: params.type || 'image/jpg',
+      url: params.url || String(),
+      name: params.attribute,
+      id: params.attribute
+    },
+    id: params.attribute,
+    preview: params.url
   };
 }
 
-export function hasPermission(permissions: User['permissions'], name: string) {
-  return permissions
-    ?.map(p => p.name.toLowerCase())
-    .includes(name.toLowerCase());
+export function threshold(params: {
+  date: string | Date;
+  time: string;
+  diff: number;
+}) {
+  const [hours, minutes, seconds] = params.time.split(':').map(Number);
+  const target = set(params.date, { minutes, seconds, hours });
+  return isBefore(Date.now(), target.getTime() - params.diff);
 }
 
-export function getImageUrl(hasOAuth: boolean, image?: string | null) {
-  return `${hasOAuth ? image : `${env.BASE_URL}/api/upload`}${image ? `/${image}` : '/user.jpeg'}`;
+export function getDate(
+  date: string | Date = new Date(),
+  day = true,
+  time = true
+): string {
+  if (!day) return format(date, 'MMMM dd, yyyy');
+  if (!time) return format(date, 'EEEE, MMMM dd, yyyy');
+  return format(date, 'EEEE, MMMM dd, yyyy h:mm a');
 }
 
-export function hasRole(roles: User['roles'], name: string) {
-  return roles?.map(r => r.name.toLowerCase()).includes(name.toLowerCase());
+export function getImageUrl(params: {
+  image?: string | null;
+  hasOAuth: boolean;
+}) {
+  const image = `${env.BASE_URL}/api/upload/${params.image || 'user.png'}`;
+  if (!params.hasOAuth) return image;
+  return params.image || image;
 }
 
-export function min(attribute: string, min: number) {
-  return `${capitalize(attribute)} should be atleast ${min} characters.`;
+export function toFactoryResults<T extends Record<string, () => unknown>>(
+  params: T
+) {
+  return Object.fromEntries(
+    Object.entries(params).map(([key, factory]) => [key, factory()])
+  ) as FactoryResults<typeof params>;
 }
 
-export function exp(attribute: string, exp: string) {
-  return `${capitalize(attribute)} should be in the format ${exp}.`;
+export function hasPermission(params: { roles: User['roles']; name: string }) {
+  return params.roles
+    .flatMap(r => r.permissions.map(p => p.name))
+    .includes(params.name);
 }
 
-export function toAbsoluteUrl(path: string): string {
-  return `/${path.startsWith('/') ? path.slice(1) : path}`;
+export function hasRole(params: { roles: User['roles']; name: string }) {
+  return params.roles.map(r => r.name).includes(params.name);
 }
 
 export function formatTime(time: string) {
   return format(parse(time, 'HH:mm:ss', new Date()), 'hh:mm a');
-}
-
-export function absoluteUrl(path: string): string {
-  return `${process.env.NEXT_PUBLIC_APP_URL}${path}`;
-}
-
-export function required(attribute: string) {
-  return `${capitalize(attribute)} should not be empty.`;
-}
-
-export function positive(attribute: string) {
-  return `${capitalize(attribute)} should be positive.`;
-}
-
-export function ext(file: File) {
-  return `${crypto.randomUUID()}.${file.type.split('/').pop()}`;
-}
-
-export function valid(attribute: string) {
-  return `${capitalize(attribute)} should be valid.`;
-}
-
-export function capitalize(text: string) {
-  return titleCase(String(text).toLowerCase());
 }
 
 export function cn(...inputs: ClassValue[]) {

@@ -1,10 +1,12 @@
 'use client';
 
+import type { ComponentProps } from 'react';
+
 import { Thumb, Root } from '@radix-ui/react-switch';
 
 import { cn } from '@/lib/utils';
 
-type Props = React.ComponentProps<typeof Root>;
+type Props = ComponentProps<typeof Root>;
 
 export function Switch({ className, ...props }: Props) {
   return (

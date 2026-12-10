@@ -4,18 +4,18 @@ import type { User } from '@prisma/client';
 
 import { notFound } from 'next/navigation';
 
-import Component from '@/app/(private)/doctors/appointments/[slug]/component';
-import { appointmentSchema, type Model } from '@/lib/payload';
+import Component from '@/private/doctors/appointments/[slug]/component';
+import { type Payload, payload } from '@/lib/payload';
 import { threshold, ApiError } from '@/lib/utils';
 import { env } from '@/lib/config';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 
 export async function getAppointment(params: {
-  data: Model['appointmentSchema'];
+  data: Payload['appointment'];
   doctorId: string;
 }) {
-  const result = appointmentSchema.parse(params.data);
+  const result = payload.appointment.parse(params.data);
   const session = await auth();
 
   if (!session?.user?.id) throw new ApiError({ message: 'Unauthorized.' });
@@ -27,7 +27,11 @@ export async function getAppointment(params: {
 
   if (
     !time ||
-    !threshold(result.date, time.time, env.SESSION_EXPIRES_AT * 1000)
+    !threshold({
+      diff: env.SESSION_EXPIRES_AT * 1000,
+      date: result.date,
+      time: time.time
+    })
   )
     throw new ApiError({ message: 'Invalid time slot requested.' });
 

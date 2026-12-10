@@ -36,14 +36,14 @@ import {
   Popover
 } from '@/lib/components/ui/popover';
 import { getAppointment } from '@/private/doctors/appointments/[slug]/page';
-import action, { formatTime, getDate } from '@/lib/utils';
+import { formatTime, getDate, action } from '@/lib/utils';
 import { Calendar } from '@/lib/components/ui/calendar';
 import { Textarea } from '@/lib/components/ui/textarea';
 import { Button } from '@/lib/components/ui/button';
-import { appointmentSchema } from '@/lib/payload';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
 import Footer from '@/lib/components/footer';
+import { payload } from '@/lib/payload';
 import { env } from '@/lib/config';
 
 export default function Component(props: {
@@ -62,7 +62,7 @@ export default function Component(props: {
       notes: String(),
       time: String()
     },
-    resolver: zodResolver(appointmentSchema)
+    resolver: zodResolver(payload.appointment)
   });
 
   const handleSubmit = form.handleSubmit(async data => {
@@ -211,8 +211,7 @@ export default function Component(props: {
                             className='data-[empty=true]:text-muted-foreground flex justify-between text-left font-normal'
                             data-empty={!field.value}
                             variant='outline'>
-                            {field.value &&
-                              getDate(field.value.toString(), false, false)}
+                            {field.value && getDate(field.value, false, false)}
                             {!field.value && <span>Pick a date</span>}
                             <CalendarIcon />
                           </Button>

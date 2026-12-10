@@ -1,11 +1,10 @@
 'use client';
 
-import { AppointmentStatus, type Appointment } from '@prisma/client';
+import { AppointmentStatus, type Appointment, Prisma } from '@prisma/client';
 import { Printer, Check, Trash, X } from 'lucide-react';
 import { IconDotsVertical } from '@tabler/icons-react';
 import { type ColumnDef } from '@tanstack/react-table';
 import { useForm } from 'react-hook-form';
-import { type User } from 'next-auth';
 import { isSameDay } from 'date-fns';
 import { toast } from 'sonner';
 import Link from 'next/link';
@@ -21,12 +20,13 @@ import {
   deleteAppointments,
   deleteAppointment
 } from '@/private/appointments/page';
-import action, {
+import {
   hasPermission,
   formatTime,
   threshold,
   getDate,
-  hasRole
+  hasRole,
+  action
 } from '@/lib/utils';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
 import { type BadgeVariant, Badge } from '@/lib/components/ui/badge';
@@ -45,13 +45,18 @@ type Row = {
 };
 
 export default function Component(props: {
+  user: Prisma.UserGetPayload<{
+    include: { roles: { include: { permissions: true } } };
+  }>;
   appointments: (Appointment & Row)[];
-  user: User;
 }) {
-  const isAdmin = hasRole(props.user.roles, 'admin');
+  const isAdmin = hasRole({ roles: props.user.roles, name: 'admin' });
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
-      {hasPermission(props.user.permissions, 'view:appointments') && (
+      {hasPermission({
+        name: 'view:appointments',
+        roles: props.user.roles
+      }) && (
         <DataTable
           columns={
             [
@@ -157,13 +162,11 @@ export default function Component(props: {
                 id: 'status'
               },
               {
-                cell({ row }) {
-                  return (
-                    <span>{getDate(row.original.date.toString(), false)}</span>
-                  );
-                },
                 filterFn(row, columnId, value) {
                   return isSameDay(row.getValue(columnId), value);
+                },
+                cell({ row }) {
+                  return <span>{getDate(row.original.date, false)}</span>;
                 },
                 accessorKey: 'date',
                 header: 'Date',
@@ -206,11 +209,21 @@ export default function Component(props: {
   );
 }
 
-function Menu(props: { appointment: Row; user: User }) {
+function Menu(props: {
+  user: Prisma.UserGetPayload<{
+    include: { roles: { include: { permissions: true } } };
+  }>;
+  appointment: Row;
+}) {
   const { status, date, time, id } = props.appointment;
-  const isInFuture = threshold(date, time, env.SESSION_EXPIRES_AT * 1000);
   const confirmationForm = useForm();
   const cancellationForm = useForm();
+
+  const isInFuture = threshold({
+    diff: env.SESSION_EXPIRES_AT * 1000,
+    date,
+    time
+  });
 
   const confirmAppointment = confirmationForm.handleSubmit(async () => {
     await action({
@@ -246,7 +259,7 @@ function Menu(props: { appointment: Row; user: User }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-32' align='end'>
-        {hasRole(props.user.roles, 'admin') && (
+        {hasRole({ roles: props.user.roles, name: 'admin' }) && (
           <DropdownMenuItem
             onClick={() => {
               toast.promise(deleteAppointment(id), {
@@ -264,7 +277,10 @@ function Menu(props: { appointment: Row; user: User }) {
         )}
         {isInFuture &&
           (status === 'pending' || status === 'confirmed') &&
-          hasPermission(props.user.permissions, 'cancel:appointment') && (
+          hasPermission({
+            name: 'cancel:appointment',
+            roles: props.user.roles
+          }) && (
             <DropdownMenuItem
               className='flex cursor-pointer items-center justify-between gap-1'
               disabled={cancellationForm.formState.isSubmitting}
@@ -279,7 +295,10 @@ function Menu(props: { appointment: Row; user: User }) {
           )}
         {isInFuture &&
           status === 'pending' &&
-          hasPermission(props.user.permissions, 'confirm:appointment') && (
+          hasPermission({
+            name: 'confirm:appointment',
+            roles: props.user.roles
+          }) && (
             <DropdownMenuItem
               className='flex cursor-pointer items-center justify-between gap-1'
               disabled={confirmationForm.formState.isSubmitting}
@@ -293,7 +312,7 @@ function Menu(props: { appointment: Row; user: User }) {
             </DropdownMenuItem>
           )}
         {status === 'confirmed' &&
-          hasPermission(props.user.permissions, 'view:receipt') && (
+          hasPermission({ roles: props.user.roles, name: 'view:receipt' }) && (
             <DropdownMenuItem>
               <Link
                 className='flex w-full items-center justify-between gap-1'

@@ -3,9 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { type User } from 'next-auth';
 
-import Component from '@/app/(private)/permissions/assign/component';
-import { rolePermissionsSchema, type Model } from '@/lib/payload';
-import { unstable_update as update, auth } from '@/lib/auth';
+import Component from '@/private/permissions/assign/component';
+import { type Payload, payload } from '@/lib/payload';
+import { update, auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export default async function Page(props: {
@@ -33,8 +33,8 @@ export default async function Page(props: {
   );
 }
 
-export async function assignPermissions(data: Model['rolePermissionsSchema']) {
-  const { permissions, name } = rolePermissionsSchema.parse(data);
+export async function assignPermissions(data: Payload['rolePermissions']) {
+  const { permissions, name } = payload.rolePermissions.parse(data);
   const session = await auth();
 
   await prisma.role.update({
@@ -47,13 +47,8 @@ export async function assignPermissions(data: Model['rolePermissionsSchema']) {
     where: { id: session?.user?.id }
   });
 
-  await update({
-    user: {
-      ...session?.user,
-      permissions: user?.roles.flatMap(r => r.permissions)
-    }
-  });
-
+  await update({ user: { ...session?.user, ...user } });
   revalidatePath('/');
+
   return 'Permissions assigned successfully.';
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import type { ComponentProps } from 'react';
+
 import {
   Trigger,
   Content,
@@ -10,12 +12,10 @@ import {
 
 import { cn } from '@/lib/utils';
 
-type PopoverContentProps = React.ComponentProps<typeof Content>;
-type PopoverTriggerProps = React.ComponentProps<typeof Trigger>;
-
-type PopoverAnchorProps = React.ComponentProps<typeof Anchor>;
-
-type PopoverProps = React.ComponentProps<typeof Root>;
+type PopoverContentProps = ComponentProps<typeof Content>;
+type PopoverTriggerProps = ComponentProps<typeof Trigger>;
+type PopoverAnchorProps = ComponentProps<typeof Anchor>;
+type PopoverProps = ComponentProps<typeof Root>;
 
 export function PopoverContent(props: PopoverContentProps) {
   const { align = 'center', sideOffset = 4 } = props;

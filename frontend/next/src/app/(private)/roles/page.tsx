@@ -3,10 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 
-import Component from '@/app/(private)/roles/component';
-import { roleSchema, type Model } from '@/lib/payload';
+import { type Payload, payload } from '@/lib/payload';
+import Component from '@/private/roles/component';
+import { type User, auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import { auth } from '@/lib/auth';
 
 export default async function Page() {
   const session = await auth();
@@ -16,18 +16,20 @@ export default async function Page() {
   return (
     <Component
       key={roles.map(c => c.updatedAt).toString()}
-      user={session.user}
+      user={session.user as User}
       roles={roles}
     />
   );
 }
 
 export async function updateRole(params: {
-  data: Model['roleSchema'];
+  data: Payload['name'];
   id: string;
 }) {
-  const result = roleSchema.parse(params.data);
-  await prisma.role.update({ where: { id: params.id }, data: result });
+  await prisma.role.update({
+    data: payload.name.parse(params.data),
+    where: { id: params.id }
+  });
 
   revalidatePath('/');
   return 'Updated successfully.';

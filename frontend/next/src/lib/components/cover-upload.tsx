@@ -58,7 +58,7 @@ export default function CoverUpload(props: {
       setUploadProgress(0);
       simulateUpload();
     },
-    initialFiles: [getFilePreview('cover', imageUrl).file],
+    initialFiles: [getFilePreview({ attribute: 'cover', url: imageUrl }).file],
     multiple: false,
     maxFiles: 1,
     maxSize,

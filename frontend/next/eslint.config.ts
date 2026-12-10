@@ -14,6 +14,7 @@ export default defineConfig([
         'error',
         { argsIgnorePattern: '^_', args: 'all' }
       ],
+      '@typescript-eslint/no-empty-object-type': 'off',
       'react-refresh/only-export-components': 'off',
       'import/no-anonymous-default-export': 'off',
       'arrow-body-style': ['error', 'as-needed'],
@@ -87,7 +88,6 @@ export default defineConfig([
       'no-empty-function': 'error',
       'no-invalid-regexp': 'error',
       'no-nested-ternary': 'error',
-      'no-param-reassign': 'error',
       'no-unsafe-finally': 'error',
       'no-useless-concat': 'error',
       'no-useless-escape': 'error',
@@ -105,6 +105,7 @@ export default defineConfig([
       'no-unused-labels': 'error',
       'no-useless-catch': 'error',
       'object-shorthand': 'error',
+      'no-param-reassign': 'off',
       'consistent-this': 'error',
       'no-class-assign': 'error',
       'no-const-assign': 'error',

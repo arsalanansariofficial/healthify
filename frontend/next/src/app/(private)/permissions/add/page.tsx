@@ -1,11 +1,14 @@
 'use server';
 
-import Component from '@/app/(private)/permissions/add/component';
-import { permissionSchema, type Model } from '@/lib/payload';
+import { revalidatePath } from 'next/cache';
+
+import Component from '@/private/permissions/add/component';
+import { type Payload, payload } from '@/lib/payload';
 import prisma from '@/lib/prisma';
 
-export async function addPermission(data: Model['permissionSchema']) {
-  await prisma.permission.create({ data: permissionSchema.parse(data) });
+export async function addPermission(data: Payload['name']) {
+  await prisma.permission.create({ data: payload.name.parse(data) });
+  revalidatePath('/');
   return 'Permission added successfully.';
 }
 

@@ -5,8 +5,8 @@ import { Gender, Prisma, Day } from '@prisma/client';
 import { useWatch, useForm } from 'react-hook-form';
 import { TrashIcon, PlusIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { capitalize } from 'moderndash';
 import { useState } from 'react';
-import z from 'zod';
 
 import {
   CardDescription,
@@ -31,23 +31,17 @@ import {
   SelectItem,
   Select
 } from '@/lib/components/ui/select';
-import action, {
-  hasFormChanged,
-  getImageUrl,
-  capitalize,
-  hasRole,
-  shortId
-} from '@/lib/utils';
 import {
   TabsContent,
   TabsTrigger,
   TabsList,
   Tabs
 } from '@/lib/components/ui/tabs';
-import { doctorProfileSchema, userProfileSchema } from '@/lib/payload';
+import { hasFormChanged, getImageUrl, hasRole, action } from '@/lib/utils';
 import MultiSelect from '@/lib/components/ui/multi-select';
 import AvatarUpload from '@/lib/components/avatar-upload';
 import CoverUpload from '@/lib/components/cover-upload';
+import { type Payload, payload } from '@/lib/payload';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
@@ -57,7 +51,11 @@ import { updateDoctorProfile, updateUserProfile } from './page';
 
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
-    include: { specialities: true; timings: true; roles: true };
+    include: {
+      roles: { include: { permissions: true } };
+      specialities: true;
+      timings: true;
+    };
   }>;
   specialities: { value: string; label: string }[];
 }) {
@@ -66,7 +64,7 @@ export default function Component(props: {
   const router = useRouter();
 
   const [role, setRole] = useState(
-    hasRole(user.roles, 'doctor') ? 'doctor' : 'user'
+    hasRole({ roles: user.roles, name: 'doctor' }) ? 'doctor' : 'user'
   );
 
   const defaultUserValues = {
@@ -91,13 +89,13 @@ export default function Component(props: {
   };
 
   const userForm = useForm({
-    resolver: zodResolver(userProfileSchema),
+    resolver: zodResolver(payload.userProfile),
     defaultValues: defaultUserValues
   });
 
   const doctorForm = useForm({
-    defaultValues: defaultDoctorValues as z.input<typeof doctorProfileSchema>,
-    resolver: zodResolver(doctorProfileSchema)
+    defaultValues: defaultDoctorValues as Payload['doctorProfile'],
+    resolver: zodResolver(payload.doctorProfile)
   });
 
   const submitDoctor = doctorForm.handleSubmit(async data => {
@@ -123,12 +121,6 @@ export default function Component(props: {
 
     router.refresh();
   });
-
-  const userValues = useWatch({ control: userForm.control });
-  const doctorValues = useWatch({ control: doctorForm.control });
-
-  console.log('user values', userValues.cover, userValues.image);
-  console.log('doctor values', doctorValues.cover, doctorValues.image);
 
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>
@@ -158,7 +150,10 @@ export default function Component(props: {
                           doctorForm.setValue('cover', file);
                           field.onChange(file);
                         }}
-                        imageUrl={getImageUrl(user.hasOAuth, user.cover)}
+                        imageUrl={getImageUrl({
+                          hasOAuth: user.hasOAuth,
+                          image: user.cover
+                        })}
                         setIsUploading={setIsUploading}
                         className='h-80'
                       />
@@ -173,8 +168,11 @@ export default function Component(props: {
                           doctorForm.setValue('image', file);
                           field.onChange(file);
                         }}
+                        defaultAvatar={getImageUrl({
+                          hasOAuth: user.hasOAuth,
+                          image: user.image
+                        })}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
-                        defaultAvatar={getImageUrl(user.hasOAuth, user.image)}
                       />
                     )}
                     control={userForm.control}
@@ -316,7 +314,10 @@ export default function Component(props: {
                           userForm.setValue('cover', file);
                           field.onChange(file);
                         }}
-                        imageUrl={getImageUrl(user.hasOAuth, user.cover)}
+                        imageUrl={getImageUrl({
+                          hasOAuth: user.hasOAuth,
+                          image: user.cover
+                        })}
                         setIsUploading={setIsUploading}
                         className='h-80'
                       />
@@ -331,8 +332,11 @@ export default function Component(props: {
                           userForm.setValue('image', file);
                           field.onChange(file);
                         }}
+                        defaultAvatar={getImageUrl({
+                          hasOAuth: user.hasOAuth,
+                          image: user.image
+                        })}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
-                        defaultAvatar={getImageUrl(user.hasOAuth, user.image)}
                       />
                     )}
                     control={doctorForm.control}
@@ -495,9 +499,9 @@ export default function Component(props: {
                                   field.onChange([
                                     ...field.value,
                                     {
+                                      id: Bun.randomUUIDv7().slice(0, 5),
                                       time: '10:00:00',
                                       day: Day.monday,
-                                      id: shortId(5),
                                       duration: 1
                                     }
                                   ]);

@@ -27,26 +27,29 @@ type DropDownMenuItemProps = {
   variant?: 'destructive' | 'default';
   inset?: boolean;
 } & ComponentProps<typeof Item>;
+
 type DropdownMenuSubTriggerProps = ComponentProps<typeof SubTrigger> & {
   inset?: boolean;
 };
+
 type DropdownMenuLabelProps = ComponentProps<typeof Label> & {
   inset?: boolean;
 };
+
 type DropdownMenuCheckboxItemProps = ComponentProps<typeof CheckboxItem>;
 type DropDownMenuRadioGroupProps = ComponentProps<typeof RadioGroup>;
 type DropdownMenuSubContentProps = ComponentProps<typeof SubContent>;
+
 type DropdownMenuRadioItemProps = ComponentProps<typeof RadioItem>;
 type DropdownMenuSeparatorProps = ComponentProps<typeof Separator>;
 type DropdownMenuTriggerProps = ComponentProps<typeof Trigger>;
+
 type DropdownMenuContentProps = ComponentProps<typeof Content>;
 type DropdownMenuPortalProps = ComponentProps<typeof Portal>;
 type DropdownMenuGroupProps = ComponentProps<typeof Group>;
 
 type DropdownMenuShortcutProps = ComponentProps<'span'>;
-
 type DropdownMenuSubProps = ComponentProps<typeof Sub>;
-
 type DropdownMenuProps = ComponentProps<typeof Root>;
 
 export function DropdownMenuItem(props: DropDownMenuItemProps) {

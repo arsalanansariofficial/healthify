@@ -1,12 +1,14 @@
 'use client';
 
+import type { ComponentProps } from 'react';
+
 import { Content, Trigger, List, Root } from '@radix-ui/react-tabs';
 
 import { cn } from '@/lib/utils';
 
-type TabsContentProps = React.ComponentProps<typeof Content>;
-type TabTriggerProps = React.ComponentProps<typeof Trigger>;
-type TabsListProps = React.ComponentProps<typeof List>;
+type TabsContentProps = ComponentProps<typeof Content>;
+type TabTriggerProps = ComponentProps<typeof Trigger>;
+type TabsListProps = ComponentProps<typeof List>;
 
 export function TabsTrigger(props: TabTriggerProps) {
   return (
@@ -44,7 +46,7 @@ export function TabsContent(props: TabsContentProps) {
   );
 }
 
-export function Tabs(props: React.ComponentProps<typeof Root>) {
+export function Tabs(props: ComponentProps<typeof Root>) {
   return (
     <Root
       {...props}

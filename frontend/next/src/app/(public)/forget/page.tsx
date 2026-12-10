@@ -1,16 +1,14 @@
 'use server';
 
 import { generateToken, sendEmail } from '@/lib/actions';
-import { emailSchema, type Model } from '@/lib/payload';
+import { type Payload, payload } from '@/lib/payload';
 import Component from '@/public/forget/component';
 import { ApiError } from '@/lib/utils';
 import { env } from '@/lib/config';
 import prisma from '@/lib/prisma';
 
-export async function forgetPassword({ email }: Model['emailSchema']) {
-  const result = emailSchema.safeParse({ email });
-  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
-
+export async function forgetPassword(params: Payload['email']) {
+  const { email } = payload.email.parse({ email: params.email });
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) throw new ApiError({ message: 'Email not found.' });
 

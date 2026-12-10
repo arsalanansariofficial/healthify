@@ -22,13 +22,13 @@ import {
 import { updatePassword } from '@/public/create-password/page';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
-import { loginSchema } from '@/lib/payload';
-import action from '@/lib/utils';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
 export default function Component(props: { email: string }) {
   const form = useForm({
     defaultValues: { password: String(), email: props.email },
-    resolver: zodResolver(loginSchema)
+    resolver: zodResolver(payload.login)
   });
 
   const handleSubmit = form.handleSubmit(async data => {

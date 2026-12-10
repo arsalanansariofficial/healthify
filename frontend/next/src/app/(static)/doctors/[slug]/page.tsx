@@ -38,7 +38,7 @@ export default async function Page(props: {
       </header>
       <main className='space-y-4'>
         <p className='text-muted-foreground text-xs capitalize'>
-          {doctor.name} / {getDate(doctor.createdAt.toString())}
+          {doctor.name} / {getDate(doctor.createdAt)}
         </p>
       </main>
       <footer className='prose prose-neutral dark:prose-invert max-w-none font-serif'>

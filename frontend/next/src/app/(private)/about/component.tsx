@@ -29,13 +29,13 @@ import {
 import { Textarea } from '@/lib/components/ui/textarea';
 import { Button } from '@/lib/components/ui/button';
 import { updateBio } from '@/private/about/page';
-import { bioSchema } from '@/lib/payload';
-import action from '@/lib/utils';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
 export default function Component(props: { user: User }) {
   const form = useForm({
     defaultValues: { bio: props.user.bio || String() },
-    resolver: zodResolver(bioSchema)
+    resolver: zodResolver(payload.bio)
   });
 
   const handleSubmit = form.handleSubmit(async data => {

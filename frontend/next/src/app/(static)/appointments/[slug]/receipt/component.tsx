@@ -78,7 +78,7 @@ export default function Page(props: {
                 <div>
                   <span>Date</span>
                   <h3 className='font-sans'>
-                    {getDate(props.appointment.date.toString(), false, false)}
+                    {getDate(props.appointment.date.toString(), false)}
                   </h3>
                 </div>
                 <div className='text-right'>

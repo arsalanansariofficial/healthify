@@ -3,12 +3,12 @@
 import { revalidatePath } from 'next/cache';
 
 import Component from '@/private/specialities/add/component';
-import { nameSchema, type Model } from '@/lib/payload';
+import { type Payload, payload } from '@/lib/payload';
 import prisma from '@/lib/prisma';
 
-export async function addSpeciality(data: Model['nameSchema']) {
+export async function addSpeciality(data: Payload['name']) {
   await prisma.speciality.create({
-    data: { name: nameSchema.parse(data).name }
+    data: { name: payload.name.parse(data).name }
   });
 
   revalidatePath('/');

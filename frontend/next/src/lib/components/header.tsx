@@ -72,14 +72,17 @@ export default function Header({ user }: { user: User }) {
               </span>
             </button>
             <nav className='hidden grid-flow-col gap-4 justify-self-start lg:grid'>
-              {hasPermission(user.permissions, 'view:appointments') && (
+              {hasPermission({
+                name: 'view:appointments',
+                roles: user.roles
+              }) && (
                 <Link
                   className='hover:bg-accent rounded-md px-2 py-1 font-semibold'
                   href='/appointments'>
                   Appointments
                 </Link>
               )}
-              {hasPermission(user.permissions, 'view:doctors') && (
+              {hasPermission({ name: 'view:doctors', roles: user.roles }) && (
                 <Link
                   className='hover:bg-accent rounded-md px-2 py-1 font-semibold'
                   href='/doctors'>
@@ -89,7 +92,7 @@ export default function Header({ user }: { user: User }) {
             </nav>
           </div>
           <div className='grid grid-flow-col items-center gap-4'>
-            {!hasRole(user.roles, 'doctor') && (
+            {!hasRole({ roles: user.roles, name: 'doctor' }) && (
               <form onSubmit={handleSearch}>
                 <Input
                   className='placeholder:text-muted-foreground hidden placeholder:font-semibold md:block'
@@ -103,7 +106,10 @@ export default function Header({ user }: { user: User }) {
               <DropdownMenuTrigger asChild>
                 <Avatar>
                   <AvatarImage
-                    src={getImageUrl(Boolean(user.hasOAuth), user.image)}
+                    src={getImageUrl({
+                      hasOAuth: user.hasOAuth,
+                      image: user.image
+                    })}
                   />
                   <AvatarFallback className='bg-transparent'>
                     <FontAwesomeIcon

@@ -38,7 +38,9 @@ export default function AvatarUpload(props: {
     onFilesChange: ([file]) => {
       if (file && file.id !== 'image') onFileChange?.(file.file as File);
     },
-    initialFiles: [getFilePreview('image', defaultAvatar).file],
+    initialFiles: [
+      getFilePreview({ attribute: 'image', url: defaultAvatar }).file
+    ],
     accept: 'image/*',
     multiple: false,
     maxFiles: 1,

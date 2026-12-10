@@ -31,9 +31,9 @@ import {
 import MultiSelect from '@/lib/components/ui/multi-select';
 import { assignRoles } from '@/private/roles/assign/page';
 import { Button } from '@/lib/components/ui/button';
-import { userRolesSchema } from '@/lib/payload';
 import Footer from '@/lib/components/footer';
-import action from '@/lib/utils';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
 export default function Component(props: {
   users: Prisma.UserGetPayload<{ include: { roles: true } }>[];
@@ -57,7 +57,7 @@ export default function Component(props: {
         .map(v => v.id),
       id: userId || String()
     },
-    resolver: zodResolver(userRolesSchema)
+    resolver: zodResolver(payload.userRoles)
   });
 
   const handleSubmit = form.handleSubmit(async data => {

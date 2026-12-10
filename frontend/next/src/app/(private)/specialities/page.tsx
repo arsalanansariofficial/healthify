@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
-import Component from '@/app/(private)/specialities/component';
+import Component from '@/private/specialities/component';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 

@@ -3,10 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 
-import Component from '@/app/(private)/permissions/component';
-import { permissionSchema, type Model } from '@/lib/payload';
+import Component from '@/private/permissions/component';
+import { type Payload, payload } from '@/lib/payload';
+import { type User, auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import { auth } from '@/lib/auth';
 
 export default async function Page() {
   const session = await auth();
@@ -16,17 +16,17 @@ export default async function Page() {
   return (
     <Component
       key={permissions.map(c => c.updatedAt).toString()}
+      user={session.user as User}
       permissions={permissions}
-      user={session.user}
     />
   );
 }
 export async function updatePermission(params: {
-  data: Model['permissionSchema'];
+  data: Payload['name'];
   id: string;
 }) {
   await prisma.permission.update({
-    data: permissionSchema.parse(params.data),
+    data: payload.name.parse(params.data),
     where: { id: params.id }
   });
 

@@ -72,13 +72,19 @@ export default function Menu(props: { user: User }) {
     <ul className='space-y-4'>
       {Array.from(MENU.entries()).map(
         ([header, items]) =>
-          hasPermission(props.user.permissions, header.permission) && (
+          hasPermission({
+            roles: props.user.roles,
+            name: header.permission
+          }) && (
             <li className='space-y-2' key={header.label}>
               <h1 className='text-muted-foreground text-sm'>{header.label}</h1>
               <ul className='space-y-1 px-4'>
                 {items.map(
                   item =>
-                    hasPermission(props.user.permissions, item.permission) && (
+                    hasPermission({
+                      roles: props.user.roles,
+                      name: item.permission
+                    }) && (
                       <li key={item.label}>
                         <Button
                           className='block text-sm font-normal'

@@ -23,13 +23,13 @@ import { Button } from '@/lib/components/ui/button';
 import { addRole } from '@/private/roles/add/page';
 import { Input } from '@/lib/components/ui/input';
 import Footer from '@/lib/components/footer';
-import { roleSchema } from '@/lib/payload';
-import action from '@/lib/utils';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
 export default function Component() {
   const form = useForm({
-    defaultValues: { name: String() },
-    resolver: zodResolver(roleSchema)
+    resolver: zodResolver(payload.name),
+    defaultValues: { name: String() }
   });
 
   const handleSubmit = form.handleSubmit(async data => {

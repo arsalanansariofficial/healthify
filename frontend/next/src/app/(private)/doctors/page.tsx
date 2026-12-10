@@ -4,8 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { type User } from 'next-auth';
 
-import Component from '@/app/(private)/doctors/component';
-import { nameSchema, type Model } from '@/lib/payload';
+import { type Payload, payload } from '@/lib/payload';
+import Component from '@/private/doctors/component';
 import { ApiError } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
@@ -38,10 +38,10 @@ export default async function Page(props: {
 }
 
 export async function updateSpeciality(params: {
-  data: Model['nameSchema'];
+  data: Payload['name'];
   id: string;
 }) {
-  const result = nameSchema.safeParse(params.data);
+  const result = payload.name.safeParse(params.data);
   if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
 
   await prisma.speciality.update({

@@ -1,8 +1,18 @@
 import { type VariantProps, cva } from 'class-variance-authority';
 import { X } from 'lucide-react';
-import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+
+interface AlertProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof alertVariants> {
+  onClose?: () => void;
+  close?: boolean;
+}
+
+interface AlertIconProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof alertVariants> {}
 
 const alertVariants = cva(
   'flex items-stretch w-full gap-2 group-[.toaster]:w-(--width)',
@@ -193,18 +203,7 @@ const alertVariants = cva(
   }
 );
 
-interface AlertProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof alertVariants> {
-  onClose?: () => void;
-  close?: boolean;
-}
-
-interface AlertIconProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof alertVariants> {}
-
-function Alert({
+export function Alert({
   close = false,
   appearance,
   className,
@@ -238,7 +237,7 @@ function Alert({
   );
 }
 
-function AlertContent({
+export function AlertContent({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
@@ -254,7 +253,7 @@ function AlertContent({
   );
 }
 
-function AlertDescription({
+export function AlertDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
@@ -267,7 +266,7 @@ function AlertDescription({
   );
 }
 
-function AlertTitle({
+export function AlertTitle({
   className,
   ...props
 }: React.HTMLAttributes<HTMLHeadingElement>) {
@@ -280,7 +279,7 @@ function AlertTitle({
   );
 }
 
-function AlertIcon({ className, children, ...props }: AlertIconProps) {
+export function AlertIcon({ className, children, ...props }: AlertIconProps) {
   return (
     <div
       className={cn('shrink-0', className)}
@@ -291,19 +290,14 @@ function AlertIcon({ className, children, ...props }: AlertIconProps) {
   );
 }
 
-function AlertToolbar({ className, children, ...props }: AlertIconProps) {
+export function AlertToolbar({
+  className,
+  children,
+  ...props
+}: AlertIconProps) {
   return (
     <div className={cn(className)} data-slot='alert-toolbar' {...props}>
       {children}
     </div>
   );
 }
-
-export {
-  AlertDescription,
-  AlertContent,
-  AlertToolbar,
-  AlertTitle,
-  AlertIcon,
-  Alert
-};

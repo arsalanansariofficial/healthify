@@ -54,17 +54,16 @@ import {
   Empty
 } from '@/lib/components/ui/empty';
 import { CardContent, Card } from '@/lib/components/ui/card';
+import { updateSpeciality } from '@/private/doctors/page';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { Button } from '@/lib/components/ui/button';
 import { Badge } from '@/lib/components/ui/badge';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
-import action, { formatTime } from '@/lib/utils';
+import { formatTime, action } from '@/lib/utils';
 import Footer from '@/lib/components/footer';
-import { nameSchema } from '@/lib/payload';
+import { payload } from '@/lib/payload';
 import { env } from '@/lib/config';
-
-import { updateSpeciality } from './page';
 
 export default function Component(props: {
   doctors: Prisma.UserGetPayload<{
@@ -346,8 +345,8 @@ export function TableCellViewer(props: { item: User }) {
   const isMobile = useIsMobile();
 
   const form = useForm({
-    defaultValues: { name: String() },
-    resolver: zodResolver(nameSchema)
+    resolver: zodResolver(payload.name),
+    defaultValues: { name: String() }
   });
 
   const router = useRouter();

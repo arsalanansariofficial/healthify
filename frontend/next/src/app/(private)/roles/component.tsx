@@ -3,9 +3,8 @@
 import { IconDotsVertical } from '@tabler/icons-react';
 import { type ColumnDef } from '@tanstack/react-table';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type Role } from '@prisma/client';
+import { type Role, Prisma } from '@prisma/client';
 import { useForm } from 'react-hook-form';
-import { type User } from 'next-auth';
 import { toast } from 'sonner';
 import Link from 'next/link';
 
@@ -33,21 +32,25 @@ import {
   FormItem,
   Form
 } from '@/lib/components/ui/form';
+import { deleteRoles, deleteRole, updateRole } from '@/private/roles/page';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
 import { Checkbox } from '@/lib/components/ui/checkbox';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
-import action, { hasPermission } from '@/lib/utils';
 import { Button } from '@/lib/components/ui/button';
+import { hasPermission, action } from '@/lib/utils';
 import { Input } from '@/lib/components/ui/input';
 import Footer from '@/lib/components/footer';
-import { roleSchema } from '@/lib/payload';
+import { payload } from '@/lib/payload';
 
-import { deleteRoles, deleteRole, updateRole } from './page';
-
-export default function Component(props: { roles: Role[]; user: User }) {
+export default function Component(props: {
+  user: Prisma.UserGetPayload<{
+    include: { roles: { include: { permissions: true } } };
+  }>;
+  roles: Role[];
+}) {
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
-      {hasPermission(props.user.permissions, 'view:users') && (
+      {hasPermission({ roles: props.user.roles, name: 'view:users' }) && (
         <DataTable
           columns={
             [
@@ -136,7 +139,7 @@ export function TableCellViewer(props: { item: Role }) {
   const isMobile = useIsMobile();
   const form = useForm({
     defaultValues: { name: props.item.name },
-    resolver: zodResolver(roleSchema)
+    resolver: zodResolver(payload.name)
   });
 
   const handleSubmit = form.handleSubmit(async data => {

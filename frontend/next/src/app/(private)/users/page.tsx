@@ -1,25 +1,23 @@
 'use server';
 
-import type { Permission, User } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import { revalidatePath } from 'next/cache';
 import bcrypt from 'bcrypt-mini';
 
-import {
-  getMonthlyUserData,
-  getDashboardCards,
-  removeFile
-} from '@/lib/actions';
-import Component from '@/app/(private)/users/component';
-import { userSchema, type Model } from '@/lib/payload';
+import { type Payload, payload } from '@/lib/payload';
+import Component from '@/private/users/component';
+import { removeFile } from '@/lib/actions';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 
+import { getMonthlyUserData, getDashboardCards } from '../dashboard/page';
+
 export async function updateUser(params: {
-  data: Model['userSchema'];
+  data: Payload['user'];
   id: string;
 }) {
-  const { password, email, ...data } = userSchema.parse(params.data);
+  const { password, email, ...data } = payload.user.parse(params.data);
   const user = await prisma.user.findUnique({ where: { id: params.id } });
   let $user = null;
 
@@ -76,9 +74,13 @@ export default async function Page() {
 
   return (
     <Component
+      user={
+        session?.user as Prisma.UserGetPayload<{
+          include: { roles: { include: { permissions: true } } };
+        }>
+      }
       chartConfig={{ users: { color: 'var(--primary)', label: 'Users' } }}
       users={users.filter(user => user.email !== session?.user?.email)}
-      user={session?.user as { permissions: Permission[] } & User}
       key={users.map(u => u.updatedAt).toString()}
       chartData={chartsData}
       cardsData={cardsData}

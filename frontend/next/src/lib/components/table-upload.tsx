@@ -44,10 +44,9 @@ import {
   AlertIcon,
   Alert
 } from '@/lib/components/ui/alert';
-import { getFilePreview, toAbsoluteUrl, cn } from '@/lib/utils';
 import { Button } from '@/lib/components/ui/button';
-
-import { Badge } from './ui/badge';
+import { Badge } from '@/lib/components/ui/badge';
+import { getFilePreview, cn } from '@/lib/utils';
 
 interface TableUploadProps {
   onUploadProgress?: Dispatch<SetStateAction<boolean>>;
@@ -84,14 +83,14 @@ export default function TableUpload({
   buttonRef,
   className
 }: TableUploadProps) {
-  const defaultFiles = files.map(f => ({
-    ...getFilePreview(
-      f,
-      toAbsoluteUrl(`/api/upload/${f}`),
-      2 * 1024 * 1024,
-      'application/pdf'
-    )
-  }));
+  const defaultFiles = files.map(file =>
+    getFilePreview({
+      url: toAbsoluteUrl(`/api/upload/${file}`),
+      type: 'application/pdf',
+      size: 2 * 1024 * 1024,
+      attribute: file
+    })
+  );
 
   function defaultUploadFiles() {
     return defaultFiles.map(f => ({
@@ -436,4 +435,8 @@ export default function TableUpload({
       )}
     </div>
   );
+}
+
+export function toAbsoluteUrl(path: string) {
+  return `/${path.startsWith('/') ? path.slice(1) : path}`;
 }

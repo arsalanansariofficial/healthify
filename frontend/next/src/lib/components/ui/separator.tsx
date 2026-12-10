@@ -1,10 +1,12 @@
 'use client';
 
+import type { ComponentProps } from 'react';
+
 import { Root } from '@radix-ui/react-separator';
 
 import { cn } from '@/lib/utils';
 
-type props = React.ComponentProps<typeof Root>;
+type props = ComponentProps<typeof Root>;
 
 export function Separator(props: props) {
   const { orientation = 'horizontal', decorative = true } = props;

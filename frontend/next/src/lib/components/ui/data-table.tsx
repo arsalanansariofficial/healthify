@@ -91,25 +91,16 @@ export function DataTable<T extends { id: string }>(props: {
   button?: ReactNode;
   data: T[];
 }) {
-  const sortableId = useId();
-  const [data, setData] = useState(() => props.data);
-
-  const [rowSelection, setRowSelection] = useState({});
-  const [sorting, setSorting] = useState<SortingState>([]);
-
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [rowSelection, setRowSelection] = useState({});
+  const [data, setData] = useState(() => props.data);
 
   const dataIds = data?.map(({ id }) => id) || [];
-
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
-
-  const sensors = useSensors(
-    useSensor(MouseSensor, {}),
-    useSensor(TouchSensor, {}),
-    useSensor(KeyboardSensor, {})
-  );
+  const sortableId = useId();
 
   const table = useReactTable({
     state: {
@@ -148,6 +139,12 @@ export function DataTable<T extends { id: string }>(props: {
   );
 
   const [debouncedFilterValues] = useDebounce(filterValues, 300);
+
+  const sensors = useSensors(
+    useSensor(KeyboardSensor, {}),
+    useSensor(MouseSensor, {}),
+    useSensor(TouchSensor, {})
+  );
 
   useEffect(() => {
     Object.entries(debouncedFilterValues).forEach(([id, value]) => {
@@ -203,7 +200,7 @@ export function DataTable<T extends { id: string }>(props: {
                       onSelect={value =>
                         setFilterValues(prev => ({
                           ...prev,
-                          [filter.id]: getDate(value?.toString())
+                          [filter.id]: getDate(value)
                         }))
                       }
                       selected={value as Date}
@@ -400,19 +397,18 @@ export function DataTable<T extends { id: string }>(props: {
 }
 
 export function DraggableRow<T extends { id: string }>(props: { row: Row<T> }) {
-  const { row } = props;
   const { isDragging, setNodeRef, transition, transform } = useSortable({
-    id: row.original.id
+    id: props.row.original.id
   });
 
   return (
     <TableRow
       className='relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80'
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      data-state={row.getIsSelected() && 'selected'}
+      data-state={props.row.getIsSelected() && 'selected'}
       data-dragging={isDragging}
       ref={setNodeRef}>
-      {row.getVisibleCells().map(cell => (
+      {props.row.getVisibleCells().map(cell => (
         <TableCell key={cell.id}>
           {flexRender(cell.column.columnDef.cell, cell.getContext())}
         </TableCell>

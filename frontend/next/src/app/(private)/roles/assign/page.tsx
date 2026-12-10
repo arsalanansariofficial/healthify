@@ -1,17 +1,17 @@
 'use server';
 
-import Component from '@/app/(private)/roles/assign/component';
-import { unstable_update as update, auth } from '@/lib/auth';
-import { userRolesSchema, type Model } from '@/lib/payload';
+import Component from '@/private/roles/assign/component';
+import { type Payload, payload } from '@/lib/payload';
+import { update, auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
-export async function assignRoles(data: Model['userRolesSchema']) {
-  const { roles, id } = userRolesSchema.parse(data);
+export async function assignRoles(data: Payload['userRoles']) {
+  const { roles, id } = payload.userRoles.parse(data);
   const session = await auth();
 
   const user = await prisma.user.update({
+    include: { roles: { include: { permissions: true } } },
     data: { roles: { set: roles.map(r => ({ id: r })) } },
-    include: { roles: true },
     where: { id }
   });
 

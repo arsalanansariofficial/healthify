@@ -3,14 +3,13 @@
 import { AppointmentStatus } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { type User } from 'next-auth';
 
 import { formatTime, threshold, ApiError, hasRole, getDate } from '@/lib/utils';
-import Component from '@/app/(private)/appointments/component';
+import Component from '@/private/appointments/component';
+import { type User, auth } from '@/lib/auth';
 import { sendEmail } from '@/lib/actions';
 import { env } from '@/lib/config';
 import prisma from '@/lib/prisma';
-import { auth } from '@/lib/auth';
 
 type Template = {
   patientName: string;
@@ -34,11 +33,11 @@ export async function updateAppointmentStatus(params: {
 
   if (!appointment) throw new ApiError({ message: 'Appointment not found.' });
 
-  const isInFuture = threshold(
-    appointment?.date,
-    appointment?.timeSlot.time,
-    env.SESSION_EXPIRES_AT * 1000
-  );
+  const isInFuture = threshold({
+    diff: env.SESSION_EXPIRES_AT * 1000,
+    time: appointment?.timeSlot.time,
+    date: appointment?.date
+  });
 
   if (!isInFuture)
     throw new ApiError({
@@ -106,7 +105,7 @@ export default async function Page() {
     orderBy: { date: 'desc' }
   });
 
-  if (hasRole(session.user.roles, 'admin'))
+  if (hasRole({ roles: session.user.roles, name: 'admin' }))
     appointments = await prisma.appointment.findMany({
       include: { timeSlot: true, patient: true, doctor: true },
       orderBy: { date: 'desc' }
@@ -131,7 +130,7 @@ export async function confirmationTemplate(data: Template) {
   return `<main>
     <p>🎉 Greetings,</p>
     <p>
-      We are pleased to confirm your appointment scheduled for <strong>${getDate(data.date, true, false)}</strong> at <strong>${formatTime(data.time)}</strong>. The appointment is set for a duration of <strong>${data.duration}</strong> hour(s) with <strong>Dr. ${data.doctorName}</strong> and patient <strong>${data.patientName}</strong>. Please ensure you arrive at least 15 minutes prior to your scheduled time to allow for registration and preparation. We look forward to seeing you.
+      We are pleased to confirm your appointment scheduled for <strong>${getDate(data.date, false, true)}</strong> at <strong>${formatTime(data.time)}</strong>. The appointment is set for a duration of <strong>${data.duration}</strong> hour(s) with <strong>Dr. ${data.doctorName}</strong> and patient <strong>${data.patientName}</strong>. Please ensure you arrive at least 15 minutes prior to your scheduled time to allow for registration and preparation. We look forward to seeing you.
     </p>
     <p>Sincerely,</p>
     <p>
@@ -144,7 +143,7 @@ export async function cancellationTemplate(data: Template) {
   return `<main>
     <p>Dear <strong>${data.patientName}</strong>,</p>
     <p>
-      This is to confirm that your appointment scheduled for <strong>${getDate(data.date, true, false)}</strong> at <strong>${formatTime(data.time)}</strong>. The appointment is set for a duration of <strong>${data.duration}</strong> hour(s) with <strong>Dr. ${data.doctorName}</strong> has been cancelled successfully.
+      This is to confirm that your appointment scheduled for <strong>${getDate(data.date, false, true)}</strong> at <strong>${formatTime(data.time)}</strong>. The appointment is set for a duration of <strong>${data.duration}</strong> hour(s) with <strong>Dr. ${data.doctorName}</strong> has been cancelled successfully.
     </p>
     <p>Sincerely,</p>
     <p>

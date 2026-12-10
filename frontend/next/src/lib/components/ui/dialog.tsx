@@ -9,16 +9,17 @@ import { cn } from '@/lib/utils';
 type DialogContentProps = React.ComponentProps<
   typeof DialogPrimitive.Content
 > & { showCloseButton?: boolean };
+
 type DialogDescriptionProps = React.ComponentProps<
   typeof DialogPrimitive.Description
 >;
+
 type DialogTriggerProps = React.ComponentProps<typeof DialogPrimitive.Trigger>;
 type DialogOverlayProps = React.ComponentProps<typeof DialogPrimitive.Overlay>;
 type DialogPortalProps = React.ComponentProps<typeof DialogPrimitive.Portal>;
 type DialogTitleProps = React.ComponentProps<typeof DialogPrimitive.Title>;
 
 type DialogCloseProps = React.ComponentProps<typeof DialogPrimitive.Close>;
-
 type DialogProps = React.ComponentProps<typeof DialogPrimitive.Root>;
 
 export function DialogContent(props: DialogContentProps) {

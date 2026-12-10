@@ -11,7 +11,7 @@ import {
 } from '@/lib/components/ui/empty';
 import { Button } from '@/lib/components/ui/button';
 import { seed } from '@/public/seed/page';
-import action from '@/lib/utils';
+import { action } from '@/lib/utils';
 
 export default function Component() {
   const form = useForm();

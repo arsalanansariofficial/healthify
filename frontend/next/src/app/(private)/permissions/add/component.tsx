@@ -22,13 +22,13 @@ import {
 import { addPermission } from '@/private/permissions/add/page';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
-import { permissionSchema } from '@/lib/payload';
 import Footer from '@/lib/components/footer';
-import action from '@/lib/utils';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
 export default function Component() {
   const form = useForm({
-    resolver: zodResolver(permissionSchema),
+    resolver: zodResolver(payload.name),
     defaultValues: { name: String() }
   });
 

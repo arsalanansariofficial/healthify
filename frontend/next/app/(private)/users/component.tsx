@@ -7,7 +7,6 @@ import { ColumnDef } from '@tanstack/react-table';
 import { useForm } from 'react-hook-form';
 import { User } from 'next-auth';
 import { toast } from 'sonner';
-import Link from 'next/link';
 
 import {
   DrawerDescription,
@@ -44,6 +43,7 @@ import { DragHandle, DataTable } from '@/components/ui/data-table';
 import { hasPermission, catchErrors } from '@/lib/utils';
 import { ChartConfig } from '@/components/ui/chart';
 import { Checkbox } from '@/components/ui/checkbox';
+import { userSchema, Model } from '@/lib/schemas';
 import handler from '@/components/display-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
@@ -51,13 +51,156 @@ import { Switch } from '@/components/ui/switch';
 import useHookForm from '@/hooks/use-hook-form';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { userSchema } from '@/lib/schemas';
 import Footer from '@/components/footer';
 import Chart from '@/components/chart';
 
 import { verifyEmail, deleteUsers, updateUser, deleteUser } from './page';
 
 type yesNo = 'yes' | 'no';
+
+export function TableCellViewer(props: {
+  chartData: { month: string; users: number }[];
+  chartConfig: ChartConfig;
+  item: PrismaUser;
+}) {
+  const isMobile = useIsMobile();
+  const form = useForm({
+    defaultValues: {
+      emailVerified: props.item.emailVerified ? 'yes' : 'no',
+      email: props.item.email,
+      name: props.item.name!,
+      password: String()
+    } as Model['userSchema'],
+    resolver: zodResolver(userSchema)
+  });
+
+  const { handleSubmit, pending } = useHookForm(
+    handler,
+    updateUser.bind(null, props.item.id) as (data: unknown) => Promise<unknown>
+  );
+
+  return (
+    <Drawer direction={isMobile ? 'bottom' : 'right'}>
+      <DrawerTrigger onClick={e => e.currentTarget.blur()} asChild>
+        <Button className='text-foreground px-0 capitalize' variant='link'>
+          {props.item.id.slice(-5)}
+        </Button>
+      </DrawerTrigger>
+      <DrawerContent>
+        <DrawerHeader className='gap-1'>
+          <DrawerTitle>Users Chart</DrawerTitle>
+          <DrawerDescription>
+            Showing total users for the last 6 months
+          </DrawerDescription>
+        </DrawerHeader>
+        <div className='flex flex-col gap-4 overflow-y-auto px-4 text-sm'>
+          {!isMobile && (
+            <Chart
+              chartConfig={props.chartConfig}
+              data={props.chartData}
+              dataKey='users'
+            />
+          )}
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(handleSubmit)}
+              className='space-y-2'
+              id='user-form'>
+              <FormField
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder='Gwen Tennyson'
+                        className='capitalize'
+                        type='text'
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+                control={form.control}
+                name='name'
+              />
+              <FormField
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder='your.name@domain.com'
+                        type='email'
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+                control={form.control}
+                name='email'
+              />
+              <FormField
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder='Secret@123'
+                        type='password'
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+                control={form.control}
+                name='password'
+              />
+              <FormField
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Verified</FormLabel>
+                    <FormControl>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value as yesNo}>
+                        <SelectTrigger className='w-full'>
+                          <SelectValue placeholder='Select a status' />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value='no'>No</SelectItem>
+                          <SelectItem value='yes'>Yes</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+                defaultValue={props.item.emailVerified ? 'yes' : 'no'}
+                control={form.control}
+                name='emailVerified'
+              />
+            </form>
+          </Form>
+        </div>
+        <DrawerFooter>
+          <Button
+            className='cursor-pointer'
+            disabled={pending}
+            form='user-form'
+            type='submit'>
+            {pending ? 'Saving...' : 'Save'}
+          </Button>
+          <DrawerClose asChild>
+            <Button variant='outline'>Done</Button>
+          </DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
 
 export default function Component(props: {
   cardsData: {
@@ -193,152 +336,11 @@ export default function Component(props: {
             { placeholder: 'Name...', id: 'name' },
             { placeholder: 'Email...', id: 'email' }
           ]}
-          button={
-            <Button asChild>
-              <Link href='/users/add'>Add</Link>
-            </Button>
-          }
           data={props.users}
         />
       )}
       <Footer />
     </div>
-  );
-}
-
-export function TableCellViewer(props: {
-  chartData: { month: string; users: number }[];
-  chartConfig: ChartConfig;
-  item: PrismaUser;
-}) {
-  const isMobile = useIsMobile();
-  const form = useForm({ resolver: zodResolver(userSchema) });
-
-  const { handleSubmit, pending } = useHookForm(
-    handler,
-    updateUser.bind(null, props.item.id) as (data: unknown) => Promise<unknown>
-  );
-
-  return (
-    <Drawer direction={isMobile ? 'bottom' : 'right'}>
-      <DrawerTrigger onClick={e => e.currentTarget.blur()} asChild>
-        <Button className='text-foreground px-0 capitalize' variant='link'>
-          {props.item.id.slice(-5)}
-        </Button>
-      </DrawerTrigger>
-      <DrawerContent>
-        <DrawerHeader className='gap-1'>
-          <DrawerTitle>Users Chart</DrawerTitle>
-          <DrawerDescription>
-            Showing total users for the last 6 months
-          </DrawerDescription>
-        </DrawerHeader>
-        <div className='flex flex-col gap-4 overflow-y-auto px-4 text-sm'>
-          {!isMobile && (
-            <Chart
-              chartConfig={props.chartConfig}
-              data={props.chartData}
-              dataKey='users'
-            />
-          )}
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className='space-y-2'
-              id='user-form'>
-              <FormField
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder='Gwen Tennyson'
-                        className='capitalize'
-                        type='text'
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-                control={form.control}
-                name='name'
-              />
-              <FormField
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder='your.name@domain.com'
-                        type='email'
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-                control={form.control}
-                name='email'
-              />
-              <FormField
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder='Secret@123'
-                        type='password'
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-                control={form.control}
-                name='password'
-              />
-              <FormField
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email Verified</FormLabel>
-                    <FormControl>
-                      <Select
-                        onValueChange={field.onChange}
-                        value={field.value as yesNo}>
-                        <SelectTrigger className='w-full'>
-                          <SelectValue placeholder='Select a status' />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value='no'>No</SelectItem>
-                          <SelectItem value='yes'>Yes</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-                defaultValue={props.item.emailVerified ? 'yes' : 'no'}
-                control={form.control}
-                name='emailVerified'
-              />
-            </form>
-          </Form>
-        </div>
-        <DrawerFooter>
-          <Button
-            className='cursor-pointer'
-            disabled={pending}
-            form='user-form'
-            type='submit'>
-            {pending ? 'Saving...' : 'Save'}
-          </Button>
-          <DrawerClose asChild>
-            <Button variant='outline'>Done</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
   );
 }
 

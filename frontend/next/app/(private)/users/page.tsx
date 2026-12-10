@@ -20,30 +20,27 @@ export async function updateUser(id: string, data: Model['userSchema']) {
   if (!result.success) return { message: 'Invalid inputs.', success: false };
 
   try {
-    const user = await prisma.$transaction(async transaction => {
-      let existingUser = null;
-      const { password, email } = result.data;
-      const user = await transaction.user.findUnique({ where: { id } });
+    let existingUser = null;
+    const { password, email } = result.data;
+    const user = await prisma.user.findUnique({ where: { id } });
 
-      if (email)
-        existingUser = await transaction.user.findUnique({ where: { email } });
+    if (email)
+      existingUser = await prisma.user.findUnique({ where: { email } });
 
-      if (email && email !== user?.email && existingUser)
-        return { message: 'Invalid inputs.', success: false };
+    if (email && email !== user?.email && existingUser)
+      return { message: 'Invalid inputs.', success: false };
 
-      return await prisma.user.update({
-        data: {
-          emailVerified:
-            result.data.emailVerified === 'yes' ? new Date() : null,
-          password: password ? bcrypt.hashSync(password, 10) : undefined,
-          email: result.data.email,
-          name: result.data.name
-        },
-        where: { id }
-      });
+    const updated = await prisma.user.update({
+      data: {
+        emailVerified: result.data.emailVerified === 'yes' ? new Date() : null,
+        password: password ? bcrypt.hashSync(password, 10) : undefined,
+        email: result.data.email,
+        name: result.data.name
+      },
+      where: { id }
     });
 
-    if (!user)
+    if (!updated)
       return {
         message: 'Email already registered, please login to continue.',
         success: false

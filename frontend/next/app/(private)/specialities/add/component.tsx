@@ -19,21 +19,22 @@ import {
   FormItem,
   Form
 } from '~/components/ui/form';
-import handler from '~/components/display-toast';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { Input } from '~/components/ui/input';
 import { nameSchema } from '~/lib/schemas';
 import Footer from '~/components/footer';
+import action from '~/lib/utils';
 
 import { addSpeciality } from './page';
 
 export default function Component() {
-  const { handleSubmit, pending } = useHookForm(handler, addSpeciality);
-
   const form = useForm({
     defaultValues: { name: String() },
     resolver: zodResolver(nameSchema)
+  });
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({ handler: addSpeciality, loading: 'Adding...', data });
   });
 
   return (
@@ -48,7 +49,7 @@ export default function Component() {
         <CardContent>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit(handleSubmit)}
+              onSubmit={handleSubmit}
               className='space-y-2'
               id='speciality-form'>
               <FormField
@@ -73,8 +74,11 @@ export default function Component() {
           </Form>
         </CardContent>
         <CardFooter>
-          <Button form='speciality-form' disabled={pending} type='submit'>
-            {pending ? 'Saving...' : 'Save'}
+          <Button
+            disabled={form.formState.isSubmitting}
+            form='speciality-form'
+            type='submit'>
+            {form.formState.isSubmitting ? 'Saving...' : 'Save'}
           </Button>
         </CardFooter>
       </Card>

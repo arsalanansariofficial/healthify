@@ -2,29 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
-import z from 'zod';
 
 import Component from '~/app/(private)/permissions/component';
-import { permissionSchema } from '~/lib/schemas';
-import { catchErrors } from '~/lib/utils';
+import { permissionSchema, type Model } from '~/lib/schemas';
 import prisma from '~/prisma/prisma';
 import { auth } from '~/auth';
 
-export async function updatePermission(
-  id: string,
-  data: z.infer<typeof permissionSchema>
-) {
-  const result = permissionSchema.safeParse(data);
-  if (!result.success) return { message: 'Invalid inputs.', success: false };
-
-  try {
-    await prisma.permission.update({ data: { ...result.data }, where: { id } });
-    revalidatePath('/');
-    return { message: 'Permissions updated successfully.', success: true };
-  } catch (error) {
-    return catchErrors(error as Error);
-  }
-}
 export default async function Page() {
   const session = await auth();
   if (!session || !session.user) notFound();
@@ -37,6 +20,18 @@ export default async function Page() {
       user={session.user}
     />
   );
+}
+export async function updatePermission(params: {
+  data: Model['permissionSchema'];
+  id: string;
+}) {
+  await prisma.permission.update({
+    data: permissionSchema.parse(params.data),
+    where: { id: params.id }
+  });
+
+  revalidatePath('/');
+  return 'Permissions updated successfully.';
 }
 
 export async function deletePermissions(ids: string[]) {

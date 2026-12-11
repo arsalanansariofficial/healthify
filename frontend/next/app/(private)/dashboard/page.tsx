@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { User } from 'next-auth';
+import { type User } from 'next-auth';
 
 import {
   CardDescription,

@@ -1,34 +1,24 @@
 'use server';
 
-import z from 'zod';
-
 import Component from '~/app/(private)/roles/assign/component';
+import { userRolesSchema, type Model } from '~/lib/schemas';
 import { unstable_update as update, auth } from '~/auth';
-import { userRolesSchema } from '~/lib/schemas';
-import { catchErrors } from '~/lib/utils';
 import prisma from '~/prisma/prisma';
 
-export async function assignRoles(data: z.infer<typeof userRolesSchema>) {
-  const result = userRolesSchema.safeParse(data);
+export async function assignRoles(data: Model['userRolesSchema']) {
+  const { roles, id } = userRolesSchema.parse(data);
+  const session = await auth();
 
-  if (!result.success) return { message: 'Invalid inputs.', success: false };
+  const user = await prisma.user.update({
+    data: { roles: { set: roles.map(r => ({ id: r })) } },
+    include: { roles: true },
+    where: { id }
+  });
 
-  try {
-    const session = await auth();
+  if (session?.user?.id === id)
+    await update({ user: { ...session.user, ...user } });
 
-    const $user = await prisma.user.update({
-      data: { roles: { set: result.data.roles.map(r => ({ id: r })) } },
-      where: { id: result?.data?.id },
-      include: { roles: true }
-    });
-
-    if (session?.user?.id === result.data.id)
-      await update({ user: { ...session.user, ...$user } });
-
-    return { message: 'Roles assigned successfully.', success: true };
-  } catch (error) {
-    return catchErrors(error as Error);
-  }
+  return 'Roles assigned successfully.';
 }
 
 export default async function Page(props: {

@@ -1,73 +1,70 @@
 'use server';
 
+import type { User } from '@prisma/client';
+
 import { notFound } from 'next/navigation';
-import { User } from 'next-auth';
 
 import Component from '~/app/(private)/doctors/appointments/[slug]/component';
-import { appointmentSchema, Model } from '~/lib/schemas';
-import { threshold } from '~/lib/utils';
+import { appointmentSchema, type Model } from '~/lib/schemas';
+import { threshold, ApiError } from '~/lib/utils';
 import prisma from '~/prisma/prisma';
 import { env } from '~/lib/config';
 import { auth } from '~/auth';
 
-export async function getAppointment(
-  doctorId: string,
-  data: Model['appointmentSchema']
-) {
-  const result = appointmentSchema.safeParse(data);
-  if (!result.success) return { message: 'Invalid inputs.', success: false };
-
+export async function getAppointment(params: {
+  data: Model['appointmentSchema'];
+  doctorId: string;
+}) {
+  const result = appointmentSchema.parse(params.data);
   const session = await auth();
 
-  if (!session?.user?.id) return { message: 'User not found.', success: false };
+  if (!session?.user?.id) throw new ApiError({ message: 'Unauthorized.' });
 
   const time = await prisma.timeSlot.findUnique({
-    where: { id: result.data.time },
+    where: { id: result.time },
     select: { time: true }
   });
 
   if (
     !time ||
-    !threshold(result.data.date, time.time, env.SESSION_EXPIRES_AT * 1000)
+    !threshold(result.date, time.time, env.SESSION_EXPIRES_AT * 1000)
   )
-    return { message: 'Invalid time slot requested.', success: false };
+    throw new ApiError({ message: 'Invalid time slot requested.' });
 
   if (
     await prisma.appointment.findFirst({
       where: {
-        timeSlotId: result.data.time,
         patientId: session.user.id,
-        date: result.data.date,
-        doctorId
+        doctorId: params.doctorId,
+        timeSlotId: result.time,
+        date: result.date
       }
     })
   )
-    throw new Error('Appointment already exist.');
+    throw new ApiError({ message: 'Appointment already exist.' });
 
   await prisma.appointment.create({
     data: {
-      timeSlotId: result.data.time,
       patientId: session.user.id,
-      email: result.data.email,
-      notes: result.data.notes,
-      phone: result.data.phone,
-      city: result.data.city,
-      date: result.data.date,
-      name: result.data.name,
-      doctorId
+      doctorId: params.doctorId,
+      timeSlotId: result.time,
+      email: result.email,
+      notes: result.notes,
+      phone: result.phone,
+      city: result.city,
+      date: result.date,
+      name: result.name
     }
   });
 
-  return { message: 'Appointment created successfully.', success: true };
+  return 'Appointment created successfully.';
 }
 
-export default async function Page({
-  params
-}: {
+export default async function Page(props: {
   params: Promise<{ slug: string }>;
 }) {
+  const { slug } = await props.params;
   const session = await auth();
-  const { slug } = await params;
 
   if (!slug) notFound();
 

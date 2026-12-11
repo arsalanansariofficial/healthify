@@ -2,9 +2,8 @@
 
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Prisma, Role } from '@prisma/client';
+import { type Role, Prisma } from '@prisma/client';
 import { useForm } from 'react-hook-form';
-import { useCallback } from 'react';
 
 import {
   CardDescription,
@@ -29,50 +28,41 @@ import {
   SelectItem,
   Select
 } from '~/components/ui/select';
+import { assignRoles } from '@/(private)/roles/assign/page';
 import MultiSelect from '~/components/ui/multi-select';
-import handler from '~/components/display-toast';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { userRolesSchema } from '~/lib/schemas';
 import Footer from '~/components/footer';
+import action from '~/lib/utils';
 
-import { assignRoles } from './page';
-
-export default function Component({
-  userId,
-  roles,
-  users
-}: {
+export default function Component(props: {
   users: Prisma.UserGetPayload<{ include: { roles: true } }>[];
   userId?: string;
   roles: Role[];
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const { userId, users, roles } = props;
   const searchParams = useSearchParams();
-
-  const userRoles =
-    users.find(u => u.id === userId)?.roles.map(v => v.id) || [];
+  const pathname = usePathname();
+  const router = useRouter();
 
   const form = useForm({
     defaultValues: {
-      roles: roles.filter(v => userRoles.includes(v.id)).map(v => v.id),
+      roles: roles
+        .filter(v =>
+          users
+            .find(u => u.id === userId)
+            ?.roles.map(v => v.id)
+            ?.includes(v.id)
+        )
+        .map(v => v.id),
       id: userId || String()
     },
     resolver: zodResolver(userRolesSchema)
   });
 
-  const { handleSubmit, pending } = useHookForm(handler, assignRoles);
-
-  const updateParam = useCallback(
-    (key: string, value: string) => {
-      const params = new URLSearchParams(searchParams);
-
-      params.set(key, value);
-      router.push(`${pathname}?${params}`);
-    },
-    [pathname, router, searchParams]
-  );
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({ loading: 'Updating roles...', handler: assignRoles, data });
+  });
 
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
@@ -85,10 +75,7 @@ export default function Component({
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className='space-y-2'
-              id='roles-form'>
+            <form onSubmit={handleSubmit} className='space-y-2' id='roles-form'>
               <FormField
                 render={({ field }) => (
                   <FormItem>
@@ -96,7 +83,10 @@ export default function Component({
                     <FormControl>
                       <Select
                         onValueChange={v => {
-                          updateParam('userId', v);
+                          const params = new URLSearchParams(searchParams);
+                          params.set('userId', v);
+
+                          router.push(`${pathname}?${params}`);
                           field.onChange(v);
                         }}
                         defaultValue={field.value}>
@@ -149,11 +139,11 @@ export default function Component({
         </CardContent>
         <CardFooter>
           <Button
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
-            disabled={pending}
             form='roles-form'
             type='submit'>
-            {pending ? 'Adding roles...' : 'Add roles'}
+            {form.formState.isSubmitting ? 'Adding roles...' : 'Add roles'}
           </Button>
         </CardFooter>
       </Card>

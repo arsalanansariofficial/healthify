@@ -1,12 +1,21 @@
 'use client';
 
+import type { User } from 'next-auth';
+
 import { AppointmentStatus, Prisma } from '@prisma/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useWatch, useForm } from 'react-hook-form';
-import { User as AuthUser } from 'next-auth';
 import { isBefore } from 'date-fns';
 import { useState } from 'react';
 
+import action, {
+  hasFormChanged,
+  hasPermission,
+  capitalize,
+  formatTime,
+  getDate,
+  hasRole
+} from '~/lib/utils';
 import {
   CardDescription,
   CardContent,
@@ -24,42 +33,29 @@ import {
   Form
 } from '~/components/ui/form';
 import {
-  hasFormChanged,
-  hasPermission,
-  capitalize,
-  formatTime,
-  getDate,
-  hasRole
-} from '~/lib/utils';
-import {
   SelectContent,
   SelectTrigger,
   SelectValue,
   SelectItem,
   Select
 } from '~/components/ui/select';
+import { updateAppointment } from '@/(private)/appointments/[slug]/page';
 import { appointmentSummarySchema } from '~/lib/schemas';
 import TableUpload from '~/components/table-upload';
 import { Textarea } from '~/components/ui/textarea';
-import handler from '~/components/display-toast';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { Input } from '~/components/ui/input';
 import Footer from '~/components/footer';
 
-import { updateAppointment } from './page';
-
-export default function Component({
-  appointment,
-  user
-}: {
+export default function Component(props: {
   appointment: Prisma.AppointmentGetPayload<{
     include: { timeSlot: true; reports: true; patient: true; doctor: true };
   }>;
-  user: AuthUser;
+  user: User;
 }) {
   const [isUploading, setIsUploading] = useState(false);
 
+  const { appointment, user } = props;
   const isAdmin = hasRole(user.roles, 'admin');
 
   const defaultValues = {
@@ -76,16 +72,18 @@ export default function Component({
     name: appointment.name
   };
 
-  const { handleSubmit, pending } = useHookForm(
-    handler,
-    updateAppointment.bind(null, appointment.id) as (
-      data: unknown
-    ) => Promise<unknown>
-  );
-
   const form = useForm({
     resolver: zodResolver(appointmentSummarySchema),
     defaultValues
+  });
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      handler: async data =>
+        await updateAppointment({ id: appointment.id, data }),
+      loading: 'Updating...',
+      data
+    });
   });
 
   const isChanged = hasFormChanged(
@@ -114,7 +112,7 @@ export default function Component({
           <Form {...form}>
             <form
               className='space-y-4 lg:grid lg:grid-cols-2 lg:gap-4'
-              onSubmit={form.handleSubmit(handleSubmit)}
+              onSubmit={handleSubmit}
               id='appointment-form'>
               <FormField
                 render={({ field }) => (
@@ -331,11 +329,16 @@ export default function Component({
         </CardContent>
         <CardFooter>
           <Button
-            disabled={!isChanged || !canUpdate || pending || isUploading}
+            disabled={
+              form.formState.isSubmitting ||
+              !isChanged ||
+              !canUpdate ||
+              isUploading
+            }
             className='cursor-pointer'
             form='appointment-form'
             type='submit'>
-            {pending ? 'Saving...' : 'Save'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save'}
           </Button>
         </CardFooter>
       </Card>

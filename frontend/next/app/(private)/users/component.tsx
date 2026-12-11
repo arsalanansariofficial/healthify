@@ -1,11 +1,11 @@
 'use client';
 
+import type { Permission, User } from '@prisma/client';
+
 import { IconDotsVertical } from '@tabler/icons-react';
+import { type ColumnDef } from '@tanstack/react-table';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { User as PrismaUser } from '@prisma/client';
-import { ColumnDef } from '@tanstack/react-table';
 import { useForm } from 'react-hook-form';
-import { User } from 'next-auth';
 import { toast } from 'sonner';
 
 import {
@@ -39,29 +39,29 @@ import {
   SelectItem,
   Select
 } from '~/components/ui/select';
+import {
+  verifyEmail,
+  deleteUsers,
+  updateUser,
+  deleteUser
+} from '@/(private)/users/page';
 import { DragHandle, DataTable } from '~/components/ui/data-table';
 import { hasPermission, catchErrors } from '~/lib/utils';
-import { ChartConfig } from '~/components/ui/chart';
+import { type ChartConfig } from '~/components/ui/chart';
+import { userSchema, type Model } from '~/lib/schemas';
 import { Checkbox } from '~/components/ui/checkbox';
-import { userSchema, Model } from '~/lib/schemas';
-import handler from '~/components/display-toast';
 import { useIsMobile } from '~/hooks/use-mobile';
 import { Button } from '~/components/ui/button';
 import { Switch } from '~/components/ui/switch';
-import useHookForm from '~/hooks/use-hook-form';
 import { Badge } from '~/components/ui/badge';
 import { Input } from '~/components/ui/input';
 import Footer from '~/components/footer';
 import Chart from '~/components/chart';
 
-import { verifyEmail, deleteUsers, updateUser, deleteUser } from './page';
-
-type yesNo = 'yes' | 'no';
-
 export function TableCellViewer(props: {
   chartData: { month: string; users: number }[];
   chartConfig: ChartConfig;
-  item: PrismaUser;
+  item: User;
 }) {
   const isMobile = useIsMobile();
   const form = useForm({
@@ -74,10 +74,9 @@ export function TableCellViewer(props: {
     resolver: zodResolver(userSchema)
   });
 
-  const { handleSubmit, pending } = useHookForm(
-    handler,
-    updateUser.bind(null, props.item.id) as (data: unknown) => Promise<unknown>
-  );
+  const handleSubmit = form.handleSubmit(async data => {
+    await updateUser({ id: props.item.id, data });
+  });
 
   return (
     <Drawer direction={isMobile ? 'bottom' : 'right'}>
@@ -102,10 +101,7 @@ export function TableCellViewer(props: {
             />
           )}
           <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className='space-y-2'
-              id='user-form'>
+            <form onSubmit={handleSubmit} className='space-y-2' id='user-form'>
               <FormField
                 render={({ field }) => (
                   <FormItem>
@@ -165,7 +161,7 @@ export function TableCellViewer(props: {
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
-                        value={field.value as yesNo}>
+                        value={field.value}>
                         <SelectTrigger className='w-full'>
                           <SelectValue placeholder='Select a status' />
                         </SelectTrigger>
@@ -187,11 +183,11 @@ export function TableCellViewer(props: {
         </div>
         <DrawerFooter>
           <Button
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
-            disabled={pending}
             form='user-form'
             type='submit'>
-            {pending ? 'Saving...' : 'Save'}
+            {form.formState.isSubmitting ? 'Saving...' : 'Save'}
           </Button>
           <DrawerClose asChild>
             <Button variant='outline'>Done</Button>
@@ -211,9 +207,9 @@ export default function Component(props: {
     title: string;
   }[];
   chartData: { month: string; users: number }[];
+  user: { permissions: Permission[] } & User;
   chartConfig: ChartConfig;
-  users: PrismaUser[];
-  user: User;
+  users: User[];
 }) {
   return (
     <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
@@ -330,7 +326,7 @@ export default function Component(props: {
                 ),
                 id: 'actions'
               }
-            ] as ColumnDef<PrismaUser>[]
+            ] as ColumnDef<User>[]
           }
           filterConfig={[
             { placeholder: 'Name...', id: 'name' },

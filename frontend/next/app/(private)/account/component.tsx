@@ -30,7 +30,7 @@ import {
   SelectItem,
   Select
 } from '~/components/ui/select';
-import {
+import action, {
   hasFormChanged,
   getImageUrl,
   capitalize,
@@ -42,19 +42,14 @@ import { doctorProfileSchema, userProfileSchema } from '~/lib/schemas';
 import MultiSelect from '~/components/ui/multi-select';
 import AvatarUpload from '~/components/avatar-upload';
 import CoverUpload from '~/components/cover-upload';
-import handler from '~/components/display-toast';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import Footer from '~/components/footer';
 
 import { updateDoctorProfile, updateUserProfile } from './page';
 
-export default function Component({
-  specialities,
-  user
-}: {
+export default function Component(props: {
   user: Prisma.UserGetPayload<{
     include: { specialities: true; timings: true; roles: true };
   }>;
@@ -62,6 +57,7 @@ export default function Component({
 }) {
   const userFormButtonRef = useRef<HTMLButtonElement | null>(null);
   const doctorFormButtonRef = useRef<HTMLButtonElement | null>(null);
+  const { specialities, user } = props;
 
   const [role, setRole] = useState(
     hasRole(user.roles, 'doctor') ? 'doctor' : 'user'
@@ -98,21 +94,23 @@ export default function Component({
     resolver: zodResolver(doctorProfileSchema)
   });
 
-  const { handleSubmit: submitUser } = useHookForm(
-    handler,
-    updateUserProfile.bind(null, user.id) as (
-      data: unknown
-    ) => Promise<unknown>,
-    true
-  );
+  const submitDoctor = doctorForm.handleSubmit(async data => {
+    await action({
+      handler: async data =>
+        await updateDoctorProfile({ doctorId: props.user.id, data }),
+      loading: 'Updating...',
+      data
+    });
+  });
 
-  const { handleSubmit: submitDoctor } = useHookForm(
-    handler,
-    updateDoctorProfile.bind(null, user.id) as (
-      data: unknown
-    ) => Promise<unknown>,
-    true
-  );
+  const submitUser = userForm.handleSubmit(async data => {
+    await action({
+      handler: async data =>
+        await updateUserProfile({ userId: props.user.id, data }),
+      loading: 'Updating...',
+      data
+    });
+  });
 
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>
@@ -134,9 +132,7 @@ export default function Component({
           <CardContent>
             <TabsContent value='user'>
               <Form {...userForm}>
-                <form
-                  onSubmit={userForm.handleSubmit(submitUser)}
-                  className='relative space-y-2'>
+                <form className='relative space-y-2' onSubmit={submitUser}>
                   <FormField
                     render={({ field }) => (
                       <CoverUpload
@@ -286,9 +282,7 @@ export default function Component({
             </TabsContent>
             <TabsContent value='doctor'>
               <Form {...doctorForm}>
-                <form
-                  onSubmit={doctorForm.handleSubmit(submitDoctor)}
-                  className='relative space-y-2'>
+                <form className='relative space-y-2' onSubmit={submitDoctor}>
                   <FormField
                     render={({ field }) => (
                       <CoverUpload
@@ -490,7 +484,7 @@ export default function Component({
                                     <Select
                                       onValueChange={value => {
                                         const time = field.value.slice();
-                                        time[index].day = value as Day;
+                                        time[index]!.day = value as Day;
                                         field.onChange(time);
                                       }}
                                       defaultValue={time.day}>
@@ -508,7 +502,7 @@ export default function Component({
                                     <Input
                                       onChange={e => {
                                         const time = field.value.slice();
-                                        time[index].time = e.target.value;
+                                        time[index]!.time = e.target.value;
                                         field.onChange(time);
                                       }}
                                       className='bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none'
@@ -521,7 +515,7 @@ export default function Component({
                                       {...field}
                                       onChange={e => {
                                         const time = field.value.slice();
-                                        time[index].duration = Number(
+                                        time[index]!.duration = Number(
                                           e.target.value
                                         );
                                         field.onChange(time);

@@ -15,11 +15,11 @@ import {
   Upload
 } from 'lucide-react';
 import {
-  SetStateAction,
-  RefObject,
+  type SetStateAction,
+  type RefObject,
+  type Dispatch,
   useEffect,
   useState,
-  Dispatch,
   useMemo
 } from 'react';
 import Link from 'next/link';

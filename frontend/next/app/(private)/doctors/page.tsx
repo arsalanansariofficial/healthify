@@ -14,9 +14,9 @@ export default async function Page(props: {
   searchParams: Promise<{ name: string }>;
 }) {
   const { name = undefined } = await props.searchParams;
-  const [session, specialities] = await Promise.all([
-    auth(),
-    prisma.speciality.findMany()
+  const [specialities, session] = await Promise.all([
+    prisma.speciality.findMany(),
+    auth()
   ]);
 
   if (!session?.user) notFound();

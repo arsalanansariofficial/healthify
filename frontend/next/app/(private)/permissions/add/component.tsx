@@ -19,21 +19,25 @@ import {
   FormItem,
   Form
 } from '~/components/ui/form';
-import handler from '~/components/display-toast';
+import { addPermission } from '@/(private)/permissions/add/page';
 import { permissionSchema } from '~/lib/schemas';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { Input } from '~/components/ui/input';
 import Footer from '~/components/footer';
-
-import { addPermission } from './page';
+import action from '~/lib/utils';
 
 export default function Component() {
-  const { handleSubmit, pending } = useHookForm(handler, addPermission);
-
   const form = useForm({
     resolver: zodResolver(permissionSchema),
     defaultValues: { name: String() }
+  });
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      loading: 'Adding permission...',
+      handler: addPermission,
+      data
+    });
   });
 
   return (
@@ -48,7 +52,7 @@ export default function Component() {
         <CardContent>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit(handleSubmit)}
+              onSubmit={handleSubmit}
               className='space-y-2'
               id='permission-form'>
               <FormField
@@ -73,11 +77,13 @@ export default function Component() {
         </CardContent>
         <CardFooter>
           <Button
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
             form='permission-form'
-            disabled={pending}
             type='submit'>
-            {pending ? 'Adding permission...' : 'Add permission'}
+            {form.formState.isSubmitting
+              ? 'Adding permission...'
+              : 'Add permission'}
           </Button>
         </CardFooter>
       </Card>

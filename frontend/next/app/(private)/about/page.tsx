@@ -5,42 +5,41 @@ import { readFile } from 'fs/promises';
 import path from 'path';
 
 import Component from '~/app/(private)/about/component';
+import { type Model, bioSchema } from '~/lib/schemas';
 import { removeFile, saveFile } from '~/lib/actions';
-import { bioSchema, Model } from '~/lib/schemas';
-import { catchErrors } from '~/lib/utils';
+import { ApiError } from '~/lib/utils';
 import prisma from '~/prisma/prisma';
 import { env } from '~/lib/config';
 import { auth } from '~/auth';
 
-export async function updateBio(id: string, data: Model['bioSchema']) {
-  try {
-    const result = bioSchema.safeParse(data);
+export async function updateBio(params: {
+  data: Model['bioSchema'];
+  id: string;
+}) {
+  const result = bioSchema.parse(params.data);
 
-    if (!result.success) return { message: 'Invalid inputs.', success: false };
+  const user = await prisma.user.findUnique({
+    select: { bio: true, id: true },
+    where: { id: params.id }
+  });
 
-    const user = await prisma.user.findUnique({
-      select: { bio: true, id: true },
-      where: { id }
-    });
+  if (!user) throw new ApiError({ message: 'Unauthorized.' });
+  if (user.bio) await removeFile(user.bio);
+  const fileName = `${user.id}.md`;
 
-    if (!user) return { message: 'Unauthorized.', success: false };
+  if (result.bio)
+    await saveFile(
+      new File([new Blob([result.bio], { type: 'text/md' })], fileName, {
+        type: 'text/md'
+      })
+    );
 
-    const fileName = `${user.id}.md`;
-    if (user.bio) await removeFile(user.bio);
+  await prisma.user.update({
+    where: { id: params.id },
+    data: { bio: fileName }
+  });
 
-    if (result.data.bio)
-      await saveFile(
-        new File([new Blob([result.data.bio], { type: 'text/md' })], fileName, {
-          type: 'text/md'
-        })
-      );
-
-    await prisma.user.update({ data: { bio: fileName }, where: { id } });
-
-    return { message: 'Profile updated successfully.', success: true };
-  } catch (error) {
-    return catchErrors(error as Error);
-  }
+  return 'Profile updated successfully.';
 }
 
 export default async function Page() {
@@ -48,7 +47,6 @@ export default async function Page() {
   if (!session?.user) notFound();
 
   const user = await prisma.user.findUnique({
-    select: { name: true, bio: true, id: true },
     where: { id: session?.user?.id }
   });
 

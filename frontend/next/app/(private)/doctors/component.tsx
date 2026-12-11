@@ -55,13 +55,13 @@ import {
 } from '~/components/ui/empty';
 import { CardContent, Card } from '~/components/ui/card';
 import { useIsMobile } from '~/hooks/use-mobile';
+import action, { formatTime } from '~/lib/utils';
 import { Button } from '~/components/ui/button';
 import { Badge } from '~/components/ui/badge';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import { nameSchema } from '~/lib/schemas';
 import Footer from '~/components/footer';
-import { formatTime } from '~/lib/utils';
 import { env } from '~/lib/config';
 
 import { updateSpeciality } from './page';
@@ -356,7 +356,13 @@ export function TableCellViewer(props: { item: User }) {
   const router = useRouter();
 
   const handleSubmit = form.handleSubmit(async data => {
-    await updateSpeciality({ id: props.item.id!, data });
+    await action({
+      handler: async data =>
+        await updateSpeciality({ id: props.item.id!, data }),
+      loading: 'Updating...',
+      data
+    });
+
     router.refresh();
   });
 

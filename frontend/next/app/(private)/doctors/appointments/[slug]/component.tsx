@@ -1,10 +1,10 @@
 'use client';
 
+import type { Prisma, User, Day } from '@prisma/client';
+
 import { zodResolver } from '@hookform/resolvers/zod';
-import { TimeSlot, User, Day } from '@prisma/client';
 import { isBefore, isAfter, format } from 'date-fns';
 import { useWatch, useForm } from 'react-hook-form';
-import { User as AuthUser } from 'next-auth';
 import { CalendarIcon } from 'lucide-react';
 
 import {
@@ -35,45 +35,43 @@ import {
   PopoverTrigger,
   Popover
 } from '~/components/ui/popover';
+import { getAppointment } from '@/(private)/doctors/appointments/[slug]/page';
+import action, { formatTime, getDate } from '~/lib/utils';
 import { Calendar } from '~/components/ui/calendar';
 import { Textarea } from '~/components/ui/textarea';
 import { appointmentSchema } from '~/lib/schemas';
-import { formatTime, getDate } from '~/lib/utils';
-import handler from '~/components/display-toast';
 import { Button } from '~/components/ui/button';
-import useHookForm from '~/hooks/use-hook-form';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import Footer from '~/components/footer';
 import { env } from '~/lib/config';
 
-import { getAppointment } from './page';
-
-export default function Component({
-  doctor,
-  user
-}: {
-  doctor: { timings: TimeSlot[] } & User;
-  user: AuthUser;
+export default function Component(props: {
+  doctor: Prisma.UserGetPayload<{ include: { timings: true } }>;
+  user: User;
 }) {
-  const { handleSubmit, pending } = useHookForm(
-    handler,
-    getAppointment.bind(null, doctor.id) as (
-      data: unknown
-    ) => Promise<{ success: boolean; message: string }>
-  );
+  const { doctor, user } = props;
 
   const form = useForm({
     defaultValues: {
-      doctor: doctor.name as string,
       email: user.email || String(),
       phone: user.phone || String(),
       city: user.city || String(),
       name: user.name || String(),
+      doctor: doctor.name!,
       notes: String(),
       time: String()
     },
     resolver: zodResolver(appointmentSchema)
+  });
+
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      handler: async data =>
+        await getAppointment({ doctorId: doctor.id, data }),
+      loading: 'Getting appointment...',
+      data
+    });
   });
 
   const formState = useWatch({ control: form.control });
@@ -91,7 +89,7 @@ export default function Component({
         <CardContent>
           <Form {...form}>
             <form
-              onSubmit={form.handleSubmit(handleSubmit)}
+              onSubmit={handleSubmit}
               className='space-y-2'
               id='appointment-form'>
               <div className='space-y-2'>
@@ -284,8 +282,11 @@ export default function Component({
           </Form>
         </CardContent>
         <CardFooter>
-          <Button form='appointment-form' disabled={pending} type='submit'>
-            {pending ? 'Saving...' : 'Save'}
+          <Button
+            disabled={form.formState.isSubmitting}
+            form='appointment-form'
+            type='submit'>
+            {form.formState.isSubmitting ? 'Saving...' : 'Save'}
           </Button>
         </CardFooter>
       </Card>

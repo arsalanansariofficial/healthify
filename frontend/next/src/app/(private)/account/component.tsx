@@ -52,10 +52,11 @@ import { updateDoctorProfile, updateUserProfile } from './page';
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
     include: {
+      timings: { omit: { createdAt: true; updatedAt: true; userId: true } };
       roles: { include: { permissions: true } };
       specialities: true;
-      timings: true;
     };
+    omit: { password: true };
   }>;
   specialities: { value: string; label: string }[];
 }) {
@@ -68,15 +69,11 @@ export default function Component(props: {
   );
 
   const defaultUserValues = {
-    city: user.city ? capitalize(user.city) : String(),
-    gender: (user.gender as Gender) || String(),
-    cover: user.cover || String(),
-    email: user.email || String(),
-    image: user.image || String(),
-    phone: user.phone || String(),
-    name: user.name || String(),
+    ...user,
+    cover: getImageUrl({ hasOAuth: user.hasOAuth, image: user.cover }),
+    image: getImageUrl({ hasOAuth: user.hasOAuth, image: user.image }),
     password: String()
-  };
+  } as Payload['userProfile'];
 
   const defaultDoctorValues = {
     ...defaultUserValues,
@@ -86,7 +83,7 @@ export default function Component(props: {
     specialities: user.specialities.map(s => s.id),
     gender: (user.gender as Gender) || String(),
     experience: user.experience || 0
-  };
+  } as Payload['doctorProfile'];
 
   const userForm = useForm({
     resolver: zodResolver(payload.userProfile),
@@ -94,8 +91,8 @@ export default function Component(props: {
   });
 
   const doctorForm = useForm({
-    defaultValues: defaultDoctorValues as Payload['doctorProfile'],
-    resolver: zodResolver(payload.doctorProfile)
+    resolver: zodResolver(payload.doctorProfile),
+    defaultValues: defaultDoctorValues
   });
 
   const submitDoctor = doctorForm.handleSubmit(async data => {
@@ -109,6 +106,9 @@ export default function Component(props: {
 
     router.refresh();
   });
+
+  const doctorFormState = useWatch({ control: doctorForm.control });
+  const userFormState = useWatch({ control: userForm.control });
 
   const submitUser = userForm.handleSubmit(async data => {
     await action({
@@ -146,14 +146,15 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <CoverUpload
+                        imageUrl={
+                          field.value instanceof File
+                            ? URL.createObjectURL(field.value)
+                            : field.value!
+                        }
                         onImageChange={file => {
                           doctorForm.setValue('cover', file);
                           field.onChange(file);
                         }}
-                        imageUrl={getImageUrl({
-                          hasOAuth: user.hasOAuth,
-                          image: user.cover
-                        })}
                         setIsUploading={setIsUploading}
                         className='h-80'
                       />
@@ -164,14 +165,15 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <AvatarUpload
+                        defaultAvatar={
+                          field.value instanceof File
+                            ? URL.createObjectURL(field.value)
+                            : field.value!
+                        }
                         onFileChange={file => {
-                          doctorForm.setValue('image', file);
-                          field.onChange(file);
+                          doctorForm.setValue('image', file || null);
+                          field.onChange(file || null);
                         }}
-                        defaultAvatar={getImageUrl({
-                          hasOAuth: user.hasOAuth,
-                          image: user.image
-                        })}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
                       />
                     )}
@@ -290,10 +292,7 @@ export default function Component(props: {
                   />
                   <Button
                     disabled={
-                      !hasFormChanged(
-                        defaultUserValues,
-                        useWatch({ control: userForm.control })
-                      ) ||
+                      !hasFormChanged(defaultUserValues, userFormState) ||
                       userForm.formState.isSubmitting ||
                       isUploading
                     }
@@ -310,14 +309,15 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <CoverUpload
+                        imageUrl={
+                          field.value instanceof File
+                            ? URL.createObjectURL(field.value)
+                            : field.value!
+                        }
                         onImageChange={file => {
                           userForm.setValue('cover', file);
                           field.onChange(file);
                         }}
-                        imageUrl={getImageUrl({
-                          hasOAuth: user.hasOAuth,
-                          image: user.cover
-                        })}
                         setIsUploading={setIsUploading}
                         className='h-80'
                       />
@@ -328,14 +328,15 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <AvatarUpload
+                        defaultAvatar={
+                          field.value instanceof File
+                            ? URL.createObjectURL(field.value)
+                            : field.value!
+                        }
                         onFileChange={file => {
-                          userForm.setValue('image', file);
-                          field.onChange(file);
+                          userForm.setValue('image', file || null);
+                          field.onChange(file || null);
                         }}
-                        defaultAvatar={getImageUrl({
-                          hasOAuth: user.hasOAuth,
-                          image: user.image
-                        })}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
                       />
                     )}
@@ -587,10 +588,7 @@ export default function Component(props: {
                   />
                   <Button
                     disabled={
-                      !hasFormChanged(
-                        { ...defaultDoctorValues },
-                        useWatch({ control: doctorForm.control })
-                      ) ||
+                      !hasFormChanged(defaultDoctorValues, doctorFormState) ||
                       doctorForm.formState.isSubmitting ||
                       isUploading
                     }

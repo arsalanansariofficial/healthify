@@ -13,8 +13,8 @@ function doctor() {
         time: z
           .string()
           .regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/)
-          .trim()
-          .toLowerCase(),
+          .toLowerCase()
+          .trim(),
         id: z.string().nonempty().toLowerCase().trim(),
         duration: z.coerce.number().positive(),
         day: z.enum(Day)
@@ -134,18 +134,15 @@ function userRoles() {
   });
 }
 
-function doctorProfile() {
-  return doctor().extend({
-    emailVerified: z.enum(['yes', 'no']).optional(),
-    password: z.string().nonempty().trim()
-  });
-}
-
 function login() {
   return z.object({
     password: z.string().nonempty().trim(),
     email: z.email().toLowerCase().trim()
   });
+}
+
+function doctorProfile() {
+  return doctor().extend({ password: z.string().nonempty().trim() });
 }
 
 function name() {

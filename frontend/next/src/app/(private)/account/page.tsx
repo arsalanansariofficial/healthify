@@ -178,7 +178,8 @@ export default async function Page() {
       specialities: true,
       timings: true
     },
-    where: { id: session?.user?.id }
+    where: { id: session?.user?.id },
+    omit: { password: true }
   });
 
   if (!user) notFound();

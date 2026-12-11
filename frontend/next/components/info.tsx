@@ -6,15 +6,15 @@ import {
   EmptyHeader,
   EmptyTitle,
   Empty
-} from '@/components/ui/empty';
+} from '~/components/ui/empty';
 import {
   InputGroupAddon,
   InputGroupInput,
   InputGroup
-} from '@/components/ui/input-group';
-import { Kbd } from '@/components/ui/kbd';
-import Router from '@/components/router';
-import { env } from '@/lib/config';
+} from '~/components/ui/input-group';
+import { Kbd } from '~/components/ui/kbd';
+import Router from '~/components/router';
+import { env } from '~/lib/config';
 
 export default function Info(props: { message: string; title: string }) {
   return (

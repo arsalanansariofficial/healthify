@@ -5,7 +5,7 @@ import { Permission, Role } from '@prisma/client';
 import GitHub from 'next-auth/providers/github';
 import bcrypt from 'bcrypt-mini';
 
-import prisma from '@/prisma/prisma';
+import prisma from '~/prisma/prisma';
 
 import { env } from './lib/config';
 

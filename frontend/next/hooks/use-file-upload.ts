@@ -9,7 +9,7 @@ import {
   useRef
 } from 'react';
 
-import { getFileErrorMessage, ext } from '@/lib/utils';
+import { getFileErrorMessage, ext } from '~/lib/utils';
 
 export type FileUploadActions = {
   getInputProps: (

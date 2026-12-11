@@ -14,15 +14,15 @@ import {
   CardAction,
   CardTitle,
   Card
-} from '@/components/ui/card';
-import { TabsContent, TabsTrigger, TabsList, Tabs } from '@/components/ui/tabs';
-import { FormControl, FormField, FormItem, Form } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/textarea';
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { bioSchema } from '@/lib/schemas';
-import { getDate } from '@/lib/utils';
+} from '~/components/ui/card';
+import { TabsContent, TabsTrigger, TabsList, Tabs } from '~/components/ui/tabs';
+import { FormControl, FormField, FormItem, Form } from '~/components/ui/form';
+import { Textarea } from '~/components/ui/textarea';
+import handler from '~/components/display-toast';
+import { Button } from '~/components/ui/button';
+import useHookForm from '~/hooks/use-hook-form';
+import { bioSchema } from '~/lib/schemas';
+import { getDate } from '~/lib/utils';
 
 import { updateBio } from './page';
 

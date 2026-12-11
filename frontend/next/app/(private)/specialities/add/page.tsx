@@ -3,9 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import z from 'zod';
 
-import { nameSchema } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
+import { nameSchema } from '~/lib/schemas';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
 
 import Component from './component';
 

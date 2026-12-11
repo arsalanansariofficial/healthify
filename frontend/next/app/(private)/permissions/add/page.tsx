@@ -1,9 +1,9 @@
 'use server';
 
-import Component from '@/app/(private)/permissions/add/component';
-import { permissionSchema, Model } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
+import Component from '~/app/(private)/permissions/add/component';
+import { permissionSchema, Model } from '~/lib/schemas';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
 
 export async function addPermission(params: Model['permissionSchema']) {
   const result = permissionSchema.safeParse(params);

@@ -5,10 +5,7 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { signIn } from 'next-auth/react';
-import { useState } from 'react';
-import { toast } from 'sonner';
 import Link from 'next/link';
-import z from 'zod';
 
 import {
   CardDescription,
@@ -18,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
   Card
-} from '@/components/ui/card';
+} from '~/components/ui/card';
 import {
   FormControl,
   FormMessage,
@@ -26,45 +23,26 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { loginSchema } from '@/lib/schemas';
-import { login } from '@/lib/actions';
-import { getDate } from '@/lib/utils';
+} from '~/components/ui/form';
+import { Button } from '~/components/ui/button';
+import { Input } from '~/components/ui/input';
+import { loginSchema } from '~/lib/schemas';
+import { login } from '~/lib/actions';
+import action from '~/lib/utils';
 
-export default function Component({ error }: { error?: string }) {
-  const [pending, setPending] = useState(false);
-
+export default function Component(props: { error?: string }) {
   const form = useForm({
     defaultValues: { password: String(), email: String() },
     resolver: zodResolver(loginSchema)
   });
 
-  async function handleSubmit(data: z.infer<typeof loginSchema>) {
-    setPending(true);
-    const result = await login(data);
-
-    if (error)
-      toast(<h2 className='text-destructive'>{error}</h2>, {
-        description: <p className='text-destructive'>{getDate()}</p>,
-        position: 'top-center'
-      });
-
-    if (result?.success)
-      toast(result.message, {
-        description: <span className='text-foreground'>{getDate()}</span>,
-        position: 'top-center'
-      });
-
-    if (!result?.success && result?.message)
-      toast(<h2 className='text-destructive'>{result?.message}</h2>, {
-        description: <p className='text-destructive'>{getDate()}</p>,
-        position: 'top-center'
-      });
-
-    setPending(false);
-  }
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({
+      handler: async data => await login({ data }),
+      error: props.error,
+      data
+    });
+  });
 
   return (
     <section>
@@ -82,10 +60,7 @@ export default function Component({ error }: { error?: string }) {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className='space-y-2'
-              id='login-form'>
+            <form onSubmit={handleSubmit} className='space-y-2' id='login-form'>
               <FormField
                 render={({ field }) => (
                   <FormItem>
@@ -130,11 +105,11 @@ export default function Component({ error }: { error?: string }) {
         </CardContent>
         <CardFooter className='grid gap-2'>
           <Button
+            disabled={form.formState.isSubmitting}
             className='cursor-pointer'
-            disabled={pending}
             form='login-form'
             type='submit'>
-            {pending ? 'Logging in...' : 'Login'}
+            {form.formState.isSubmitting ? 'Logging in...' : 'Login'}
           </Button>
           <Button
             onClick={() => signIn('github')}

@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
   Card
-} from '@/components/ui/card';
+} from '~/components/ui/card';
 import {
   FormControl,
   FormMessage,
@@ -22,7 +22,7 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
+} from '~/components/ui/form';
 import {
   hasFormChanged,
   hasPermission,
@@ -30,22 +30,22 @@ import {
   formatTime,
   getDate,
   hasRole
-} from '@/lib/utils';
+} from '~/lib/utils';
 import {
   SelectContent,
   SelectTrigger,
   SelectValue,
   SelectItem,
   Select
-} from '@/components/ui/select';
-import { appointmentSummarySchema } from '@/lib/schemas';
-import TableUpload from '@/components/table-upload';
-import { Textarea } from '@/components/ui/textarea';
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { Input } from '@/components/ui/input';
-import Footer from '@/components/footer';
+} from '~/components/ui/select';
+import { appointmentSummarySchema } from '~/lib/schemas';
+import TableUpload from '~/components/table-upload';
+import { Textarea } from '~/components/ui/textarea';
+import handler from '~/components/display-toast';
+import { Button } from '~/components/ui/button';
+import useHookForm from '~/hooks/use-hook-form';
+import { Input } from '~/components/ui/input';
+import Footer from '~/components/footer';
 
 import { updateAppointment } from './page';
 

@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
   Card
-} from '@/components/ui/card';
+} from '~/components/ui/card';
 import {
   FormControl,
   FormMessage,
@@ -22,30 +22,30 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
+} from '~/components/ui/form';
 import {
   SelectContent,
   SelectTrigger,
   SelectValue,
   SelectItem,
   Select
-} from '@/components/ui/select';
+} from '~/components/ui/select';
 import {
   PopoverContent,
   PopoverTrigger,
   Popover
-} from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
-import { Textarea } from '@/components/ui/textarea';
-import { appointmentSchema } from '@/lib/schemas';
-import { formatTime, getDate } from '@/lib/utils';
-import handler from '@/components/display-toast';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import Footer from '@/components/footer';
-import { env } from '@/lib/config';
+} from '~/components/ui/popover';
+import { Calendar } from '~/components/ui/calendar';
+import { Textarea } from '~/components/ui/textarea';
+import { appointmentSchema } from '~/lib/schemas';
+import { formatTime, getDate } from '~/lib/utils';
+import handler from '~/components/display-toast';
+import { Button } from '~/components/ui/button';
+import useHookForm from '~/hooks/use-hook-form';
+import { Input } from '~/components/ui/input';
+import { Label } from '~/components/ui/label';
+import Footer from '~/components/footer';
+import { env } from '~/lib/config';
 
 import { getAppointment } from './page';
 

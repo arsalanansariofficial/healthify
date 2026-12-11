@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
   Card
-} from '@/components/ui/card';
+} from '~/components/ui/card';
 import {
   FormControl,
   FormMessage,
@@ -18,13 +18,13 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
-import handler from '@/components/display-toast';
-import { permissionSchema } from '@/lib/schemas';
-import { Button } from '@/components/ui/button';
-import useHookForm from '@/hooks/use-hook-form';
-import { Input } from '@/components/ui/input';
-import Footer from '@/components/footer';
+} from '~/components/ui/form';
+import handler from '~/components/display-toast';
+import { permissionSchema } from '~/lib/schemas';
+import { Button } from '~/components/ui/button';
+import useHookForm from '~/hooks/use-hook-form';
+import { Input } from '~/components/ui/input';
+import Footer from '~/components/footer';
 
 import { addPermission } from './page';
 

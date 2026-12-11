@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 
-import { Button } from '@/components/ui/button';
-import { verifyToken } from '@/lib/actions';
-import { cn } from '@/lib/utils';
+import { Button } from '~/components/ui/button';
+import { verifyToken } from '~/lib/actions';
+import { cn } from '~/lib/utils';
 
 export default async function Page({
   searchParams

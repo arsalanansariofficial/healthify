@@ -10,8 +10,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { User } from 'next-auth';
 import Link from 'next/link';
 
-import { Button } from '@/components/ui/button';
-import { hasPermission } from '@/lib/utils';
+import { Button } from '~/components/ui/button';
+import { hasPermission } from '~/lib/utils';
 
 export const MENU = new Map([
   [

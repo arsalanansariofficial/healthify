@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
 
-import { Toaster } from '@/components/ui/sonner';
-import Session from '@/components/session';
-import Sidebar from '@/components/sidebar';
-import Header from '@/components/header';
-import { auth } from '@/auth';
+import { Toaster } from '~/components/ui/sonner';
+import Session from '~/components/session';
+import Sidebar from '~/components/sidebar';
+import Header from '~/components/header';
+import { auth } from '~/auth';
 
 export default async function Layout({
   children

@@ -4,9 +4,9 @@ import { CloudUpload, ImageIcon, Upload, XIcon } from 'lucide-react';
 import { RefObject, useState } from 'react';
 import Image from 'next/image';
 
-import { useFileUpload } from '@/hooks/use-file-upload';
-import { getFilePreview, cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { useFileUpload } from '~/hooks/use-file-upload';
+import { getFilePreview, cn } from '~/lib/utils';
+import { Button } from '~/components/ui/button';
 
 export default function CoverUpload({
   maxSize = 5 * 1024 * 1024,

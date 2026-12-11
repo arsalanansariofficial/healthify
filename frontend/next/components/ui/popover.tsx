@@ -9,7 +9,7 @@ import {
 } from '@radix-ui/react-popover';
 import { useMemo } from 'react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '~/lib/utils';
 
 type PopoverContentProps = React.ComponentProps<typeof Content>;
 type PopoverTriggerProps = React.ComponentProps<typeof Trigger>;

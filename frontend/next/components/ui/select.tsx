@@ -18,7 +18,7 @@ import {
 } from '@radix-ui/react-select';
 import { ChevronDownIcon, ChevronUpIcon, CheckIcon, Group } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '~/lib/utils';
 
 type SelectTriggerProps = React.ComponentProps<typeof Trigger> & {
   size?: 'default' | 'sm';

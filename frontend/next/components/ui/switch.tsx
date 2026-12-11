@@ -2,7 +2,7 @@
 
 import { Thumb, Root } from '@radix-ui/react-switch';
 
-import { cn } from '@/lib/utils';
+import { cn } from '~/lib/utils';
 
 type Props = React.ComponentProps<typeof Root>;
 

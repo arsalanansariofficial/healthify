@@ -9,8 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
   Dialog
-} from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+} from '~/components/ui/dialog';
+import { cn } from '~/lib/utils';
 
 type CommandDialogProps = {
   showCloseButton?: boolean;

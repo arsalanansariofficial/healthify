@@ -17,13 +17,13 @@ import {
   DrawerClose,
   DrawerTitle,
   Drawer
-} from '@/components/ui/drawer';
+} from '~/components/ui/drawer';
 import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenu
-} from '@/components/ui/dropdown-menu';
+} from '~/components/ui/dropdown-menu';
 import {
   FormMessage,
   FormControl,
@@ -31,28 +31,28 @@ import {
   FormLabel,
   FormItem,
   Form
-} from '@/components/ui/form';
+} from '~/components/ui/form';
 import {
   SelectContent,
   SelectTrigger,
   SelectValue,
   SelectItem,
   Select
-} from '@/components/ui/select';
-import { DragHandle, DataTable } from '@/components/ui/data-table';
-import { hasPermission, catchErrors } from '@/lib/utils';
-import { ChartConfig } from '@/components/ui/chart';
-import { Checkbox } from '@/components/ui/checkbox';
-import { userSchema, Model } from '@/lib/schemas';
-import handler from '@/components/display-toast';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import useHookForm from '@/hooks/use-hook-form';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import Footer from '@/components/footer';
-import Chart from '@/components/chart';
+} from '~/components/ui/select';
+import { DragHandle, DataTable } from '~/components/ui/data-table';
+import { hasPermission, catchErrors } from '~/lib/utils';
+import { ChartConfig } from '~/components/ui/chart';
+import { Checkbox } from '~/components/ui/checkbox';
+import { userSchema, Model } from '~/lib/schemas';
+import handler from '~/components/display-toast';
+import { useIsMobile } from '~/hooks/use-mobile';
+import { Button } from '~/components/ui/button';
+import { Switch } from '~/components/ui/switch';
+import useHookForm from '~/hooks/use-hook-form';
+import { Badge } from '~/components/ui/badge';
+import { Input } from '~/components/ui/input';
+import Footer from '~/components/footer';
+import Chart from '~/components/chart';
 
 import { verifyEmail, deleteUsers, updateUser, deleteUser } from './page';
 

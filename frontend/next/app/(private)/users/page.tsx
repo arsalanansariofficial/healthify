@@ -8,12 +8,12 @@ import {
   getMonthlyUserData,
   getDashboardCards,
   removeFile
-} from '@/lib/actions';
-import Component from '@/app/(private)/users/component';
-import { userSchema, Model } from '@/lib/schemas';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-import { auth } from '@/auth';
+} from '~/lib/actions';
+import Component from '~/app/(private)/users/component';
+import { userSchema, Model } from '~/lib/schemas';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { auth } from '~/auth';
 
 export async function updateUser(id: string, data: Model['userSchema']) {
   const result = userSchema.safeParse(data);

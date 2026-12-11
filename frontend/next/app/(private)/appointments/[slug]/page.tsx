@@ -4,13 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { User } from 'next-auth';
 
-import Component from '@/app/(private)/appointments/[slug]/component';
-import { appointmentSummarySchema, Model } from '@/lib/schemas';
-import { FileMetadata } from '@/hooks/use-file-upload';
-import { removeFile, saveFile } from '@/lib/actions';
-import { catchErrors } from '@/lib/utils';
-import prisma from '@/prisma/prisma';
-import { auth } from '@/auth';
+import Component from '~/app/(private)/appointments/[slug]/component';
+import { appointmentSummarySchema, Model } from '~/lib/schemas';
+import { FileMetadata } from '~/hooks/use-file-upload';
+import { removeFile, saveFile } from '~/lib/actions';
+import { catchErrors } from '~/lib/utils';
+import prisma from '~/prisma/prisma';
+import { auth } from '~/auth';
 
 export async function updateAppointment(
   id: string,

@@ -5,7 +5,7 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons/faGithub';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 
-import { env } from '@/lib/config';
+import { env } from '~/lib/config';
 
 export default function Footer() {
   return (

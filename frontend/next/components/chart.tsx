@@ -10,7 +10,7 @@ import {
   ChartTooltip,
   ChartConfig,
   ChartLegend
-} from '@/components/ui/chart';
+} from '~/components/ui/chart';
 
 type Props = {
   chartConfig: ChartConfig;

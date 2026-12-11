@@ -1,13 +1,25 @@
 import { isBefore, format, parse, set } from 'date-fns';
+import { AuthError, type User } from 'next-auth';
 import { type ClassValue, clsx } from 'clsx';
-import { AuthError, User } from 'next-auth';
 import { twMerge } from 'tailwind-merge';
 import { titleCase } from 'moderndash';
 import { Day } from '@prisma/client';
+import { toast } from 'sonner';
 
-import { FileMetadata } from '@/hooks/use-file-upload';
+import type { FileMetadata } from '~/hooks/use-file-upload';
 
-import { env } from './config';
+import { env } from '~/lib/config';
+
+export class ApiError extends Error {
+  constructor(config?: { message?: string; name?: string }) {
+    super();
+    const message = 'An unknown error occurred.';
+    this.message = config?.message || message;
+
+    if (env.NODE_ENV === 'production') this.message = message;
+    this.name = config?.name || 'ApiError';
+  }
+}
 
 export function catchErrors(error: Error) {
   if (error.name === 'PrismaClientKnownRequestError')
@@ -72,6 +84,27 @@ export function hasFormChanged<T extends Record<string, unknown>>(
 
     return false;
   });
+}
+
+export default async function action<T>(params: {
+  handler: (data: T) => Promise<string>;
+  loading?: string;
+  error?: string;
+  data: T;
+}) {
+  const config = {
+    id: params.loading && toast.loading(params.loading),
+    description: getDate()
+  };
+
+  try {
+    toast.success(await params.handler(params.data), config);
+    if (params.error) toast.error(params.error, config);
+  } catch (e) {
+    const error = e as Error;
+    if (error.message === 'NEXT_REDIRECT') toast.dismiss(config.id);
+    else toast.error(catchErrors(error).message, config);
+  }
 }
 
 export function getFileErrorMessage(

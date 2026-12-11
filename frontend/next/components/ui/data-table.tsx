@@ -41,7 +41,7 @@ import {
   useSortable,
   arrayMove
 } from '@dnd-kit/sortable';
-import React, { useEffect, ReactNode, useState, useMemo, useId } from 'react';
+import { useEffect, ReactNode, useState, useMemo, useId } from 'react';
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { CalendarIcon } from 'lucide-react';
 import { useDebounce } from 'use-debounce';
@@ -53,7 +53,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenu
-} from '@/components/ui/dropdown-menu';
+} from '~/components/ui/dropdown-menu';
 import {
   TableHeader,
   TableHead,
@@ -61,26 +61,26 @@ import {
   TableCell,
   TableRow,
   Table
-} from '@/components/ui/table';
+} from '~/components/ui/table';
 import {
   SelectTrigger,
   SelectContent,
   SelectValue,
   SelectItem,
   Select
-} from '@/components/ui/select';
+} from '~/components/ui/select';
 import {
   PopoverContent,
   PopoverTrigger,
   Popover
-} from '@/components/ui/popover';
-import { TabsContent, Tabs } from '@/components/ui/tabs';
-import { TimePicker } from '@/components/time-picker';
-import { Calendar } from '@/components/ui/calendar';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { getDate } from '@/lib/utils';
+} from '~/components/ui/popover';
+import { TabsContent, Tabs } from '~/components/ui/tabs';
+import { TimePicker } from '~/components/time-picker';
+import { Calendar } from '~/components/ui/calendar';
+import { Button } from '~/components/ui/button';
+import { Input } from '~/components/ui/input';
+import { Label } from '~/components/ui/label';
+import { getDate } from '~/lib/utils';
 
 export function DataTable<T extends { id: string }>(props: {
   filterConfig: {

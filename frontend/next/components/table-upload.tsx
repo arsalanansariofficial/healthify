@@ -29,7 +29,7 @@ import {
   type FileMetadata,
   useFileUpload,
   formatBytes
-} from '@/hooks/use-file-upload';
+} from '~/hooks/use-file-upload';
 import {
   TableHeader,
   TableBody,
@@ -37,16 +37,16 @@ import {
   TableHead,
   TableRow,
   Table
-} from '@/components/ui/table';
+} from '~/components/ui/table';
 import {
   AlertDescription,
   AlertContent,
   AlertTitle,
   AlertIcon,
   Alert
-} from '@/components/ui/alert';
-import { getFilePreview, toAbsoluteUrl, cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+} from '~/components/ui/alert';
+import { getFilePreview, toAbsoluteUrl, cn } from '~/lib/utils';
+import { Button } from '~/components/ui/button';
 
 import { Badge } from './ui/badge';
 

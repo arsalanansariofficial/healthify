@@ -1,7 +1,7 @@
 'use client';
 
-import Info from '@/components/info';
-import { env } from '@/lib/config';
+import Info from '~/components/info';
+import { env } from '~/lib/config';
 
 export default function Page(props: {
   error: { digest?: string } & Error;
@@ -16,7 +16,7 @@ export default function Page(props: {
               ? 'There is some error while processing your request, please try again after some time!'
               : props.error.message
           }
-          title='500 - Internal Server Error'
+          title={props.error.name || '500 - Internal Server Error'}
         />
       </section>
     </main>

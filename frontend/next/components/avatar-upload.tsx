@@ -3,9 +3,9 @@
 import { User, X } from 'lucide-react';
 import Image from 'next/image';
 
-import { useFileUpload } from '@/hooks/use-file-upload';
-import { getFilePreview, cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { useFileUpload } from '~/hooks/use-file-upload';
+import { getFilePreview, cn } from '~/lib/utils';
+import { Button } from '~/components/ui/button';
 
 export default function AvatarUpload({
   maxSize = 2 * 1024 * 1024,

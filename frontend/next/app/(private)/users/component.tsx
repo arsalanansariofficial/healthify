@@ -46,7 +46,7 @@ import {
   deleteUser
 } from '@/(private)/users/page';
 import { DragHandle, DataTable } from '~/components/ui/data-table';
-import { hasPermission, catchErrors } from '~/lib/utils';
+import action, { hasPermission, catchErrors } from '~/lib/utils';
 import { type ChartConfig } from '~/components/ui/chart';
 import { userSchema, type Model } from '~/lib/schemas';
 import { Checkbox } from '~/components/ui/checkbox';
@@ -75,7 +75,13 @@ export function TableCellViewer(props: {
   });
 
   const handleSubmit = form.handleSubmit(async data => {
-    await updateUser({ id: props.item.id, data });
+    await action({
+      handler(data) {
+        return updateUser({ id: props.item.id, data });
+      },
+      loading: 'Updating...',
+      data
+    });
   });
 
   return (
@@ -369,26 +375,19 @@ function Menu({
         <DropdownMenuItem
           onClick={async () => {
             if (!isHeader)
-              toast.promise(deleteUser(id as string), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
+              return toast.promise(deleteUser(id!), {
                 success: 'Deleted successfully.',
+                error: error => error.message,
                 loading: 'Deleting user',
                 position: 'top-center'
               });
 
-            if (isHeader)
-              toast.promise(deleteUsers(ids as string[]), {
-                error(error) {
-                  const { message } = catchErrors(error as Error);
-                  return <span className='text-destructive'>{message}</span>;
-                },
-                success: 'Deleted successfully.',
-                loading: 'Deleting users',
-                position: 'top-center'
-              });
+            return toast.promise(deleteUsers(ids!), {
+              success: 'Deleted successfully.',
+              error: error => error.message,
+              loading: 'Deleting users',
+              position: 'top-center'
+            });
           }}
           variant='destructive'>
           Delete

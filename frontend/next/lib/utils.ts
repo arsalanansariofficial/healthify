@@ -60,8 +60,6 @@ export function hasFormChanged<T extends Record<string, unknown>>(
     const initialValue = initialValues[key];
     const currentValue = currentValues[key];
 
-    if (!currentValue) return false;
-
     if (typeof currentValue === 'string')
       return currentValue.trim() !== String() && currentValue !== initialValue;
 
@@ -81,6 +79,8 @@ export function hasFormChanged<T extends Record<string, unknown>>(
 
     if (typeof currentValue === 'object')
       return JSON.stringify(currentValue) !== JSON.stringify(initialValue);
+
+    if (initialValue !== currentValue) return true;
 
     return false;
   });

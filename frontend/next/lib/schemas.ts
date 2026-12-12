@@ -1,3 +1,4 @@
+/* eslint-disable perfectionist/sort-objects */
 import { AppointmentStatus, Gender, Day } from '@prisma/client';
 import { z } from 'zod';
 
@@ -161,20 +162,8 @@ export const userProfileSchema = z.object({
     .regex(/^\+?\d{10,15}$/, { error: exp('phone', '+919876543210') })
     .trim()
     .toLowerCase(),
-  cover: z.union([
-    z
-      .string({ error: valid('file') })
-      .trim()
-      .toLowerCase(),
-    z.file()
-  ]),
-  image: z.union([
-    z
-      .string({ error: valid('file') })
-      .trim()
-      .toLowerCase(),
-    z.file()
-  ]),
+  cover: z.union([z.string().toLowerCase().trim(), z.file()]).nullish(),
+  image: z.union([z.string().toLowerCase().trim(), z.file()]).nullish(),
   name: z
     .string({ error: valid('name') })
     .nonempty(required('name'))
@@ -273,20 +262,8 @@ export const doctorSchema = z.object({
     .regex(/^\+?\d{10,15}$/, { error: exp('phone', '+919876543210') })
     .trim()
     .toLowerCase(),
-  cover: z.union([
-    z
-      .string({ error: valid('file') })
-      .trim()
-      .toLowerCase(),
-    z.file()
-  ]),
-  image: z.union([
-    z
-      .string({ error: valid('file') })
-      .trim()
-      .toLowerCase(),
-    z.file()
-  ]),
+  cover: z.union([z.string().toLowerCase().trim(), z.file()]).nullish(),
+  image: z.union([z.string().toLowerCase().trim(), z.file()]).nullish(),
   name: z
     .string({ error: valid('name') })
     .nonempty(required('name'))

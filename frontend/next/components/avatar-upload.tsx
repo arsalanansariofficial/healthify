@@ -7,17 +7,19 @@ import { useFileUpload } from '~/hooks/use-file-upload';
 import { getFilePreview, cn } from '~/lib/utils';
 import { Button } from '~/components/ui/button';
 
-export default function AvatarUpload({
-  maxSize = 2 * 1024 * 1024,
-  defaultAvatar,
-  onFileChange,
-  className
-}: {
-  onFileChange?: (file: File) => void;
+export default function AvatarUpload(props: {
+  onFileChange?: (file?: File) => void;
   defaultAvatar?: string;
   className?: string;
   maxSize?: number;
 }) {
+  const {
+    maxSize = 2 * 1024 * 1024,
+    defaultAvatar,
+    onFileChange,
+    className
+  } = props;
+
   const [
     {
       files: [currentFile],
@@ -33,7 +35,7 @@ export default function AvatarUpload({
       removeFile
     }
   ] = useFileUpload({
-    onFilesChange([file]) {
+    onFilesChange: ([file]) => {
       if (file && file.id !== 'image') onFileChange?.(file.file as File);
     },
     initialFiles: [getFilePreview('image', defaultAvatar).file],
@@ -45,6 +47,7 @@ export default function AvatarUpload({
 
   function handleRemove() {
     if (currentFile) removeFile(currentFile.id);
+    onFileChange?.();
   }
 
   return (

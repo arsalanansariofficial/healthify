@@ -1,28 +1,37 @@
 'use client';
 
+import {
+  type SetStateAction,
+  type RefObject,
+  type Dispatch,
+  useEffect,
+  useState
+} from 'react';
 import { CloudUpload, ImageIcon, Upload, XIcon } from 'lucide-react';
-import { type RefObject, useState } from 'react';
 import Image from 'next/image';
 
 import { useFileUpload } from '~/hooks/use-file-upload';
 import { getFilePreview, cn } from '~/lib/utils';
 import { Button } from '~/components/ui/button';
 
-export default function CoverUpload({
-  maxSize = 5 * 1024 * 1024,
-  accept = 'image/*',
-  onImageChange,
-  buttonRef,
-  className,
-  imageUrl
-}: {
-  buttonRef: RefObject<HTMLButtonElement | null>;
-  onImageChange?: (file: File | null) => void;
+export default function CoverUpload(props: {
+  setIsUploading?: Dispatch<SetStateAction<boolean>>;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
+  onImageChange?: (file?: File | null) => void;
   className?: string;
   imageUrl?: string;
   maxSize?: number;
   accept?: string;
 }) {
+  const {
+    maxSize = 5 * 1024 * 1024,
+    accept = 'image/*',
+    onImageChange,
+    buttonRef,
+    className,
+    imageUrl
+  } = props;
+
   const [
     {
       files: [coverImage],
@@ -39,14 +48,15 @@ export default function CoverUpload({
     }
   ] = useFileUpload({
     onFilesChange([file]) {
-      if (file) {
-        simulateUpload();
-        setIsUploading(true);
-        setUploadProgress(0);
-        setImageLoading(true);
-        if (buttonRef.current) buttonRef.current.disabled = true;
-        if (file.id !== 'cover') onImageChange?.(file.file as File);
-      }
+      if (!file) return onImageChange?.();
+
+      if (file.id !== 'cover') onImageChange?.(file.file as File);
+      if (buttonRef?.current) buttonRef.current.disabled = true;
+
+      setImageLoading(true);
+      setIsUploading(true);
+      setUploadProgress(0);
+      simulateUpload();
     },
     initialFiles: [getFilePreview('cover', imageUrl).file],
     multiple: false,
@@ -60,13 +70,19 @@ export default function CoverUpload({
   const [uploadProgress, setUploadProgress] = useState(0);
   const hasImage = coverImage && coverImage.preview;
 
+  useEffect(() => {
+    props.setIsUploading?.(isUploading);
+  }, [isUploading, props]);
+
   function simulateUpload() {
     const interval = setInterval(() => {
       setUploadProgress(prev => {
         if (prev >= 100) {
+          if (buttonRef?.current) buttonRef.current.disabled = false;
+
           clearInterval(interval);
           setIsUploading(false);
-          if (buttonRef.current) buttonRef.current.disabled = false;
+
           return 100;
         }
 
@@ -77,11 +93,12 @@ export default function CoverUpload({
   }
 
   function removeCoverImage() {
-    clearFiles();
-    setUploadProgress(0);
-    setIsUploading(false);
+    if (buttonRef?.current) buttonRef.current.disabled = false;
+
     setImageLoading(false);
-    if (buttonRef.current) buttonRef.current.disabled = false;
+    setIsUploading(false);
+    setUploadProgress(0);
+    clearFiles();
   }
 
   return (

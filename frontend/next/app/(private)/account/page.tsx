@@ -35,8 +35,18 @@ export async function updateDoctorProfile(params: {
     });
 
   const { cover, image } = result;
-  let coverName = cover as string;
-  let imageName = image as string;
+  let coverName: string | null = cover as null;
+  let imageName: string | null = image as null;
+
+  if (!image && user.image) {
+    await removeFile(user.image);
+    imageName = null;
+  }
+
+  if (!cover && user.cover) {
+    await removeFile(user.cover);
+    coverName = null;
+  }
 
   if (image instanceof File && image?.size && user.image)
     await removeFile(user.image);
@@ -115,8 +125,18 @@ export async function updateUserProfile(params: {
     });
 
   const { cover, image } = result;
-  let coverName = cover as string;
-  let imageName = image as string;
+  let coverName: string | null = cover as null;
+  let imageName: string | null = image as null;
+
+  if (!image && user.image) {
+    await removeFile(user.image);
+    imageName = null;
+  }
+
+  if (!cover && user.cover) {
+    await removeFile(user.cover);
+    coverName = null;
+  }
 
   if (image instanceof File && image?.size && user.image)
     await removeFile(user.image);

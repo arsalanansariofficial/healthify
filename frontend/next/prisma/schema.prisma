@@ -22,11 +22,11 @@ enum AppointmentStatus {
 enum Day {
   sunday
   monday
-  friday
   tuesday
-  thursday
-  saturday
   wednesday
+  thursday
+  friday
+  saturday
 }
 
 model Speciality {

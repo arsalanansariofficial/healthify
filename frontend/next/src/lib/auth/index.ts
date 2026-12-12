@@ -54,6 +54,7 @@ export const {
   },
   providers: [
     GitHub({
+      issuer: 'https://github.com/login/oauth',
       clientSecret: env.GITHUB_CLIENT_SECRET,
       clientId: env.GITHUB_CLIENT_ID
     }),

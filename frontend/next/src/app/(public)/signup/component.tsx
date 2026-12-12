@@ -127,7 +127,7 @@ export default function Component() {
             {form.formState.isSubmitting ? 'Signing up...' : 'Signup'}
           </Button>
           <Button
-            onClick={() => signIn('github')}
+            onClick={() => signIn('github', { redirectTo: '/dashboard' })}
             className='cursor-pointer'
             variant='outline'>
             <FontAwesomeIcon icon={faGithub} size='5x' />

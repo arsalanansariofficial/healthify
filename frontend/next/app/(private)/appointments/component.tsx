@@ -16,9 +16,13 @@ import {
   DropdownMenuItem,
   DropdownMenu
 } from '~/components/ui/dropdown-menu';
+import {
+  updateAppointmentStatus,
+  deleteAppointments,
+  deleteAppointment
+} from '@/(private)/appointments/page';
 import action, {
   hasPermission,
-  catchErrors,
   formatTime,
   threshold,
   getDate,
@@ -30,12 +34,6 @@ import { Checkbox } from '~/components/ui/checkbox';
 import { Button } from '~/components/ui/button';
 import Footer from '~/components/footer';
 import { env } from '~/lib/config';
-
-import {
-  updateAppointmentStatus,
-  deleteAppointments,
-  deleteAppointment
-} from './page';
 
 type Row = {
   status: AppointmentStatus;
@@ -211,9 +209,10 @@ export default function Component(props: {
 function Menu(props: { appointment: Row; user: User }) {
   const { status, date, time, id } = props.appointment;
   const isInFuture = threshold(date, time, env.SESSION_EXPIRES_AT * 1000);
-  const form = useForm();
+  const confirmationForm = useForm();
+  const cancellationForm = useForm();
 
-  const confirmAppointment = form.handleSubmit(async () => {
+  const confirmAppointment = confirmationForm.handleSubmit(async () => {
     await action({
       async handler() {
         return await updateAppointmentStatus({ status: 'confirmed', id });
@@ -223,14 +222,13 @@ function Menu(props: { appointment: Row; user: User }) {
     });
   });
 
-  const cancelAppointment = form.handleSubmit(async () => {
+  const cancelAppointment = cancellationForm.handleSubmit(async () => {
     await action({
-      async handler() {
-        return await updateAppointmentStatus({
+      handler: async () =>
+        await updateAppointmentStatus({
           status: AppointmentStatus.cancelled,
           id
-        });
-      },
+        }),
       loading: 'Updating appointment.',
       data: undefined
     });
@@ -252,11 +250,9 @@ function Menu(props: { appointment: Row; user: User }) {
           <DropdownMenuItem
             onClick={() => {
               toast.promise(deleteAppointment(id), {
-                error: error => (
-                  <span className='text-destructive'>{error.message}</span>
-                ),
                 loading: 'Deleting appointment...',
                 success: 'Deleted successfully.',
+                error: error => error.message,
                 position: 'top-center'
               });
             }}
@@ -271,10 +267,12 @@ function Menu(props: { appointment: Row; user: User }) {
           hasPermission(props.user.permissions, 'cancel:appointment') && (
             <DropdownMenuItem
               className='flex cursor-pointer items-center justify-between gap-1'
-              disabled={form.formState.isSubmitting}
+              disabled={cancellationForm.formState.isSubmitting}
               onClick={cancelAppointment}>
               <span>
-                {form.formState.isSubmitting ? 'Updating...' : 'Cancel'}
+                {cancellationForm.formState.isSubmitting
+                  ? 'Updating...'
+                  : 'Cancel'}
               </span>
               <X />
             </DropdownMenuItem>
@@ -284,10 +282,12 @@ function Menu(props: { appointment: Row; user: User }) {
           hasPermission(props.user.permissions, 'confirm:appointment') && (
             <DropdownMenuItem
               className='flex cursor-pointer items-center justify-between gap-1'
-              disabled={form.formState.isSubmitting}
+              disabled={confirmationForm.formState.isSubmitting}
               onClick={confirmAppointment}>
               <span>
-                {form.formState.isSubmitting ? 'Updating...' : 'Confirm'}
+                {confirmationForm.formState.isSubmitting
+                  ? 'Updating...'
+                  : 'Confirm'}
               </span>
               <Check />
             </DropdownMenuItem>
@@ -332,12 +332,9 @@ function HeaderMenu({ ids }: { ids: string[] }) {
         <DropdownMenuItem
           onClick={async () => {
             toast.promise(deleteAppointments(ids), {
-              error(error) {
-                const { message } = catchErrors(error as Error);
-                return <span className='text-destructive'>{message}</span>;
-              },
               success: 'Deleted successfully.',
               loading: 'Deleting appointments',
+              error: error => error.message,
               position: 'top-center'
             });
           }}

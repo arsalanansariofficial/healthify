@@ -176,6 +176,33 @@ export default function Component(props: {
               <FormField
                 render={({ field }) => (
                   <FormItem>
+                    <FormLabel>Time</FormLabel>
+                    <FormControl>
+                      <Select onValueChange={field.onChange}>
+                        <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
+                          <SelectValue placeholder='Select a time' />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {doctor.timings.map(time => (
+                            <SelectItem
+                              className='capitalize'
+                              value={time.id}
+                              key={time.id}>
+                              {formatTime(time.time)} <i>{time.day}</i>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+                control={form.control}
+                name='time'
+              />
+              <FormField
+                render={({ field }) => (
+                  <FormItem>
                     <FormLabel>Date</FormLabel>
                     <FormControl>
                       <Popover>
@@ -237,33 +264,6 @@ export default function Component(props: {
               <FormField
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Time</FormLabel>
-                    <FormControl>
-                      <Select onValueChange={field.onChange}>
-                        <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
-                          <SelectValue placeholder='Select a time' />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {doctor.timings.map(time => (
-                            <SelectItem
-                              className='capitalize'
-                              value={time.id}
-                              key={time.id}>
-                              {formatTime(time.time)} <i>{time.day}</i>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-                control={form.control}
-                name='time'
-              />
-              <FormField
-                render={({ field }) => (
-                  <FormItem>
                     <FormLabel>Notes</FormLabel>
                     <FormControl>
                       <Textarea
@@ -284,6 +284,7 @@ export default function Component(props: {
         <CardFooter>
           <Button
             disabled={form.formState.isSubmitting}
+            className='cursor-pointer'
             form='appointment-form'
             type='submit'>
             {form.formState.isSubmitting ? 'Saving...' : 'Save'}

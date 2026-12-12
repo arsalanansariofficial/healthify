@@ -20,7 +20,7 @@ import {
   DropdownMenu
 } from '~/components/ui/dropdown-menu';
 import { AvatarFallback, AvatarImage, Avatar } from '~/components/ui/avatar';
-import { hasPermission, getImageUrl, cn } from '~/lib/utils';
+import { hasPermission, getImageUrl, hasRole, cn } from '~/lib/utils';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
 import Menu from '~/components/menu';
@@ -85,14 +85,16 @@ export default function Header({ user }: { user: User }) {
             </nav>
           </div>
           <div className='grid grid-flow-col items-center gap-4'>
-            <form onSubmit={handleSearch}>
-              <Input
-                className='placeholder:text-muted-foreground hidden placeholder:font-semibold md:block'
-                placeholder='Search...'
-                name='search'
-                type='text'
-              />
-            </form>
+            {!hasRole(user.roles, 'doctor') && (
+              <form onSubmit={handleSearch}>
+                <Input
+                  className='placeholder:text-muted-foreground hidden placeholder:font-semibold md:block'
+                  placeholder='Search...'
+                  name='search'
+                  type='text'
+                />
+              </form>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Avatar>

@@ -6,11 +6,12 @@ import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import bcrypt from 'bcrypt-mini';
 
-import { loginWithCredentials, removeFile, saveFile } from '@/lib/actions';
 import { type Payload, payload } from '@/lib/payload';
+import { loginWithCredentials } from '@/lib/actions';
 import Component from '@/private/account/component';
 import { update, auth } from '@/lib/auth';
 import { ApiError } from '@/lib/utils';
+import { replace } from '@/lib/file';
 import prisma from '@/lib/prisma';
 
 export async function updateDoctorProfile(params: {
@@ -33,35 +34,8 @@ export async function updateDoctorProfile(params: {
       message: 'Email already registered, please login to continue.'
     });
 
-  const { cover, image } = result;
-  let coverName: string | null = cover as null;
-  let imageName: string | null = image as null;
-
-  if (!image && user.image) {
-    await removeFile(user.image);
-    imageName = null;
-  }
-
-  if (!cover && user.cover) {
-    await removeFile(user.cover);
-    coverName = null;
-  }
-
-  if (image instanceof File && image?.size && user.image)
-    await removeFile(user.image);
-
-  if (cover instanceof File && cover?.size && user.cover)
-    await removeFile(user.cover);
-
-  if (image instanceof File && image?.size) {
-    imageName = image.name;
-    await saveFile(image);
-  }
-
-  if (cover instanceof File && cover?.size) {
-    coverName = cover.name;
-    await saveFile(cover);
-  }
+  const cover = await replace({ replaceWith: result.cover, url: user.cover });
+  const image = await replace({ replaceWith: result.image, url: user.image });
 
   const updated = await prisma.user.update({
     data: {
@@ -81,8 +55,8 @@ export async function updateDoctorProfile(params: {
       specialities: { set: result.specialities.map(s => ({ id: s })) },
       roles: { set: { name: 'doctor' } },
       name: result.name,
-      cover: coverName,
-      image: imageName
+      cover,
+      image
     },
     include: { roles: { include: { permissions: true } } },
     where: { id: params.doctorId }
@@ -117,35 +91,8 @@ export async function updateUserProfile(params: {
       message: 'Email already registered, please login to continue.'
     });
 
-  const { cover, image } = result;
-  let coverName: string | null = cover as null;
-  let imageName: string | null = image as null;
-
-  if (!image && user.image) {
-    await removeFile(user.image);
-    imageName = null;
-  }
-
-  if (!cover && user.cover) {
-    await removeFile(user.cover);
-    coverName = null;
-  }
-
-  if (image instanceof File && image?.size && user.image)
-    await removeFile(user.image);
-
-  if (cover instanceof File && cover?.size && user.cover)
-    await removeFile(user.cover);
-
-  if (image instanceof File && image.size) {
-    imageName = image.name;
-    await saveFile(image);
-  }
-
-  if (cover instanceof File && cover.size) {
-    coverName = cover.name;
-    await saveFile(cover);
-  }
+  const cover = await replace({ replaceWith: result.cover, url: user.cover });
+  const image = await replace({ replaceWith: result.image, url: user.image });
 
   const updated = await prisma.user.update({
     data: {
@@ -154,8 +101,8 @@ export async function updateUserProfile(params: {
         ? bcrypt.hashSync(result.password, 10)
         : undefined,
       roles: { set: { name: 'user' } },
-      cover: coverName,
-      image: imageName
+      cover,
+      image
     },
     include: { roles: { include: { permissions: true } } },
     where: { id: params.userId }
@@ -201,8 +148,9 @@ function withoutDuplicates(
   const timeSet = new Set();
 
   return timings.filter(item => {
-    if (timeSet.has(item.time)) return false;
-    timeSet.add(item.time);
+    const slot = { ...item, id: undefined };
+    if (timeSet.has(JSON.stringify(slot))) return false;
+    timeSet.add(JSON.stringify(slot));
     return true;
   });
 }

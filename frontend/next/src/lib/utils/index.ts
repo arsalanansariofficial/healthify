@@ -140,6 +140,10 @@ export function hasRole(params: { roles: User['roles']; name: string }) {
   return params.roles.map(r => r.name).includes(params.name);
 }
 
+export function isFile(payload?: string | File | null): payload is File {
+  return Boolean(payload && payload instanceof File);
+}
+
 export function formatTime(time: string) {
   return format(parse(time, 'HH:mm:ss', new Date()), 'hh:mm a');
 }

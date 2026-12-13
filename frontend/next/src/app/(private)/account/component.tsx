@@ -37,6 +37,7 @@ import {
   TabsList,
   Tabs
 } from '@/lib/components/ui/tabs';
+import { updateDoctorProfile, updateUserProfile } from '@/private/account/page';
 import { hasFormChanged, getImageUrl, hasRole, action } from '@/lib/utils';
 import MultiSelect from '@/lib/components/ui/multi-select';
 import AvatarUpload from '@/lib/components/avatar-upload';
@@ -46,8 +47,6 @@ import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
 import Footer from '@/lib/components/footer';
-
-import { updateDoctorProfile, updateUserProfile } from './page';
 
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
@@ -70,8 +69,9 @@ export default function Component(props: {
 
   const defaultUserValues = {
     ...user,
-    cover: getImageUrl({ hasOAuth: user.hasOAuth, image: user.cover }),
-    image: getImageUrl({ hasOAuth: user.hasOAuth, image: user.image }),
+    gender: user.gender || String(),
+    phone: user.phone || String(),
+    city: user.city || String(),
     password: String()
   } as Payload['userProfile'];
 
@@ -152,8 +152,8 @@ export default function Component(props: {
                             : field.value!
                         }
                         onImageChange={file => {
-                          doctorForm.setValue('cover', file);
-                          field.onChange(file);
+                          doctorForm.setValue('cover', file || null);
+                          field.onChange(file || null);
                         }}
                         setIsUploading={setIsUploading}
                         className='h-80'
@@ -168,7 +168,10 @@ export default function Component(props: {
                         defaultAvatar={
                           field.value instanceof File
                             ? URL.createObjectURL(field.value)
-                            : field.value!
+                            : getImageUrl({
+                                hasOAuth: user.hasOAuth,
+                                image: field.value
+                              })
                         }
                         onFileChange={file => {
                           doctorForm.setValue('image', file || null);
@@ -312,11 +315,14 @@ export default function Component(props: {
                         imageUrl={
                           field.value instanceof File
                             ? URL.createObjectURL(field.value)
-                            : field.value!
+                            : getImageUrl({
+                                hasOAuth: user.hasOAuth,
+                                image: field.value
+                              })
                         }
                         onImageChange={file => {
-                          userForm.setValue('cover', file);
-                          field.onChange(file);
+                          userForm.setValue('cover', file || null);
+                          field.onChange(file || null);
                         }}
                         setIsUploading={setIsUploading}
                         className='h-80'
@@ -331,7 +337,10 @@ export default function Component(props: {
                         defaultAvatar={
                           field.value instanceof File
                             ? URL.createObjectURL(field.value)
-                            : field.value!
+                            : getImageUrl({
+                                hasOAuth: user.hasOAuth,
+                                image: field.value
+                              })
                         }
                         onFileChange={file => {
                           userForm.setValue('image', file || null);
@@ -500,7 +509,7 @@ export default function Component(props: {
                                   field.onChange([
                                     ...field.value,
                                     {
-                                      id: Bun.randomUUIDv7().slice(0, 5),
+                                      id: crypto.randomUUID().slice(0, 5),
                                       time: '10:00:00',
                                       day: Day.monday,
                                       duration: 1

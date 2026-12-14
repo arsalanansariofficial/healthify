@@ -1,5 +1,7 @@
 'use client';
 
+import type { File } from 'zod/v4/core';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Gender, Prisma, Day } from '@prisma/client';
 import { useWatch, useForm } from 'react-hook-form';
@@ -122,6 +124,12 @@ export default function Component(props: {
     router.refresh();
   });
 
+  function getDefaultImage(value?: string | File | null) {
+    return value instanceof File
+      ? URL.createObjectURL(value)
+      : getImageUrl({ hasOAuth: user.hasOAuth, image: value });
+  }
+
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>
       <Tabs onValueChange={setRole} defaultValue={role}>
@@ -146,15 +154,11 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <CoverUpload
-                        imageUrl={
-                          field.value instanceof File
-                            ? URL.createObjectURL(field.value)
-                            : field.value!
-                        }
                         onImageChange={file => {
                           doctorForm.setValue('cover', file || null);
                           field.onChange(file || null);
                         }}
+                        imageUrl={getDefaultImage(field.value)}
                         setIsUploading={setIsUploading}
                         className='h-80'
                       />
@@ -165,19 +169,12 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <AvatarUpload
-                        defaultAvatar={
-                          field.value instanceof File
-                            ? URL.createObjectURL(field.value)
-                            : getImageUrl({
-                                hasOAuth: user.hasOAuth,
-                                image: field.value
-                              })
-                        }
                         onFileChange={file => {
                           doctorForm.setValue('image', file || null);
                           field.onChange(file || null);
                         }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
+                        defaultAvatar={getDefaultImage(field.value)}
                       />
                     )}
                     control={userForm.control}
@@ -312,18 +309,11 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <CoverUpload
-                        imageUrl={
-                          field.value instanceof File
-                            ? URL.createObjectURL(field.value)
-                            : getImageUrl({
-                                hasOAuth: user.hasOAuth,
-                                image: field.value
-                              })
-                        }
                         onImageChange={file => {
                           userForm.setValue('cover', file || null);
                           field.onChange(file || null);
                         }}
+                        imageUrl={getDefaultImage(field.value)}
                         setIsUploading={setIsUploading}
                         className='h-80'
                       />
@@ -334,19 +324,12 @@ export default function Component(props: {
                   <FormField
                     render={({ field }) => (
                       <AvatarUpload
-                        defaultAvatar={
-                          field.value instanceof File
-                            ? URL.createObjectURL(field.value)
-                            : getImageUrl({
-                                hasOAuth: user.hasOAuth,
-                                image: field.value
-                              })
-                        }
                         onFileChange={file => {
                           userForm.setValue('image', file || null);
                           field.onChange(file || null);
                         }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
+                        defaultAvatar={getDefaultImage(field.value)}
                       />
                     )}
                     control={doctorForm.control}

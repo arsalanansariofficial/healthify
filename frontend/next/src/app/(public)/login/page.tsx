@@ -1,5 +1,7 @@
 'use server';
 
+import { Suspense } from 'react';
+
 import { type Payload, payload } from '@/lib/payload';
 import { loginWithCredentials } from '@/lib/actions';
 import Component from '@/public/login/component';
@@ -15,5 +17,9 @@ export async function login(params: {
 }
 
 export default async function Page() {
-  return <Component />;
+  return (
+    <Suspense>
+      <Component />
+    </Suspense>
+  );
 }

@@ -103,6 +103,15 @@ export function threshold(params: {
   return isBefore(Date.now(), target.getTime() - params.diff);
 }
 
+export function getImageUrl(params: {
+  image?: string | null;
+  hasOAuth: boolean;
+}) {
+  const { hasOAuth, image } = params;
+  if (!hasOAuth && image) return `${env.BASE_URL}/api/upload/${image}`;
+  return image || `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
+}
+
 export function getDate(
   date: string | Date = new Date(),
   day = true,
@@ -111,15 +120,6 @@ export function getDate(
   if (!day) return format(date, 'MMMM dd, yyyy');
   if (!time) return format(date, 'EEEE, MMMM dd, yyyy');
   return format(date, 'EEEE, MMMM dd, yyyy h:mm a');
-}
-
-export function getImageUrl(params: {
-  image?: string | null;
-  hasOAuth: boolean;
-}) {
-  const {hasOAuth, image} = params
-  if (!hasOAuth && image) return image;
-  return image || `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
 }
 
 export function toFactoryResults<T extends Record<string, () => unknown>>(

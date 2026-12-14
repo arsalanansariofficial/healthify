@@ -117,9 +117,9 @@ export function getImageUrl(params: {
   image?: string | null;
   hasOAuth: boolean;
 }) {
-  const image = `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
-  if (!params.hasOAuth) return image;
-  return params.image || image;
+  const {hasOAuth, image} = params
+  if (!hasOAuth && image) return image;
+  return image || `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
 }
 
 export function toFactoryResults<T extends Record<string, () => unknown>>(

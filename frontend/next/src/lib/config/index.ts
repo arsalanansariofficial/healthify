@@ -76,6 +76,13 @@ export const envSchema = z.object({
       description:
         'Author email, defaults to mailto:theansaricompany@gmail.com?subject=Mail%20To%20Arsalan%20Ansari'
     }),
+  NEXT_AUTH_SECRET: z
+    .string('NEXT_AUTH_SECRET should be a valid string.')
+    .default('f43927cda9b585aec8e843080eaa2f45')
+    .meta({
+      description:
+        'A secret key to work with Next Auth, defaults to f43927cda9b585aec8e843080eaa2f45.'
+    }),
   GITHUB: z
     .url()
     .default('https://github.com/arsalanansariofficial/arsalanansariofficial')

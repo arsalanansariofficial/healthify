@@ -93,5 +93,6 @@ export const {
   session: { maxAge: env.SESSION_EXPIRES_AT, strategy: 'jwt' },
   pages: { error: '/auth-error', signIn: '/login' },
   adapter: PrismaAdapter(prisma),
+  secret: env.NEXT_AUTH_SECRET,
   trustHost: true
 });

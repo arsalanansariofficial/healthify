@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/lib/components/theme-provider';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 
 import '@/app/globals.css';
+import QueryProvider from '@/lib/components/query-provider';
 
 const sans = Playfair_Display({ variable: '--font-serif', subsets: ['latin'] });
 const serif = Inter({ variable: '--font-sans', subsets: ['latin'] });
@@ -25,7 +26,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         className={`${serif.variable} ${sans.variable} font-sans antialiased`}>
         <SessionProvider>
           <ThemeProvider defaultTheme='system' attribute='class' enableSystem>
-            {props.children}
+            <QueryProvider>{props.children}</QueryProvider>
           </ThemeProvider>
         </SessionProvider>
       </body>

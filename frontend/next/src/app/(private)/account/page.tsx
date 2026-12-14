@@ -119,6 +119,7 @@ export async function updateUserProfile(params: {
 
 export default async function Page() {
   const session = await auth();
+
   const user = await prisma.user.findUnique({
     include: {
       roles: { include: { permissions: true } },

@@ -131,7 +131,8 @@ export default function Header({ user }: { user: User }) {
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => signOut()}>
+                <DropdownMenuItem
+                  onClick={() => signOut({ redirectTo: '/login' })}>
                   Signout
                 </DropdownMenuItem>
               </DropdownMenuContent>

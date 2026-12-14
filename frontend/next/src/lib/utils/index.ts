@@ -117,7 +117,7 @@ export function getImageUrl(params: {
   image?: string | null;
   hasOAuth: boolean;
 }) {
-  const image = `${env.BASE_URL}/api/upload/${params.image || 'user.png'}`;
+  const image = `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
   if (!params.hasOAuth) return image;
   return params.image || image;
 }

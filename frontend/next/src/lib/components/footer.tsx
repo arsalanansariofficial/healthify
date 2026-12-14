@@ -1,20 +1,34 @@
+'use client';
+
 import { faLinkedin } from '@fortawesome/free-brands-svg-icons/faLinkedin';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons/faWhatsapp';
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope';
 import { faGithub } from '@fortawesome/free-brands-svg-icons/faGithub';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 
 import { env } from '@/lib/config';
 
 export default function Footer() {
+  const { data } = useQuery<{ social: Record<string, string> }>({
+    queryFn: async () => {
+      const response = await fetch(
+        `${env.RESOURCE_URL}/resources/blog/author.json`
+      );
+
+      if (response.ok) return response.json();
+    },
+    queryKey: ['contact-links']
+  });
+
   return (
     <footer className='sticky mx-auto mt-auto max-w-fit space-y-2 font-semibold'>
       <p className='text-muted-foreground space-x-1 text-center text-xs leading-5 capitalize'>
         <span>Created By</span>
         <Link
           className='text-muted-foreground hover:text-foreground'
-          href={env.WEBSITE}>
+          href={data?.social.website || env.WEBSITE}>
           Arsalan Ansari
         </Link>
       </p>
@@ -22,7 +36,7 @@ export default function Footer() {
         <li>
           <a
             className='text-muted-foreground hover:text-foreground grid'
-            href={env.MAIL_TO_LINK}
+            href={data?.social.email || env.MAIL_TO_LINK}
             target='_blank'
             title='Email'>
             <FontAwesomeIcon icon={faEnvelope} size='sm' />
@@ -31,7 +45,7 @@ export default function Footer() {
         <li>
           <a
             className='text-muted-foreground hover:text-foreground grid'
-            href={env.GITHUB}
+            href={data?.social.gitHub || env.GITHUB}
             target='_blank'
             title='GitHub'>
             <FontAwesomeIcon icon={faGithub} size='sm' />
@@ -40,7 +54,7 @@ export default function Footer() {
         <li>
           <a
             className='text-muted-foreground hover:text-foreground grid'
-            href={env.LINKED_IN}
+            href={data?.social.linkedIn || env.LINKED_IN}
             title='LinkedIn'
             target='_blank'>
             <FontAwesomeIcon icon={faLinkedin} size='sm' />
@@ -49,7 +63,7 @@ export default function Footer() {
         <li>
           <a
             className='text-muted-foreground hover:text-foreground grid'
-            href={env.WHATS_APP}
+            href={data?.social.whatsApp || env.WHATS_APP}
             title='WhatsApp'
             target='_blank'>
             <FontAwesomeIcon icon={faWhatsapp} size='sm' />

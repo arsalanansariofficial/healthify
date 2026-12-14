@@ -58,6 +58,15 @@ export const envSchema = z.object({
       description:
         'OAuth application name to verify with the GitHub provider, defaults to example123456789.'
     }),
+  RESOURCE_URL: z
+    .url('RESOURCE_URL should be a valid url.')
+    .nonempty('RESOURCE_URL should not be empty.')
+    .trim()
+    .default('https://arsalanansariofficial.github.io')
+    .meta({
+      description:
+        'Resource URL, defaults to https://arsalanansariofficial.github.io.'
+    }),
   MAIL_TO_LINK: z
     .url()
     .default(

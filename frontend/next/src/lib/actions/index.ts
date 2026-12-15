@@ -1,6 +1,6 @@
 'use server';
 
-import { writeFile, unlink, mkdir } from 'fs/promises';
+import { writeFile, readFile, unlink, mkdir } from 'fs/promises';
 import { addMilliseconds, isBefore } from 'date-fns';
 import { AuthError } from 'next-auth';
 import nodemailer from 'nodemailer';
@@ -8,45 +8,42 @@ import path from 'path';
 
 import type { Payload } from '@/lib/payload';
 
-import { ApiError } from '@/lib/utils';
 import { signIn } from '@/lib/auth';
 import { env } from '@/lib/config';
 import prisma from '@/lib/prisma';
 
 export async function verifyToken(id: string) {
-  try {
-    const { hasExpired, token, user } = await prisma.$transaction(
-      async transaction => {
-        const token = await transaction.token.findUnique({ where: { id } });
-        if (!token) throw new ApiError({ message: 'Invalid inputs.' });
+  const result = await prisma.$transaction(async transaction => {
+    const token = await transaction.token.findUnique({ where: { id } });
+    if (!token) return;
 
-        const hasExpired = isBefore(token.expires, new Date());
-        if (hasExpired) throw new ApiError({ message: 'Invalid inputs.' });
+    const hasExpired = isBefore(token.expires, new Date());
+    if (hasExpired) return;
 
-        const user = await transaction.user.findUnique({
-          where: { id: token.userId }
-        });
+    const user = await transaction.user.findUnique({
+      where: { id: token.userId }
+    });
 
-        if (!user) throw new ApiError({ message: 'Invalid inputs.' });
+    if (!user) return;
 
-        await transaction.user.update({
-          data: { emailVerified: new Date() },
-          where: { id: user.id }
-        });
+    await transaction.user.update({
+      data: { emailVerified: new Date() },
+      where: { id: user.id }
+    });
 
-        await transaction.token.delete({ where: { id: token.id } });
-        return { hasExpired, token, user };
-      }
-    );
+    await transaction.token.delete({ where: { id: token.id } });
+    return { hasExpired, token, user };
+  });
 
-    if (!token) throw new ApiError({ message: 'Auth token not found.' });
-    if (hasExpired) throw new ApiError({ message: 'Token expired.' });
-    if (!user) throw new ApiError({ message: 'Email not found.' });
+  if (!result?.token) return { message: 'Auth token not found.' };
+  if (result?.hasExpired) return { message: 'Token expired.' };
+  if (!result?.user) return { message: 'Email not found.' };
 
-    return { message: 'Email verified.', email: user.email, success: true };
-  } catch (e) {
-    return { message: (e as Error).message };
-  }
+  return {
+    message: 'Email verified.',
+    email: result.user.email,
+    success: true
+  };
 }
 export async function loginWithCredentials(params: {
   data: Payload['login'];
@@ -56,7 +53,7 @@ export async function loginWithCredentials(params: {
     where: { email: params.data.email }
   });
 
-  if (!user) throw new ApiError({ message: 'Email not found.' });
+  if (!user) return { message: 'Email not found.' };
 
   if (!user.emailVerified) {
     await sendEmail({
@@ -75,7 +72,7 @@ export async function loginWithCredentials(params: {
     });
   } catch (error) {
     if (error instanceof AuthError && error.type === 'CredentialsSignin')
-      throw new ApiError({ message: 'Invalid credentials.' });
+      return { message: 'Invalid credentials.' };
     throw error;
   }
 
@@ -91,6 +88,25 @@ export async function generateToken(userId: string) {
     return await transaction.token.create({ data: { expires, userId } });
   });
 }
+
+export async function getImageUrl(params: {
+  image?: string | null;
+  hasOAuth: boolean;
+}) {
+  const { image } = params;
+
+  try {
+    if (image) {
+      await readFile(path.join(env.UPLOAD_DIR, image));
+      return `${env.BASE_URL}/api/upload/${image}`;
+    }
+  } catch {
+    return image;
+  }
+
+  return `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
+}
+
 export async function sendEmail(params: {
   subject: string;
   body: string;
@@ -103,6 +119,7 @@ export async function sendEmail(params: {
     to: params.to
   });
 }
+
 export async function saveFile(file: File) {
   await mkdir(env.UPLOAD_DIR, { recursive: true });
   await writeFile(
@@ -110,6 +127,7 @@ export async function saveFile(file: File) {
     Buffer.from(await file.arrayBuffer())
   );
 }
+
 export async function removeFile(slug: string) {
   await unlink(path.join(env.UPLOAD_DIR, slug));
 }

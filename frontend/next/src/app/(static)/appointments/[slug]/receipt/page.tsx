@@ -1,5 +1,4 @@
 import Component from '@/static/appointments/[slug]/receipt/component';
-import { ApiError } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 
 export default async function Page(props: {
@@ -14,17 +13,10 @@ export default async function Page(props: {
     where: { id: (await props.params).slug }
   });
 
-  if (!appointment)
-    throw new ApiError({
-      message: 'Requested appointment does not exists.',
-      name: 'Not Found'
-    });
+  if (!appointment) throw new Error('Requested appointment does not exists.');
 
   if (appointment.status !== 'confirmed')
-    throw new ApiError({
-      message: 'Appointment has not been confirmed.',
-      name: 'Bad Request'
-    });
+    throw new Error('Appointment has not been confirmed.');
 
   return <Component appointment={appointment} />;
 }

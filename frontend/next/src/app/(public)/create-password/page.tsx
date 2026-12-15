@@ -44,9 +44,13 @@ export default async function Page(props: {
 }
 
 export async function updatePassword(params: Payload['login']) {
+  const result = payload.login.safeParse(params);
+  if (!result.success) return { message: 'Invalid inputs' };
+  const { email } = result.data;
+
   await prisma.user.update({
     data: { password: bcrypt.hashSync(params.password, 10) },
-    where: { email: payload.login.parse(params).email }
+    where: { email }
   });
 
   return await loginWithCredentials({ data: params });

@@ -10,7 +10,6 @@ import { type Payload, payload } from '@/lib/payload';
 import { loginWithCredentials } from '@/lib/actions';
 import Component from '@/private/account/component';
 import { update, auth } from '@/lib/auth';
-import { ApiError } from '@/lib/utils';
 import { replace } from '@/lib/file';
 import prisma from '@/lib/prisma';
 
@@ -19,42 +18,47 @@ export async function updateDoctorProfile(params: {
   doctorId: string;
 }) {
   const session = await auth();
-  if (!session?.user) throw new ApiError({ message: 'Unauthorized.' });
-  const result = payload.doctorProfile.parse(params.data);
+  if (!session?.user) return { message: 'Unauthorized.' };
+  const result = payload.doctorProfile.safeParse(params.data);
+  if (!result.success) return { message: 'Invalid inputs.' };
 
   const user = await prisma.user.findUnique({ where: { id: params.doctorId } });
-  if (!user) throw new ApiError({ message: 'User not found.' });
+  if (!user) return { message: 'User not found.' };
 
   const emailExists = await prisma.user.findUnique({
-    where: { email: result.email }
+    where: { email: result.data.email }
   });
 
-  if (result.email !== user.email && emailExists)
-    throw new ApiError({
-      message: 'Email already registered, please login to continue.'
-    });
+  if (result.data.email !== user.email && emailExists)
+    return { message: 'Email already registered, please login to continue.' };
 
-  const cover = await replace({ replaceWith: result.cover, url: user.cover });
-  const image = await replace({ replaceWith: result.image, url: user.image });
+  const cover = await replace({
+    replaceWith: result.data.cover,
+    url: user.cover
+  });
+  const image = await replace({
+    replaceWith: result.data.image,
+    url: user.image
+  });
 
   const updated = await prisma.user.update({
     data: {
-      ...result,
+      ...result.data,
       timings: {
         deleteMany: {},
         // eslint-disable-next-line perfectionist/sort-objects
-        create: withoutDuplicates(result.timings).map(t => ({
+        create: withoutDuplicates(result.data.timings).map(t => ({
           duration: t.duration,
           time: t.time,
           day: t.day
         }))
       },
-      password: result.password
-        ? bcrypt.hashSync(result.password, 10)
+      password: result.data.password
+        ? bcrypt.hashSync(result.data.password, 10)
         : undefined,
-      specialities: { set: result.specialities.map(s => ({ id: s })) },
+      specialities: { set: result.data.specialities.map(s => ({ id: s })) },
       roles: { set: { name: 'doctor' } },
-      name: result.name,
+      name: result.data.name,
       cover,
       image
     },
@@ -62,8 +66,8 @@ export async function updateDoctorProfile(params: {
     where: { id: params.doctorId }
   });
 
-  if (result.email !== user.email)
-    return loginWithCredentials({ data: result });
+  if (result.data.email !== user.email)
+    return loginWithCredentials({ data: result.data });
 
   await update({ user: { ...session?.user, ...updated } });
   revalidatePath('/');
@@ -76,29 +80,35 @@ export async function updateUserProfile(params: {
   userId: string;
 }) {
   const session = await auth();
-  if (!session?.user) throw new ApiError({ message: 'Unauthorized.' });
-  const result = payload.userProfile.parse(params.data);
+  if (!session?.user) return { message: 'Unauthorized.' };
+  const result = payload.userProfile.safeParse(params.data);
+  if (!result.data) return { message: 'Invalid inputs.' };
 
   const user = await prisma.user.findUnique({ where: { id: params.userId } });
-  if (!user) throw new ApiError({ message: 'User not found.' });
+  if (!user) return { message: 'User not found.' };
 
   const emailExists = await prisma.user.findUnique({
     where: { email: user.email }
   });
 
-  if (result.email !== user.email && emailExists)
-    throw new ApiError({
-      message: 'Email already registered, please login to continue.'
-    });
+  if (result.data.email !== user.email && emailExists)
+    return { message: 'Email already registered, please login to continue.' };
 
-  const cover = await replace({ replaceWith: result.cover, url: user.cover });
-  const image = await replace({ replaceWith: result.image, url: user.image });
+  const cover = await replace({
+    replaceWith: result.data.cover,
+    url: user.cover
+  });
+
+  const image = await replace({
+    replaceWith: result.data.image,
+    url: user.image
+  });
 
   const updated = await prisma.user.update({
     data: {
-      ...result,
-      password: result.password
-        ? bcrypt.hashSync(result.password, 10)
+      ...result.data,
+      password: result.data.password
+        ? bcrypt.hashSync(result.data.password, 10)
         : undefined,
       roles: { set: { name: 'user' } },
       cover,
@@ -108,8 +118,8 @@ export async function updateUserProfile(params: {
     where: { id: params.userId }
   });
 
-  if (result.email !== user.email)
-    return loginWithCredentials({ data: result });
+  if (result.data.email !== user.email)
+    return loginWithCredentials({ data: result.data });
 
   await update({ user: { ...session?.user, ...updated } });
   revalidatePath('/');

@@ -7,26 +7,26 @@ import path from 'path';
 import { type Payload, payload } from '@/lib/payload';
 import { removeFile, saveFile } from '@/lib/actions';
 import Component from '@/private/about/component';
-import { ApiError } from '@/lib/utils';
 import { env } from '@/lib/config';
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export async function updateBio(params: { data: Payload['bio']; id: string }) {
-  const result = payload.bio.parse(params.data);
+  const result = payload.bio.safeParse(params.data);
+  if (!result.success) return { message: 'Invalid inputs.' };
 
   const user = await prisma.user.findUnique({
     select: { bio: true, id: true },
     where: { id: params.id }
   });
 
-  if (!user) throw new ApiError({ message: 'Unauthorized.' });
+  if (!user) return { message: 'Unauthorized.' };
   if (user.bio) await removeFile(user.bio);
   const fileName = `${user.id}.md`;
 
-  if (result.bio)
+  if (result.data.bio)
     await saveFile(
-      new File([new Blob([result.bio], { type: 'text/md' })], fileName, {
+      new File([new Blob([result.data.bio], { type: 'text/md' })], fileName, {
         type: 'text/md'
       })
     );

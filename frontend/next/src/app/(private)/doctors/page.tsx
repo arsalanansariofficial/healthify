@@ -6,7 +6,6 @@ import { type User } from 'next-auth';
 
 import { type Payload, payload } from '@/lib/payload';
 import Component from '@/private/doctors/component';
-import { ApiError } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 
@@ -42,12 +41,16 @@ export async function updateSpeciality(params: {
   id: string;
 }) {
   const result = payload.name.safeParse(params.data);
-  if (!result.success) throw new ApiError({ message: 'Invalid inputs.' });
+  if (!result.success) return { message: 'Invalid inputs.' };
 
-  await prisma.speciality.update({
-    where: { id: params.id },
-    data: params.data
-  });
+  try {
+    await prisma.speciality.update({
+      where: { id: params.id },
+      data: params.data
+    });
+  } catch {
+    return { message: 'Bad request.' };
+  }
 
   revalidatePath('/');
   return 'Updated successfully.';

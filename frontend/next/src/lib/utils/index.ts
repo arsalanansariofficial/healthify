@@ -1,23 +1,14 @@
+/* eslint-disable perfectionist/sort-modules */
 import { isBefore, format, parse, set } from 'date-fns';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { type User } from 'next-auth';
 import { toast } from 'sonner';
+import z from 'zod';
 
 import type { FactoryResults } from '@/lib/types';
 
 import { env } from '@/lib/config';
-
-export class ApiError extends Error {
-  constructor(config?: { message?: string; name?: string }) {
-    super();
-    const message = 'An unknown error occurred.';
-    this.message = config?.message || message;
-
-    if (env.NODE_ENV === 'production') this.message = message;
-    this.name = config?.name || 'ApiError';
-  }
-}
 
 export function hasFormChanged<T extends Record<string, unknown>>(
   initialValues: T,
@@ -54,7 +45,7 @@ export function hasFormChanged<T extends Record<string, unknown>>(
 }
 
 export async function action<T>(params: {
-  handler: (data: T) => Promise<string>;
+  handler: (data: T) => Promise<{ message: string } | string>;
   error?: string | null;
   loading?: string;
   data: T;
@@ -64,14 +55,12 @@ export async function action<T>(params: {
     description: getDate(new Date(), true, true)
   };
 
-  try {
-    toast.success(await params.handler(params.data), config);
-    if (params.error) toast.error(params.error, config);
-  } catch (e) {
-    const error = e as Error;
-    if (error.message === 'NEXT_REDIRECT') toast.dismiss(config.id);
-    else toast.error(error.message, config);
-  }
+  const message = await params.handler(params.data);
+
+  if (typeof message === 'string') toast.success(message, config);
+  else toast.error(message.message, config);
+
+  if (params.error) toast.error(params.error, config);
 }
 
 export function getFilePreview(params: {
@@ -107,9 +96,12 @@ export function getImageUrl(params: {
   image?: string | null;
   hasOAuth: boolean;
 }) {
-  const { hasOAuth, image } = params;
-  if (!hasOAuth && image) return `${env.BASE_URL}/api/upload/${image}`;
-  return image || `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
+  const result = z.url().trim().safeParse(params.image);
+
+  if (result.success) return result.data;
+  if (params.image) return `${env.BASE_URL}/api/upload/${params.image}`;
+
+  return `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
 }
 
 export function getDate(

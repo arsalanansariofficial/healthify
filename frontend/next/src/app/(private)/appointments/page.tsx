@@ -4,7 +4,7 @@ import { AppointmentStatus } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
-import { formatTime, threshold, ApiError, hasRole, getDate } from '@/lib/utils';
+import { formatTime, threshold, hasRole, getDate } from '@/lib/utils';
 import Component from '@/private/appointments/component';
 import { type User, auth } from '@/lib/auth';
 import { sendEmail } from '@/lib/actions';
@@ -24,14 +24,14 @@ export async function updateAppointmentStatus(params: {
   id: string;
 }) {
   const session = await auth();
-  if (!session?.user?.id) throw new ApiError({ message: 'User not found.' });
+  if (!session?.user?.id) return { message: 'User not found.' };
 
   const appointment = await prisma.appointment.findUnique({
     select: { timeSlot: { select: { time: true } }, date: true },
     where: { id: params.id }
   });
 
-  if (!appointment) throw new ApiError({ message: 'Appointment not found.' });
+  if (!appointment) return { message: 'Appointment not found.' };
 
   const isInFuture = threshold({
     diff: env.SESSION_EXPIRES_AT * 1000,
@@ -40,9 +40,7 @@ export async function updateAppointmentStatus(params: {
   });
 
   if (!isInFuture)
-    throw new ApiError({
-      message: 'Can not updated appointment which has not done yet.'
-    });
+    return { message: 'Can not updated appointment which has not done yet.' };
 
   const updated = await prisma.appointment.update({
     include: { timeSlot: true, patient: true, doctor: true },
@@ -50,8 +48,7 @@ export async function updateAppointmentStatus(params: {
     where: { id: params.id }
   });
 
-  if (!updated)
-    throw new ApiError({ message: 'Failed to updated appointment.' });
+  if (!updated) return { message: 'Failed to updated appointment.' };
 
   const data = {
     duration: updated.timeSlot.duration.toString(),

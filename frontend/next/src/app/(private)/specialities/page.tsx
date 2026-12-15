@@ -22,11 +22,23 @@ export default async function Page() {
 }
 
 export async function deleteSpecialities(ids: string[]) {
-  await prisma.speciality.deleteMany({ where: { id: { in: ids } } });
+  try {
+    await prisma.speciality.deleteMany({ where: { id: { in: ids } } });
+  } catch {
+    return { message: 'Bad request.' };
+  }
+
   revalidatePath('/');
+  return 'Deleted successfully.';
 }
 
 export async function deleteSpeciality(id: string) {
-  await prisma.speciality.delete({ where: { id } });
+  try {
+    await prisma.speciality.delete({ where: { id } });
+  } catch {
+    return { message: 'Bad request.' };
+  }
+
   revalidatePath('/');
+  return 'Deleted successfully.';
 }

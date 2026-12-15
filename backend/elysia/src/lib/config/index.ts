@@ -223,4 +223,4 @@ export const envSchema = z.object(
   'envSchema should be a valid object.'
 );
 
-export const env = envSchema.parse(process.env);
+export const env = envSchema.safeParse(process.env);

@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 
 import Component from '@/private/doctors/appointments/[slug]/component';
 import { type Payload, payload } from '@/lib/payload';
-import { threshold, ApiError } from '@/lib/utils';
+import { threshold } from '@/lib/utils';
 import { env } from '@/lib/config';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
@@ -15,13 +15,16 @@ export async function getAppointment(params: {
   data: Payload['appointment'];
   doctorId: string;
 }) {
-  const result = payload.appointment.parse(params.data);
+  const result = payload.appointment.safeParse(params.data);
+  if (!result.success) return { message: 'Invalid inputs' };
+  const { data } = result;
+
   const session = await auth();
 
-  if (!session?.user?.id) throw new ApiError({ message: 'Unauthorized.' });
+  if (!session?.user?.id) return { message: 'Unauthorized.' };
 
   const time = await prisma.timeSlot.findUnique({
-    where: { id: result.time },
+    where: { id: data.time },
     select: { time: true }
   });
 
@@ -29,35 +32,35 @@ export async function getAppointment(params: {
     !time ||
     !threshold({
       diff: env.SESSION_EXPIRES_AT * 1000,
-      date: result.date,
+      date: data.date,
       time: time.time
     })
   )
-    throw new ApiError({ message: 'Invalid time slot requested.' });
+    return { message: 'Invalid time slot requested.' };
 
   if (
     await prisma.appointment.findFirst({
       where: {
         patientId: session.user.id,
         doctorId: params.doctorId,
-        timeSlotId: result.time,
-        date: result.date
+        timeSlotId: data.time,
+        date: data.date
       }
     })
   )
-    throw new ApiError({ message: 'Appointment already exist.' });
+    return { message: 'Appointment already exist.' };
 
   await prisma.appointment.create({
     data: {
       patientId: session.user.id,
       doctorId: params.doctorId,
-      timeSlotId: result.time,
-      email: result.email,
-      notes: result.notes,
-      phone: result.phone,
-      city: result.city,
-      date: result.date,
-      name: result.name
+      timeSlotId: data.time,
+      email: data.email,
+      notes: data.notes,
+      phone: data.phone,
+      city: data.city,
+      date: data.date,
+      name: data.name
     }
   });
 

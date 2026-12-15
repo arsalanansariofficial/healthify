@@ -206,7 +206,12 @@ export function TableCellViewer(props: { item: Speciality }) {
                   <FormItem>
                     <FormLabel>Speciality</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder='Physician' type='name' />
+                      <Input
+                        {...field}
+                        placeholder='Physician'
+                        className='capitalize'
+                        type='name'
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

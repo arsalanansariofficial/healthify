@@ -5,20 +5,20 @@ import bcrypt from 'bcrypt-mini';
 import { type Payload, payload } from '@/lib/payload';
 import { loginWithCredentials } from '@/lib/actions';
 import Component from '@/public/signup/component';
-import { ApiError } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 
 export async function signup(params: {
   data: Payload['signup'];
   redirectTo?: string;
 }) {
-  const { password, email, name } = payload.signup.parse(params.data);
+  const result = payload.signup.safeParse(params.data);
+  if (!result.success) return { message: 'Invalid inputs' };
+
+  const { password, email, name } = result.data;
   const user = await prisma.user.findUnique({ where: { email } });
 
   if (user)
-    throw new ApiError({
-      message: 'Email already registered, please login to continue.'
-    });
+    return { message: 'Email already registered, please login to continue.' };
 
   await prisma.user.create({
     data: {

@@ -145,7 +145,8 @@ export default function Component(props: {
   }
 
   useEffect(() => {
-    router.push(`/doctors?name=${debouncedQuery}`);
+    if (debouncedQuery) router.push(`/doctors?name=${debouncedQuery}`);
+    else router.push('/doctors');
   }, [debouncedQuery, router]);
 
   return (

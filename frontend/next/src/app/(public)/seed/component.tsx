@@ -16,13 +16,9 @@ import { action } from '@/lib/utils';
 export default function Component() {
   const form = useForm();
 
-  const handleSubmit = form.handleSubmit(async () => {
-    await action({
-      loading: 'Seeding database...',
-      data: undefined,
-      handler: seed
-    });
-  });
+  const handleSubmit = form.handleSubmit(() =>
+    action({ loading: 'Seeding database...', data: undefined, handler: seed })
+  );
 
   return (
     <section>

@@ -1,7 +1,5 @@
 'use server';
 
-import { Suspense } from 'react';
-
 import { type Payload, payload } from '@/lib/payload';
 import { loginWithCredentials } from '@/lib/actions';
 import Component from '@/public/login/component';
@@ -15,10 +13,10 @@ export async function login(params: {
   return await loginWithCredentials(params);
 }
 
-export default async function Page() {
-  return (
-    <Suspense>
-      <Component />
-    </Suspense>
-  );
+export default async function Page(props: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await props.searchParams;
+  if (error) throw new Error(error);
+  return <Component />;
 }

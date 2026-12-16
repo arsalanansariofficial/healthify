@@ -7,7 +7,7 @@ import bcrypt from 'bcrypt-mini';
 
 import { type Payload, payload } from '@/lib/payload';
 import Component from '@/private/users/component';
-import { remove } from '@/lib/file';
+import { $prisma } from '@/lib/prisma/hooks';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 
@@ -92,33 +92,21 @@ export default async function Page() {
 }
 
 export async function deleteUsers(ids: string[]) {
-  try {
-    await prisma.$transaction(async transaction => {
-      const users = await transaction.user.findMany({
-        where: { id: { in: ids } }
-      });
-
-      await Promise.all(users.flatMap(u => [remove(u.image), remove(u.cover)]));
-      await transaction.user.deleteMany({ where: { id: { in: ids } } });
-    });
-  } catch {
-    return { message: 'Failed to delete users.' };
-  }
+  const message = $prisma.user
+    .deleteMany({ where: { id: { in: ids } } })
+    .then(() => 'Deleted successfully.')
+    .catch(() => ({ message: 'Failed to delete users.' }));
 
   revalidatePath('/');
-  return 'Deleted successfully.';
+  return await message;
 }
 
 export async function deleteUser(id: string) {
-  try {
-    await prisma.$transaction(async transaction => {
-      const user = await transaction.user.delete({ where: { id } });
-      await Promise.all([remove(user.image), remove(user.cover)]);
-    });
-  } catch {
-    return { message: 'Failed to delete user.' };
-  }
+  const message = $prisma.user
+    .delete({ where: { id } })
+    .then(() => 'Deleted successfully.')
+    .catch(() => ({ message: 'Failed to delete user.' }));
 
   revalidatePath('/');
-  return 'Deleted successfully.';
+  return await message;
 }

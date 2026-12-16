@@ -65,18 +65,16 @@ export async function loginWithCredentials(params: {
     return 'Please confirm your email to login.';
   }
 
-  try {
-    await signIn('credentials', {
-      redirectTo: params.redirectTo || '/dashboard',
-      ...params.data
-    });
-  } catch (error) {
+  const error = await signIn('credentials', {
+    ...params.data,
+    redirectTo: params.redirectTo || '/dashboard'
+  }).catch(error => {
     if (error instanceof AuthError && error.type === 'CredentialsSignin')
       return { message: 'Invalid credentials.' };
     throw error;
-  }
+  });
 
-  return 'Login successful.';
+  return error || 'Login successful.';
 }
 
 export async function generateToken(userId: string) {

@@ -3,9 +3,9 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { signIn } from 'next-auth/react';
+import { toast } from 'sonner';
 import Link from 'next/link';
 
 import {
@@ -29,7 +29,6 @@ import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import { login } from '@/public/login/page';
 import { payload } from '@/lib/payload';
-import { action } from '@/lib/utils';
 
 export default function Component() {
   const form = useForm({
@@ -37,13 +36,19 @@ export default function Component() {
     resolver: zodResolver(payload.login)
   });
 
-  const searchParams = useSearchParams();
-
   const handleSubmit = form.handleSubmit(async data => {
-    await action({
-      handler: async data => await login({ data }),
-      error: searchParams.get('error'),
-      data
+    const request = login({ data }).then(response => {
+      if (typeof response === 'string') return response;
+      throw new Error(response.message);
+    });
+
+    toast.promise(request, {
+      success: message => message,
+      loading: 'Logging in...'
+    });
+
+    return request.catch(error => {
+      if (error.message !== 'NEXT_REDIRECT') toast.error(error.message);
     });
   });
 

@@ -1,6 +1,6 @@
 'use server';
 
-import { writeFile, readFile, unlink, mkdir } from 'fs/promises';
+import { writeFile, readFile, unlink, access, mkdir } from 'fs/promises';
 import { addMilliseconds, isBefore } from 'date-fns';
 import { AuthError } from 'next-auth';
 import nodemailer from 'nodemailer';
@@ -124,6 +124,12 @@ export async function saveFile(file: File) {
     path.join(env.UPLOAD_DIR, file.name),
     Buffer.from(await file.arrayBuffer())
   );
+}
+
+export async function clean(file?: string | null) {
+  const slug = file?.split('/').pop();
+  if (!slug) return undefined;
+  return access(path.join(env.UPLOAD_DIR, slug)).then(() => removeFile(slug));
 }
 
 export async function removeFile(slug: string) {

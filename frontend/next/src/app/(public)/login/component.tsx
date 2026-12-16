@@ -1,5 +1,6 @@
 'use client';
 
+import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -37,16 +38,9 @@ export default function Component() {
   });
 
   const handleSubmit = form.handleSubmit(async data => {
-    const request = login({ data }).then(response => {
-      if (typeof response === 'string') return response;
-      throw new Error(response.message);
-    });
-
-    toast.promise(request, { success: message => message });
-
-    return request.catch(error => {
-      if (error.message !== 'NEXT_REDIRECT') toast.error(error.message);
-    });
+    const error = await login({ data });
+    if (isRedirectError(error)) return;
+    if (typeof error !== 'string') toast.error(error.message);
   });
 
   return (

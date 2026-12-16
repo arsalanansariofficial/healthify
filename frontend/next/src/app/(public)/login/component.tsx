@@ -42,10 +42,7 @@ export default function Component() {
       throw new Error(response.message);
     });
 
-    toast.promise(request, {
-      success: message => message,
-      loading: 'Logging in...'
-    });
+    toast.promise(request, { success: message => message });
 
     return request.catch(error => {
       if (error.message !== 'NEXT_REDIRECT') toast.error(error.message);

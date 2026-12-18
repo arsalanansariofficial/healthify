@@ -5,13 +5,14 @@ import type { Prisma } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import bcrypt from 'bcrypt-mini';
 
+import {
+  getMonthlyUserData,
+  getDashboardCards
+} from '@/private/dashboard/page';
 import { type Payload, payload } from '@/lib/payload';
 import Component from '@/private/users/component';
-import { $prisma } from '@/lib/prisma/hooks';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
-
-import { getMonthlyUserData, getDashboardCards } from '../dashboard/page';
 
 export async function updateUser(params: {
   data: Payload['user'];
@@ -89,24 +90,4 @@ export default async function Page() {
       cardsData={cardsData}
     />
   );
-}
-
-export async function deleteUsers(ids: string[]) {
-  const message = $prisma.user
-    .deleteMany({ where: { id: { in: ids } } })
-    .then(() => 'Deleted successfully.')
-    .catch(() => ({ message: 'Failed to delete users.' }));
-
-  revalidatePath('/');
-  return await message;
-}
-
-export async function deleteUser(id: string) {
-  const message = $prisma.user
-    .delete({ where: { id } })
-    .then(() => 'Deleted successfully.')
-    .catch(() => ({ message: 'Failed to delete user.' }));
-
-  revalidatePath('/');
-  return await message;
 }

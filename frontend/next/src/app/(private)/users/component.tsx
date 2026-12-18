@@ -38,14 +38,10 @@ import {
   SelectItem,
   Select
 } from '@/lib/components/ui/select';
-import {
-  verifyEmail,
-  deleteUsers,
-  updateUser,
-  deleteUser
-} from '@/private/users/page';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
+import { verifyEmail, updateUser } from '@/private/users/page';
 import { type ChartConfig } from '@/lib/components/ui/chart';
+import { deleteUsers, deleteUser } from '@/modules/user';
 import { Checkbox } from '@/lib/components/ui/checkbox';
 import { type Payload, payload } from '@/lib/payload';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
@@ -370,17 +366,13 @@ function Menu({
           onClick={async () => {
             if (!isHeader)
               return toast.promise(deleteUser(id!), {
-                success: 'Deleted successfully.',
-                error: error => error.message,
-                loading: 'Deleting user',
-                position: 'top-center'
+                success: message => message,
+                loading: 'Deleting user'
               });
 
             return toast.promise(deleteUsers(ids!), {
-              success: 'Deleted successfully.',
-              error: error => error.message,
-              loading: 'Deleting users',
-              position: 'top-center'
+              success: message => message,
+              loading: 'Deleting users'
             });
           }}
           variant='destructive'>

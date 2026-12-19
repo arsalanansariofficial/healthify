@@ -4,8 +4,8 @@ import fs from 'fs-extra';
 
 import { env } from '@/lib/config';
 
-export async function upload(file: string | null, update: unknown) {
-  const name = file?.split('/').pop();
+export async function upload(old: string | null, update?: unknown) {
+  const name = old?.split('/').pop();
 
   if (name) fs.remove(`${env.UPLOAD_DIR}/${name}`);
   if (!update || !(update instanceof File)) return null;

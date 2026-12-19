@@ -27,8 +27,8 @@ function $update() {
         .then(async user => {
           let { password, image, cover, email } = value;
 
-          if (image instanceof File) image = await upload(user.image, image);
-          if (cover instanceof File) cover = await upload(user.cover, cover);
+          if (image !== undefined) image = await upload(user.image, image);
+          if (cover !== undefined) cover = await upload(user.cover, cover);
           if (password) password = bcrypt.hashSync(password, 10);
           if (email === user.email) email = undefined;
 

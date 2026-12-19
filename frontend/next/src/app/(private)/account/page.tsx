@@ -75,58 +75,6 @@ export async function updateDoctorProfile(params: {
   return 'Profile updated successfully.';
 }
 
-export async function updateUserProfile(params: {
-  data: Payload['userProfile'];
-  userId: string;
-}) {
-  const session = await auth();
-  if (!session?.user) return { message: 'Unauthorized.' };
-  const result = payload.userProfile.safeParse(params.data);
-  if (!result.data) return { message: 'Invalid inputs.' };
-
-  const user = await prisma.user.findUnique({ where: { id: params.userId } });
-  if (!user) return { message: 'User not found.' };
-
-  const emailExists = await prisma.user.findUnique({
-    where: { email: user.email }
-  });
-
-  if (result.data.email !== user.email && emailExists)
-    return { message: 'Email already registered, please login to continue.' };
-
-  const cover = await replace({
-    replaceWith: result.data.cover,
-    url: user.cover
-  });
-
-  const image = await replace({
-    replaceWith: result.data.image,
-    url: user.image
-  });
-
-  const updated = await prisma.user.update({
-    data: {
-      ...result.data,
-      password: result.data.password
-        ? bcrypt.hashSync(result.data.password, 10)
-        : undefined,
-      roles: { set: { name: 'user' } },
-      cover,
-      image
-    },
-    include: { roles: { include: { permissions: true } } },
-    where: { id: params.userId }
-  });
-
-  if (result.data.email !== user.email)
-    return loginWithCredentials({ data: result.data });
-
-  await update({ user: { ...session?.user, ...updated } });
-  revalidatePath('/');
-
-  return 'Profile updated successfully.';
-}
-
 export default async function Page() {
   const session = await auth();
 

@@ -1,12 +1,43 @@
+import bcrypt from 'bcrypt-mini';
 import z from 'zod';
 
 import type { ModelType } from '@/lib/types';
 
 import { toFactoryResults } from '@/lib/utils';
+import { model } from '@/modules/user/model';
+import { upload } from '@/modules/file';
 import { clean } from '@/modules/user';
 import prisma from '@/lib/prisma';
 
-function removeMany() {
+function $update() {
+  return update()
+    .refine(({ email, id }) =>
+      prisma.user
+        .findUniqueOrThrow({ where: { id } })
+        .then(async user => {
+          if (!email || email === user.email) return true;
+          const $user = await prisma.user.findUnique({ where: { email } });
+          return !$user;
+        })
+        .catch()
+    )
+    .transform(value =>
+      prisma.user
+        .findUniqueOrThrow({ where: { id: value.id } })
+        .then(async user => {
+          let { password, image, cover, email } = value;
+
+          if (image instanceof File) image = await upload(user.image, image);
+          if (cover instanceof File) cover = await upload(user.cover, cover);
+          if (password) password = bcrypt.hashSync(password, 10);
+          if (email === user.email) email = undefined;
+
+          return { ...value, password, image, cover, email };
+        })
+    );
+}
+
+function $removeMany() {
   return z
     .array(z.uuid())
     .refine(ids =>
@@ -26,7 +57,7 @@ function removeMany() {
     );
 }
 
-function remove() {
+function $remove() {
   return z
     .uuid()
     .refine(id =>
@@ -43,5 +74,22 @@ function remove() {
     );
 }
 
-export const payload = toFactoryResults({ removeMany, remove });
+function update() {
+  return model.user
+    .partial()
+    .extend({
+      image: z.string().toLowerCase().trim().or(z.file()).nullish(),
+      cover: z.string().toLowerCase().trim().or(z.file()).nullish(),
+      id: z.uuid()
+    });
+}
+
+export const payload = toFactoryResults({
+  $removeMany,
+  $update,
+  $remove,
+  update
+});
+
 export type Payload = ModelType<typeof payload>;
+type t = Payload['update'];

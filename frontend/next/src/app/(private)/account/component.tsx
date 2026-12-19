@@ -39,8 +39,9 @@ import {
   TabsList,
   Tabs
 } from '@/lib/components/ui/tabs';
-import { updateDoctorProfile, updateUserProfile } from '@/private/account/page';
 import { hasFormChanged, getImageUrl, hasRole, action } from '@/lib/utils';
+import { payload as userPayload } from '@/modules/user/payload';
+import { updateDoctorProfile } from '@/private/account/page';
 import MultiSelect from '@/lib/components/ui/multi-select';
 import AvatarUpload from '@/lib/components/avatar-upload';
 import CoverUpload from '@/lib/components/cover-upload';
@@ -49,6 +50,7 @@ import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
 import Footer from '@/lib/components/footer';
+import { updateUser } from '@/modules/user';
 
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
@@ -71,9 +73,9 @@ export default function Component(props: {
 
   const defaultUserValues = {
     ...user,
-    gender: user.gender || String(),
-    phone: user.phone || String(),
-    city: user.city || String(),
+    // gender: user.gender || String(),
+    // phone: user.phone || String(),
+    // city: user.city || String(),
     password: String()
   } as Payload['userProfile'];
 
@@ -88,7 +90,7 @@ export default function Component(props: {
   } as Payload['doctorProfile'];
 
   const userForm = useForm({
-    resolver: zodResolver(payload.userProfile),
+    resolver: zodResolver(userPayload.update),
     defaultValues: defaultUserValues
   });
 
@@ -111,11 +113,12 @@ export default function Component(props: {
 
   const doctorFormState = useWatch({ control: doctorForm.control });
   const userFormState = useWatch({ control: userForm.control });
+  console.log(userFormState);
 
   const submitUser = userForm.handleSubmit(async data => {
     await action({
       async handler(data) {
-        return await updateUserProfile({ userId: props.user.id, data });
+        return await updateUser(data);
       },
       loading: 'Updating...',
       data
@@ -239,6 +242,7 @@ export default function Component(props: {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value || String()}
                             placeholder='+919876543210'
                             type='tel'
                           />
@@ -255,8 +259,8 @@ export default function Component(props: {
                         <FormLabel>Gender</FormLabel>
                         <FormControl>
                           <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}>
+                            defaultValue={field.value || String()}
+                            onValueChange={field.onChange}>
                             <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
                               <SelectValue placeholder='Select a gender' />
                             </SelectTrigger>

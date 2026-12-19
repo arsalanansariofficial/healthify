@@ -97,3 +97,7 @@ export const {
   secret: env.NEXT_AUTH_SECRET,
   trustHost: true
 });
+
+export async function session() {
+  return auth().then(session => session?.user);
+}

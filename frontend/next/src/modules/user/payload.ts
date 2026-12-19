@@ -16,8 +16,7 @@ function $update() {
         .findUniqueOrThrow({ where: { id } })
         .then(async user => {
           if (!email || email === user.email) return true;
-          const $user = await prisma.user.findUnique({ where: { email } });
-          return !$user;
+          return !(await prisma.user.findUnique({ where: { email } }));
         })
         .catch()
     )
@@ -25,14 +24,15 @@ function $update() {
       prisma.user
         .findUniqueOrThrow({ where: { id: value.id } })
         .then(async user => {
-          let { password, image, cover, email } = value;
+          let { emailVerified, password, image, cover, email } = value;
 
           if (image !== undefined) image = await upload(user.image, image);
           if (cover !== undefined) cover = await upload(user.cover, cover);
+          if (email && email !== user.email) emailVerified = null;
           if (password) password = bcrypt.hashSync(password, 10);
           if (email === user.email) email = undefined;
 
-          return { ...value, password, image, cover, email };
+          return { ...value, emailVerified, password, image, cover, email };
         })
     );
 }
@@ -92,4 +92,3 @@ export const payload = toFactoryResults({
 });
 
 export type Payload = ModelType<typeof payload>;
-type t = Payload['update'];

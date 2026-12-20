@@ -8,7 +8,7 @@ import z from 'zod';
 
 import { type Payload } from '@/modules/user/client/payload';
 import { payload } from '@/modules/user/server/payload';
-import { session, signOut, update } from '@/lib/auth';
+import { session, update } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export async function updateUser(params: Payload['update']) {
@@ -23,11 +23,6 @@ export async function updateUser(params: Payload['update']) {
         data: { ...data, roles: { set: { name: 'user' } } },
         where: { id: data.id }
       });
-
-      if (data.email && updated) {
-        await signOut({ redirectTo: '/login' });
-        return 'Profile updated successfully.';
-      }
 
       await update({ user: updated });
       revalidatePath('/');

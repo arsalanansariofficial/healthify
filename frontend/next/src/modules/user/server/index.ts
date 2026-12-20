@@ -6,7 +6,8 @@ import { revalidatePath } from 'next/cache';
 import fs from 'fs-extra';
 import z from 'zod';
 
-import { type Payload, payload } from '@/modules/user/server/payload';
+import { type Payload } from '@/modules/user/client/payload';
+import { payload } from '@/modules/user/server/payload';
 import { session, signOut, update } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 

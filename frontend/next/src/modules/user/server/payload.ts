@@ -24,15 +24,17 @@ function update() {
       prisma.user
         .findUniqueOrThrow({ where: { id: value.id } })
         .then(async user => {
-          let { emailVerified, password, image, cover, email } = value;
+          let { password, cover, image, email } = value;
 
-          if (image !== undefined) image = await upload(user.image, image);
-          if (cover !== undefined) cover = await upload(user.cover, cover);
-          if (email && email !== user.email) emailVerified = null;
           if (password) password = bcrypt.hashSync(password, 10);
-          if (email === user.email) email = undefined;
+          if (email !== user.email) value.emailVerified = null;
+          if (email && email === user.email) email = undefined;
+          if (!password) password = undefined;
 
-          return { ...value, emailVerified, password, image, cover, email };
+          cover = await upload({ replaceWith: cover, url: user.cover });
+          image = await upload({ replaceWith: image, url: user.image });
+
+          return { ...value, password, cover, image, email };
         })
     );
 }

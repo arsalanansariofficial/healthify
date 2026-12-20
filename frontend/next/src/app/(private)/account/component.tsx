@@ -39,7 +39,7 @@ import {
   TabsList,
   Tabs
 } from '@/lib/components/ui/tabs';
-import { payload as userPayload } from '@/modules/user/server/payload';
+import { payload as userPayload } from '@/modules/user/client/payload';
 import { updateDoctorProfile } from '@/private/account/page';
 import { getImageUrl, hasRole, action } from '@/lib/utils';
 import MultiSelect from '@/lib/components/ui/multi-select';

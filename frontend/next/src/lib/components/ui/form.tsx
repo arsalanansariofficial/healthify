@@ -90,6 +90,18 @@ export function FormMessage({ className, ...props }: ComponentProps<'p'>) {
   );
 }
 
+export function FormField<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues
+>({ ...props }: ControllerProps<TFieldValues, TName, TTransformedValues>) {
+  return (
+    <FormFieldContext.Provider value={{ name: props.name }}>
+      <Controller {...props} />
+    </FormFieldContext.Provider>
+  );
+}
+
 export function FormLabel(props: ComponentProps<typeof LabelPrimitive.Root>) {
   const { formItemId, error } = useFormField();
 
@@ -101,17 +113,6 @@ export function FormLabel(props: ComponentProps<typeof LabelPrimitive.Root>) {
       data-slot='form-label'
       htmlFor={formItemId}
     />
-  );
-}
-
-export function FormField<
-  TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>
->({ ...props }: ControllerProps<TFieldValues, TName>) {
-  return (
-    <FormFieldContext.Provider value={{ name: props.name }}>
-      <Controller {...props} />
-    </FormFieldContext.Provider>
   );
 }
 

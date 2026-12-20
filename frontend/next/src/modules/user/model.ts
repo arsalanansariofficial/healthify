@@ -12,8 +12,8 @@ function user() {
         .string()
         .regex(/^\+?\d{10,15}$/)
         .nullable(),
+      experience: z.coerce.number().positive().nullable(),
       name: z.string().toLowerCase().trim().nullable(),
-      experience: z.coerce.number().nullable(),
       emailVerified: z.date().nullable(),
       gender: z.enum(Gender).nullable(),
       password: z.string().nullable(),

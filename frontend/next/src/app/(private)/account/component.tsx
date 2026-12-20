@@ -40,17 +40,16 @@ import {
 } from '@/lib/components/ui/tabs';
 import MultiSelect from '@/lib/components/ui/multi-select';
 import AvatarUpload from '@/lib/components/avatar-upload';
+import { doctorPayload } from '@/modules/doctor/payload';
 import CoverUpload from '@/lib/components/cover-upload';
 import { userPayload } from '@/modules/user/payload';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
+import { updateDoctor } from '@/modules/doctor';
 import Footer from '@/lib/components/footer';
 import { updateUser } from '@/modules/user';
-import { payload } from '@/lib/payload';
 import { hasRole } from '@/lib/utils';
-
-import { updateDoctorProfile } from './page';
 
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
@@ -77,7 +76,7 @@ export default function Component(props: {
   });
 
   const doctorForm = useForm({
-    resolver: zodResolver(payload.doctorProfile),
+    resolver: zodResolver(doctorPayload.update),
     defaultValues: { ...props.user }
   });
 
@@ -100,13 +99,10 @@ export default function Component(props: {
   });
 
   const submitDoctor = doctorForm.handleSubmit(async data => {
-    console.log(data);
-    const request = updateDoctorProfile({ doctorId: props.user.id, data }).then(
-      response => {
-        if (typeof response === 'string') return response;
-        throw new Error(response.message);
-      }
-    );
+    const request = updateDoctor(data).then(response => {
+      if (typeof response === 'string') return response;
+      throw new Error(response.message);
+    });
 
     toast.promise(request, {
       success: message => {
@@ -119,13 +115,6 @@ export default function Component(props: {
 
     await request.catch(() => undefined);
   });
-
-  console.log(
-    Object.entries(doctorForm.getValues()).filter(v => {
-      if (v === null) return v;
-      return undefined;
-    })
-  );
 
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>

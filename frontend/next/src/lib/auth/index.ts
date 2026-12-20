@@ -4,6 +4,7 @@ import Credentials from 'next-auth/providers/credentials';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import GitHub from 'next-auth/providers/github';
 import NextAuth, { AuthError } from 'next-auth';
+import { redirect } from 'next/navigation';
 import bcrypt from 'bcrypt-mini';
 
 import type { Payload } from '@/lib/payload';
@@ -99,5 +100,8 @@ export const {
 });
 
 export async function session() {
-  return auth().then(session => session?.user);
+  return auth().then(session => {
+    if (session?.user) return session?.user;
+    redirect('/login');
+  });
 }

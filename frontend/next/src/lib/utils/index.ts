@@ -63,6 +63,19 @@ export async function action<T>(params: {
   if (params.error) toast.error(params.error, config);
 }
 
+export function withoutDuplicates<T>(timings: T[]) {
+  const timeSet = new Set();
+
+  return timings.filter(item => {
+    const slot = JSON.stringify(item);
+
+    if (timeSet.has(slot)) return false;
+    timeSet.add(slot);
+
+    return true;
+  });
+}
+
 export function getFilePreview(params: {
   attribute: string;
   size?: number;

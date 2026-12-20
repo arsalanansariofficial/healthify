@@ -1,6 +1,5 @@
 'use client';
 
-import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -37,11 +36,11 @@ export default function Component() {
     resolver: zodResolver(payload.login)
   });
 
-  const handleSubmit = form.handleSubmit(async data => {
-    const error = await login({ data });
-    if (isRedirectError(error)) return;
-    if (typeof error !== 'string') toast.error(error.message);
-  });
+  const handleSubmit = form.handleSubmit(data =>
+    login(data).then(error => {
+      if (typeof error !== 'string') toast.error(error.message);
+    })
+  );
 
   return (
     <section>

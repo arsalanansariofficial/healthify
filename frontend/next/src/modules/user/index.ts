@@ -6,15 +6,14 @@ import { revalidatePath } from 'next/cache';
 import fs from 'fs-extra';
 import z from 'zod';
 
-import { type UserPayload } from '@/modules/user/client/payload';
-import { $userPayload } from '@/modules/user/server/payload';
+import { type UserPayload, userPayload } from '@/modules/user/payload';
 import { session, update } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export async function updateUser(params: UserPayload['update']) {
   return session()
     .then(async () => {
-      const result = await $userPayload.update.safeParseAsync(params);
+      const result = await userPayload.$update.safeParseAsync(params);
       if (!result.success) return result.error.message.toString();
       const { data } = result;
 
@@ -33,11 +32,12 @@ export async function updateUser(params: UserPayload['update']) {
 }
 
 export async function deleteUsers(ids: string[]) {
-  return $userPayload.removeMany
+  return userPayload.$removeMany
     .safeParseAsync(ids)
     .then(async ({ error }) => {
       if (error) return z.flattenError(error).formErrors.toString();
       await prisma.user.deleteMany({ where: { id: { in: ids } } });
+
       revalidatePath('/ ');
       return 'Deleted successfully.';
     })
@@ -45,11 +45,12 @@ export async function deleteUsers(ids: string[]) {
 }
 
 export async function deleteUser(id: string) {
-  return $userPayload.remove
+  return userPayload.$remove
     .safeParseAsync(id)
     .then(async ({ error }) => {
       if (error) return z.flattenError(error).formErrors.toString();
       await prisma.user.delete({ where: { id } });
+
       revalidatePath('/ ');
       return 'Deleted successfully.';
     })

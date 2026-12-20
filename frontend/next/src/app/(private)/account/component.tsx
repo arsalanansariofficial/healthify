@@ -38,16 +38,16 @@ import {
   TabsList,
   Tabs
 } from '@/lib/components/ui/tabs';
-import { type UserPayload, userPayload } from '@/modules/user/client/payload';
 import MultiSelect from '@/lib/components/ui/multi-select';
 import AvatarUpload from '@/lib/components/avatar-upload';
 import CoverUpload from '@/lib/components/cover-upload';
-import { type Payload, payload } from '@/lib/payload';
+import { userPayload } from '@/modules/user/payload';
 import { Button } from '@/lib/components/ui/button';
-import { updateUser } from '@/modules/user/server';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
 import Footer from '@/lib/components/footer';
+import { updateUser } from '@/modules/user';
+import { payload } from '@/lib/payload';
 import { hasRole } from '@/lib/utils';
 
 import { updateDoctorProfile } from './page';
@@ -72,13 +72,13 @@ export default function Component(props: {
   const router = useRouter();
 
   const userForm = useForm({
-    defaultValues: props.user as UserPayload['update'],
-    resolver: zodResolver(userPayload.update)
+    resolver: zodResolver(userPayload.update),
+    defaultValues: { ...props.user }
   });
 
   const doctorForm = useForm({
-    defaultValues: props.user as Payload['doctorProfile'],
-    resolver: zodResolver(payload.doctorProfile)
+    resolver: zodResolver(payload.doctorProfile),
+    defaultValues: { ...props.user }
   });
 
   const submitUser = userForm.handleSubmit(async data => {

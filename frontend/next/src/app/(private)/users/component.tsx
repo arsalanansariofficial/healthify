@@ -41,7 +41,7 @@ import {
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
 import { verifyEmail, updateUser } from '@/private/users/page';
 import { type ChartConfig } from '@/lib/components/ui/chart';
-import { deleteUsers, deleteUser } from '@/modules/user/server';
+import { deleteUsers, deleteUser } from '@/modules/user';
 import { Checkbox } from '@/lib/components/ui/checkbox';
 import { type Payload, payload } from '@/lib/payload';
 import { useIsMobile } from '@/lib/hooks/use-mobile';

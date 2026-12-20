@@ -30,5 +30,5 @@ function user() {
   );
 }
 
-export const model = toFactoryResults({ user });
-export type Model = ModelType<typeof model>;
+export const userModel = toFactoryResults({ user });
+export type UserModel = ModelType<typeof userModel>;

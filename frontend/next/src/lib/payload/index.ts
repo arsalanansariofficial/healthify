@@ -137,7 +137,7 @@ function login() {
 }
 
 function doctorProfile() {
-  return doctor().extend({ password: z.string().nonempty().trim() });
+  return doctor().extend({ password: z.string().nonempty().trim().nullish() });
 }
 
 function name() {

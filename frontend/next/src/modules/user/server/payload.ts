@@ -3,14 +3,14 @@ import z from 'zod';
 
 import type { ModelType } from '@/lib/types';
 
-import { payload as client } from '@/modules/user/client/payload';
+import { userPayload } from '@/modules/user/client/payload';
 import { toFactoryResults } from '@/lib/utils';
 import { clean } from '@/modules/user/server';
 import { upload } from '@/modules/file';
 import prisma from '@/lib/prisma';
 
 function update() {
-  return client.update
+  return userPayload.update
     .refine(({ email, id }) =>
       prisma.user
         .findUniqueOrThrow({ where: { id } })
@@ -76,5 +76,5 @@ function remove() {
     );
 }
 
-export const payload = toFactoryResults({ removeMany, update, remove });
-export type Payload = ModelType<typeof payload>;
+export const $userPayload = toFactoryResults({ removeMany, update, remove });
+export type $UserPayload = ModelType<typeof $userPayload>;

@@ -1,14 +1,13 @@
 'use client';
 
-import type { File } from 'zod/v4/core';
-
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useWatch, useForm } from 'react-hook-form';
 import { TrashIcon, PlusIcon } from 'lucide-react';
 import { Prisma, Day } from '@prisma/client';
 import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
 import { capitalize } from 'moderndash';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import {
   CardDescription,
@@ -39,100 +38,101 @@ import {
   TabsList,
   Tabs
 } from '@/lib/components/ui/tabs';
-import { payload as userPayload } from '@/modules/user/client/payload';
-import { updateDoctorProfile } from '@/private/account/page';
-import { getImageUrl, hasRole, action } from '@/lib/utils';
+import { type UserPayload, userPayload } from '@/modules/user/client/payload';
 import MultiSelect from '@/lib/components/ui/multi-select';
 import AvatarUpload from '@/lib/components/avatar-upload';
 import CoverUpload from '@/lib/components/cover-upload';
+import { type Payload, payload } from '@/lib/payload';
 import { Button } from '@/lib/components/ui/button';
 import { updateUser } from '@/modules/user/server';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
 import Footer from '@/lib/components/footer';
-import { payload } from '@/lib/payload';
+import { hasRole } from '@/lib/utils';
+
+import { updateDoctorProfile } from './page';
 
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
     include: {
       timings: { omit: { createdAt: true; updatedAt: true; userId: true } };
       roles: { include: { permissions: true } };
-      specialities: true;
     };
     omit: { password: true };
-  }>;
-  specialities: { value: string; label: string }[];
+  }> & {
+    specialitiesWithLabel: { value: string; label: string }[];
+    specialities: string[];
+  };
 }) {
+  const isDoctor = hasRole({ roles: props.user.roles, name: 'doctor' });
+
+  const [role, setRole] = useState(isDoctor ? 'doctor' : 'user');
   const [isUploading, setIsUploading] = useState(false);
-  const { specialities, user } = props;
+
   const router = useRouter();
 
-  const [role, setRole] = useState(
-    hasRole({ roles: user.roles, name: 'doctor' }) ? 'doctor' : 'user'
-  );
-
   const userForm = useForm({
-    defaultValues: {
-      gender: user.gender,
-      password: String(),
-      email: user.email,
-      image: user.image,
-      cover: user.cover,
-      city: user.city,
-      name: user.name,
-      id: user.id
-    },
+    defaultValues: props.user as UserPayload['update'],
     resolver: zodResolver(userPayload.update)
   });
 
   const doctorForm = useForm({
-    defaultValues: {
-      ...user,
-      specialities: user.specialities.map(s => s.id),
-      timings: user.timings,
-      password: String()
-    },
+    defaultValues: props.user as Payload['doctorProfile'],
     resolver: zodResolver(payload.doctorProfile)
   });
 
-  const submitDoctor = doctorForm.handleSubmit(async data => {
-    await action({
-      async handler(data) {
-        return await updateDoctorProfile({ doctorId: props.user.id, data });
-      },
-      loading: 'Updating...',
-      data
-    });
-
-    router.refresh();
-  });
-
-  // const doctorFormState = useWatch({ control: doctorForm.control });
-  const userFormState = useWatch({ control: userForm.control });
-  console.log(userFormState, userForm.formState.errors);
-
   const submitUser = userForm.handleSubmit(async data => {
-    await action({
-      handler: async data => await updateUser(data),
-      loading: 'Updating...',
-      data
+    const request = updateUser(data).then(response => {
+      if (typeof response === 'string') return response;
+      throw new Error(response.message);
     });
 
-    router.refresh();
+    toast.promise(request, {
+      success: message => {
+        router.refresh();
+        return message;
+      },
+      error: error => error.message,
+      loading: 'Updating...'
+    });
+
+    await request.catch(() => undefined);
   });
 
-  function getDefaultImage(value?: string | File | null) {
-    return value instanceof File
-      ? URL.createObjectURL(value)
-      : getImageUrl({ hasOAuth: user.hasOAuth, image: value });
-  }
+  const submitDoctor = doctorForm.handleSubmit(async data => {
+    console.log(data);
+    const request = updateDoctorProfile({ doctorId: props.user.id, data }).then(
+      response => {
+        if (typeof response === 'string') return response;
+        throw new Error(response.message);
+      }
+    );
+
+    toast.promise(request, {
+      success: message => {
+        router.refresh();
+        return message;
+      },
+      error: error => error.message,
+      loading: 'Updating...'
+    });
+
+    await request.catch(() => undefined);
+  });
+
+  console.log(
+    Object.entries(doctorForm.getValues()).filter(v => {
+      if (v === null) return v;
+      return undefined;
+    })
+  );
 
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>
       <Tabs onValueChange={setRole} defaultValue={role}>
         <Card>
           <CardHeader>
-            <CardTitle className='capitalize'>{user.name}</CardTitle>
+            <CardTitle className='capitalize'>{props.user.name}</CardTitle>
             <CardDescription>
               Add details for your profile here. Click save when you&apos;re
               done.
@@ -155,7 +155,7 @@ export default function Component(props: {
                           doctorForm.setValue('cover', file || null);
                           field.onChange(file || null);
                         }}
-                        imageUrl={getDefaultImage(field.value)}
+                        imageUrl={props.user.image || String()}
                         setIsUploading={setIsUploading}
                         className='h-80'
                       />
@@ -171,7 +171,7 @@ export default function Component(props: {
                           field.onChange(file || null);
                         }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
-                        defaultAvatar={getDefaultImage(field.value)}
+                        defaultAvatar={props.user.cover || String()}
                       />
                     )}
                     control={userForm.control}
@@ -313,7 +313,7 @@ export default function Component(props: {
                           userForm.setValue('cover', file || null);
                           field.onChange(file || null);
                         }}
-                        imageUrl={getDefaultImage(field.value)}
+                        imageUrl={props.user.image || String()}
                         setIsUploading={setIsUploading}
                         className='h-80'
                       />
@@ -329,7 +329,7 @@ export default function Component(props: {
                           field.onChange(file || null);
                         }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
-                        defaultAvatar={getDefaultImage(field.value)}
+                        defaultAvatar={props.user.cover || String()}
                       />
                     )}
                     control={doctorForm.control}
@@ -378,6 +378,7 @@ export default function Component(props: {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value || String()}
                             placeholder='Secret@123'
                             type='password'
                           />
@@ -418,7 +419,6 @@ export default function Component(props: {
                               <SelectValue placeholder='Select a gender' />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value=''>Male</SelectItem>
                               <SelectItem value='male'>Male</SelectItem>
                               <SelectItem value='female'>Female</SelectItem>
                             </SelectContent>
@@ -436,7 +436,8 @@ export default function Component(props: {
                         <FormLabel>Experience</FormLabel>
                         <FormControl>
                           <Input
-                            {...{ ...field, value: field.value as number }}
+                            {...field}
+                            value={Number(field.value) || String()}
                             placeholder='1 Year'
                             type='number'
                           />
@@ -472,10 +473,10 @@ export default function Component(props: {
                         <FormLabel>Specialities</FormLabel>
                         <FormControl>
                           <MultiSelect
+                            options={props.user.specialitiesWithLabel}
                             placeholder='Select specialities ...'
                             setSelectedValues={field.onChange}
                             selectedValues={field.value}
-                            options={specialities}
                           />
                         </FormControl>
                         <FormMessage />

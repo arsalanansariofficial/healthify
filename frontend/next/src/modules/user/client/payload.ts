@@ -2,11 +2,11 @@ import z from 'zod';
 
 import type { ModelType } from '@/lib/types';
 
-import { model } from '@/modules/user/client/model';
+import { userModel } from '@/modules/user/client/model';
 import { toFactoryResults } from '@/lib/utils';
 
 function update() {
-  return model.user
+  return userModel.user
     .partial()
     .extend({
       image: z.string().toLowerCase().trim().or(z.file()).nullish(),
@@ -15,5 +15,5 @@ function update() {
     });
 }
 
-export const payload = toFactoryResults({ update });
-export type Payload = ModelType<typeof payload>;
+export const userPayload = toFactoryResults({ update });
+export type UserPayload = ModelType<typeof userPayload>;

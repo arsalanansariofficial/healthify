@@ -3,13 +3,13 @@
 import type { Day } from '@prisma/client';
 
 import { revalidatePath } from 'next/cache';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import bcrypt from 'bcrypt-mini';
 
 import { type Payload, payload } from '@/lib/payload';
 import { loginWithCredentials } from '@/lib/actions';
 import Component from '@/private/account/component';
-import { update, auth } from '@/lib/auth';
+import { session, update, auth } from '@/lib/auth';
 import { replace } from '@/lib/file';
 import prisma from '@/lib/prisma';
 
@@ -76,27 +76,30 @@ export async function updateDoctorProfile(params: {
 }
 
 export default async function Page() {
-  const session = await auth();
+  const $user = await session().catch(() => redirect('/login'));
 
-  const user = await prisma.user.findUnique({
+  const user = await prisma.user.findUniqueOrThrow({
     include: {
       roles: { include: { permissions: true } },
       specialities: true,
       timings: true
     },
-    where: { id: session?.user?.id },
+    where: { id: $user?.id },
     omit: { password: true }
   });
 
-  if (!user) notFound();
+  const specialities = await prisma.speciality.findMany();
 
   return (
     <Component
-      specialities={(await prisma.speciality.findMany()).map(s => ({
-        label: s.name,
-        value: s.id
-      }))}
-      user={user}
+      user={{
+        ...user,
+        specialitiesWithLabel: specialities.map(speciality => ({
+          label: speciality.name,
+          value: speciality.id
+        })),
+        specialities: specialities.map(speciality => speciality.id)
+      }}
     />
   );
 }

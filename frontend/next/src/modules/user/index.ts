@@ -13,9 +13,7 @@ import prisma from '@/lib/prisma';
 export async function updateUser(params: UserPayload['update']) {
   return session()
     .then(async () => {
-      const result = await userPayload.$update.safeParseAsync(params);
-      if (!result.success) return result.error.message.toString();
-      const { data } = result;
+      const data = await userPayload.$update.parseAsync(params);
 
       const updated = await prisma.user.update({
         include: { roles: { include: { permissions: true } } },

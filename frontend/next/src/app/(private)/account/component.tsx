@@ -3,9 +3,9 @@
 import type { File } from 'zod/v4/core';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Gender, Prisma, Day } from '@prisma/client';
 import { useWatch, useForm } from 'react-hook-form';
 import { TrashIcon, PlusIcon } from 'lucide-react';
+import { Prisma, Day } from '@prisma/client';
 import { useRouter } from 'next/navigation';
 import { capitalize } from 'moderndash';
 import { useState } from 'react';
@@ -39,18 +39,18 @@ import {
   TabsList,
   Tabs
 } from '@/lib/components/ui/tabs';
-import { hasFormChanged, getImageUrl, hasRole, action } from '@/lib/utils';
-import { payload as userPayload } from '@/modules/user/payload';
+import { payload as userPayload } from '@/modules/user/server/payload';
 import { updateDoctorProfile } from '@/private/account/page';
+import { getImageUrl, hasRole, action } from '@/lib/utils';
 import MultiSelect from '@/lib/components/ui/multi-select';
 import AvatarUpload from '@/lib/components/avatar-upload';
 import CoverUpload from '@/lib/components/cover-upload';
-import { type Payload, payload } from '@/lib/payload';
 import { Button } from '@/lib/components/ui/button';
+import { updateUser } from '@/modules/user/server';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
 import Footer from '@/lib/components/footer';
-import { updateUser } from '@/modules/user';
+import { payload } from '@/lib/payload';
 
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
@@ -71,32 +71,28 @@ export default function Component(props: {
     hasRole({ roles: user.roles, name: 'doctor' }) ? 'doctor' : 'user'
   );
 
-  const defaultUserValues = {
-    ...user,
-    // gender: user.gender || String(),
-    // phone: user.phone || String(),
-    // city: user.city || String(),
-    password: String()
-  } as Payload['userProfile'];
-
-  const defaultDoctorValues = {
-    ...defaultUserValues,
-    timings: user.timings.length
-      ? user.timings
-      : [{ time: '10:00:00', day: Day.monday, duration: 1, id: '1' }],
-    specialities: user.specialities.map(s => s.id),
-    gender: (user.gender as Gender) || String(),
-    experience: user.experience || 0
-  } as Payload['doctorProfile'];
-
   const userForm = useForm({
-    resolver: zodResolver(userPayload.update),
-    defaultValues: defaultUserValues
+    defaultValues: {
+      gender: user.gender,
+      password: String(),
+      email: user.email,
+      image: user.image,
+      cover: user.cover,
+      city: user.city,
+      name: user.name,
+      id: user.id
+    },
+    resolver: zodResolver(userPayload.update)
   });
 
   const doctorForm = useForm({
-    resolver: zodResolver(payload.doctorProfile),
-    defaultValues: defaultDoctorValues
+    defaultValues: {
+      ...user,
+      specialities: user.specialities.map(s => s.id),
+      timings: user.timings,
+      password: String()
+    },
+    resolver: zodResolver(payload.doctorProfile)
   });
 
   const submitDoctor = doctorForm.handleSubmit(async data => {
@@ -111,15 +107,13 @@ export default function Component(props: {
     router.refresh();
   });
 
-  const doctorFormState = useWatch({ control: doctorForm.control });
+  // const doctorFormState = useWatch({ control: doctorForm.control });
   const userFormState = useWatch({ control: userForm.control });
-  console.log(userFormState);
+  console.log(userFormState, userForm.formState.errors);
 
   const submitUser = userForm.handleSubmit(async data => {
     await action({
-      async handler(data) {
-        return await updateUser(data);
-      },
+      handler: async data => await updateUser(data),
       loading: 'Updating...',
       data
     });
@@ -190,6 +184,7 @@ export default function Component(props: {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value || String()}
                             placeholder='Gwen Tennyson'
                             className='capitalize'
                             type='text'
@@ -225,6 +220,7 @@ export default function Component(props: {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value || String()}
                             placeholder='Secret@123'
                             type='password'
                           />
@@ -283,6 +279,7 @@ export default function Component(props: {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value || String()}
                             placeholder='Moradabad'
                             className='capitalize'
                             type='text'
@@ -296,9 +293,8 @@ export default function Component(props: {
                   />
                   <Button
                     disabled={
-                      !hasFormChanged(defaultUserValues, userFormState) ||
-                      userForm.formState.isSubmitting ||
-                      isUploading
+                      // !hasFormChanged(defaultUserValues, userFormState) ||
+                      userForm.formState.isSubmitting || isUploading
                     }
                     className='cursor-pointer'
                     type='submit'>
@@ -346,6 +342,7 @@ export default function Component(props: {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value || String()}
                             placeholder='Gwen Tennyson'
                             className='capitalize'
                             type='text'
@@ -398,6 +395,7 @@ export default function Component(props: {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value || String()}
                             placeholder='+919876543210'
                             type='tel'
                           />
@@ -414,12 +412,13 @@ export default function Component(props: {
                         <FormLabel>Gender</FormLabel>
                         <FormControl>
                           <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}>
+                            defaultValue={field.value || String()}
+                            onValueChange={field.onChange}>
                             <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
                               <SelectValue placeholder='Select a gender' />
                             </SelectTrigger>
                             <SelectContent>
+                              <SelectItem value=''>Male</SelectItem>
                               <SelectItem value='male'>Male</SelectItem>
                               <SelectItem value='female'>Female</SelectItem>
                             </SelectContent>
@@ -455,6 +454,7 @@ export default function Component(props: {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value || String()}
                             placeholder='Moradabad'
                             className='capitalize'
                             type='text'
@@ -584,9 +584,8 @@ export default function Component(props: {
                   />
                   <Button
                     disabled={
-                      !hasFormChanged(defaultDoctorValues, doctorFormState) ||
-                      doctorForm.formState.isSubmitting ||
-                      isUploading
+                      // !hasFormChanged(defaultDoctorValues, doctorFormState) ||
+                      doctorForm.formState.isSubmitting || isUploading
                     }
                     className='cursor-pointer'
                     type='submit'>

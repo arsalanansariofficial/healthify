@@ -6,14 +6,14 @@ import { revalidatePath } from 'next/cache';
 import fs from 'fs-extra';
 import z from 'zod';
 
-import { type Payload, payload } from '@/modules/user/payload';
+import { type Payload, payload } from '@/modules/user/server/payload';
 import { session, signOut, update } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export async function updateUser(params: Payload['update']) {
   return session()
     .then(async () => {
-      const result = await payload.$update.safeParseAsync(params);
+      const result = await payload.update.safeParseAsync(params);
       if (!result.success) return result.error.message.toString();
       const { data } = result;
 
@@ -37,7 +37,7 @@ export async function updateUser(params: Payload['update']) {
 }
 
 export async function deleteUsers(ids: string[]) {
-  return payload.$removeMany
+  return payload.removeMany
     .safeParseAsync(ids)
     .then(async ({ error }) => {
       if (error) return z.flattenError(error).formErrors.toString();
@@ -49,7 +49,7 @@ export async function deleteUsers(ids: string[]) {
 }
 
 export async function deleteUser(id: string) {
-  return payload.$remove
+  return payload.remove
     .safeParseAsync(id)
     .then(async ({ error }) => {
       if (error) return z.flattenError(error).formErrors.toString();

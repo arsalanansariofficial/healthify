@@ -10,30 +10,25 @@ function doctor() {
   return z.object({
     timings: z.array(
       z.object({
-        time: z
-          .string()
-          .regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/)
-          .toLowerCase()
-          .trim(),
-        id: z.string().nonempty().toLowerCase().trim(),
+        time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/),
         duration: z.coerce.number().positive(),
+        id: z.string().nonempty().trim(),
         day: z.enum(Day)
       })
     ),
     phone: z
       .string()
       .regex(/^\+?\d{10,15}$/)
-      .toLowerCase()
-      .trim(),
+      .nullish(),
     specialities: z.array(z.string().nonempty().toLowerCase().trim()).min(1),
     cover: z.union([z.string().toLowerCase().trim(), z.file()]).nullish(),
     image: z.union([z.string().toLowerCase().trim(), z.file()]).nullish(),
-    name: z.string().nonempty().toLowerCase().trim(),
-    experience: z.coerce.number().positive(),
+    name: z.string().nonempty().toLowerCase().trim().nullish(),
+    experience: z.coerce.number().positive().nullish(),
+    city: z.string().toLowerCase().trim().nullish(),
     password: z.string().nonempty().trim(),
     email: z.email().toLowerCase().trim(),
-    city: z.string().toLowerCase().trim(),
-    gender: z.enum(Gender)
+    gender: z.enum(Gender).nullish()
   });
 }
 

@@ -1,12 +1,13 @@
+import type { User } from '@prisma/client';
+
 import bcrypt from 'bcrypt-mini';
 import z from 'zod';
 
 import type { ModelType } from '@/lib/types';
 
 import { userModel } from '@/modules/user/model';
+import { remove, upload } from '@/modules/file';
 import { toFactoryResults } from '@/lib/utils';
-import { upload } from '@/modules/file';
-import { clean } from '@/modules/user';
 import prisma from '@/lib/prisma';
 
 function $update() {
@@ -68,6 +69,10 @@ function update() {
       cover: z.string().toLowerCase().trim().or(z.file()).nullish(),
       id: z.uuid()
     });
+}
+
+async function clean(user: User) {
+  return Promise.all([user.cover, user.image, user.bio].map(remove));
 }
 
 export const userPayload = toFactoryResults({

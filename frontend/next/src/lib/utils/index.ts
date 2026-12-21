@@ -1,4 +1,3 @@
-/* eslint-disable perfectionist/sort-modules */
 import { isBefore, format, parse, set } from 'date-fns';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -63,19 +62,6 @@ export async function action<T>(params: {
   if (params.error) toast.error(params.error, config);
 }
 
-export function withoutDuplicates<T>(timings: T[]) {
-  const timeSet = new Set();
-
-  return timings.filter(item => {
-    const slot = JSON.stringify(item);
-
-    if (timeSet.has(slot)) return false;
-    timeSet.add(slot);
-
-    return true;
-  });
-}
-
 export function getFilePreview(params: {
   attribute: string;
   size?: number;
@@ -95,16 +81,6 @@ export function getFilePreview(params: {
   };
 }
 
-export function threshold(params: {
-  date: string | Date;
-  time: string;
-  diff: number;
-}) {
-  const [hours, minutes, seconds] = params.time.split(':').map(Number);
-  const target = set(params.date, { minutes, seconds, hours });
-  return isBefore(Date.now(), target.getTime() - params.diff);
-}
-
 export function getImageUrl(params: {
   image?: string | null;
   hasOAuth: boolean;
@@ -117,6 +93,16 @@ export function getImageUrl(params: {
   return `${env.RESOURCE_URL}/resources/images/posts/about-me.jpeg`;
 }
 
+export function threshold(params: {
+  date: string | Date;
+  time: string;
+  diff: number;
+}) {
+  const [hours, minutes, seconds] = params.time.split(':').map(Number);
+  const target = set(params.date, { minutes, seconds, hours });
+  return isBefore(Date.now(), target.getTime() - params.diff);
+}
+
 export function getDate(
   date: string | Date = new Date(),
   day = true,
@@ -125,6 +111,19 @@ export function getDate(
   if (!day) return format(date, 'MMMM dd, yyyy');
   if (!time) return format(date, 'EEEE, MMMM dd, yyyy');
   return format(date, 'EEEE, MMMM dd, yyyy h:mm a');
+}
+
+export function withoutDuplicates<T>(timings: T[]) {
+  const timeSet = new Set();
+
+  return timings.filter(item => {
+    const slot = JSON.stringify(item);
+
+    if (timeSet.has(slot)) return false;
+    timeSet.add(slot);
+
+    return true;
+  });
 }
 
 export function toFactoryResults<T extends Record<string, () => unknown>>(
@@ -139,6 +138,12 @@ export function hasPermission(params: { roles: User['roles']; name: string }) {
   return params.roles
     .flatMap(r => r.permissions.map(p => p.name))
     .includes(params.name);
+}
+
+export function catchErrors(e: unknown) {
+  const error = e as Error;
+  if (error instanceof z.ZodError) return error.issues;
+  return { message: error.message };
 }
 
 export function hasRole(params: { roles: User['roles']; name: string }) {

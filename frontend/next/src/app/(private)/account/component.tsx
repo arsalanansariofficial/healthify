@@ -82,6 +82,7 @@ export default function Component(props: {
 
   const submitUser = userForm.handleSubmit(async data => {
     const request = updateUser(data).then(response => {
+      if (Array.isArray(response)) throw new Error('Invalid inputs.');
       if (typeof response === 'string') return response;
       throw new Error(response.message);
     });
@@ -100,6 +101,7 @@ export default function Component(props: {
 
   const submitDoctor = doctorForm.handleSubmit(async data => {
     const request = updateDoctor(data).then(response => {
+      if (Array.isArray(response)) throw new Error('Invalid inputs.');
       if (typeof response === 'string') return response;
       throw new Error(response.message);
     });

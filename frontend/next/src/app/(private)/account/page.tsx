@@ -1,5 +1,3 @@
-'use server';
-
 import Component from '@/private/account/component';
 import { session } from '@/lib/auth';
 import prisma from '@/lib/prisma';

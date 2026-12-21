@@ -8,7 +8,7 @@ import { toFactoryResults } from '@/lib/utils';
 
 function update() {
   return userPayload.update.extend({
-    timings: doctorModel.timeSlot.partial({ userId: true }).array().min(1),
+    timings: doctorModel.timeSlot.partial().array().min(1),
     specialities: z.uuid().array().min(1)
   });
 }

@@ -1,10 +1,10 @@
 'use client';
 
+import { Controller, FieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { TrashIcon, PlusIcon } from 'lucide-react';
 import { Prisma, Day } from '@prisma/client';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
 import { capitalize } from 'moderndash';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -476,100 +476,76 @@ export default function Component(props: {
                     control={doctorForm.control}
                     name='specialities'
                   />
-                  <FormField
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <div className='grid gap-0.5'>
-                            <div className='flex items-center justify-between'>
-                              <Label>Timings</Label>
+                  <FieldArray
+                    render={({ fields, append, remove }) => (
+                      <div className='grid gap-0.5'>
+                        <div className='flex items-center justify-between'>
+                          <Label>Timings</Label>
+                          <Button
+                            onClick={() =>
+                              append({
+                                id: crypto.randomUUID(),
+                                time: '10:00:00',
+                                day: Day.monday,
+                                duration: 1
+                              })
+                            }
+                            variant='ghost'
+                            type='button'>
+                            <PlusIcon className='h-4 w-4' />
+                          </Button>
+                        </div>
+                        <ul className='space-y-2'>
+                          {fields.map((time, index) => (
+                            <li
+                              className='grid grid-cols-[1fr_auto_auto_auto] gap-2'
+                              key={time.id}>
+                              <Controller
+                                render={({ field }) => (
+                                  <Select
+                                    onValueChange={field.onChange}
+                                    value={field.value}>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder='Select a day' />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {Object.values(Day).map(day => (
+                                        <SelectItem value={day} key={day}>
+                                          {capitalize(day)}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                )}
+                                name={`timings.${index}.day`}
+                                control={doctorForm.control}
+                              />
+                              <Input
+                                type='time'
+                                step='1'
+                                {...doctorForm.register(
+                                  `timings.${index}.time`
+                                )}
+                              />
+                              <Input
+                                type='number'
+                                min={1}
+                                {...doctorForm.register(
+                                  `timings.${index}.duration`,
+                                  { valueAsNumber: true }
+                                )}
+                              />
                               <Button
-                                onClick={() => {
-                                  field.onChange([
-                                    ...field.value,
-                                    {
-                                      id: crypto.randomUUID().slice(0, 5),
-                                      time: '10:00:00',
-                                      day: Day.monday,
-                                      duration: 1
-                                    }
-                                  ]);
-                                }}
+                                onClick={() => remove(index)}
+                                disabled={fields.length <= 1}
                                 variant='ghost'
                                 type='button'>
-                                <PlusIcon className='h-4 w-4' />
+                                <TrashIcon className='h-4 w-4' />
                               </Button>
-                            </div>
-                            <div className='space-y-2'>
-                              <ul className='space-y-2'>
-                                {field.value.map((time, index) => (
-                                  <li
-                                    className='grid grid-cols-[1fr_auto_auto_auto] gap-2'
-                                    key={time.id}>
-                                    <Select
-                                      onValueChange={value => {
-                                        const time = field.value.slice();
-                                        time[index]!.day = value as Day;
-                                        field.onChange(time);
-                                      }}
-                                      defaultValue={time.day}>
-                                      <SelectTrigger className='w-full [&_span[data-slot]]:block [&_span[data-slot]]:truncate'>
-                                        <SelectValue placeholder='Select a day' />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {Object.values(Day).map(day => (
-                                          <SelectItem value={day} key={day}>
-                                            {capitalize(day)}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                    <Input
-                                      onChange={e => {
-                                        const time = field.value.slice();
-                                        time[index]!.time = e.target.value;
-                                        field.onChange(time);
-                                      }}
-                                      className='bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none'
-                                      defaultValue={time.time}
-                                      type='time'
-                                      step='1'
-                                    />
-                                    <Input
-                                      min={1}
-                                      {...field}
-                                      onChange={e => {
-                                        const time = field.value.slice();
-                                        time[index]!.duration = Number(
-                                          e.target.value
-                                        );
-                                        field.onChange(time);
-                                      }}
-                                      value={time.duration as number}
-                                      type='number'
-                                    />
-                                    <Button
-                                      onClick={() => {
-                                        if (index) {
-                                          const newTimings =
-                                            field.value.slice();
-                                          newTimings.splice(index, 1);
-                                          field.onChange(newTimings);
-                                        }
-                                      }}
-                                      disabled={!index}
-                                      variant='ghost'
-                                      type='button'>
-                                      <TrashIcon className='h-4 w-4' />
-                                    </Button>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                     control={doctorForm.control}
                     name='timings'

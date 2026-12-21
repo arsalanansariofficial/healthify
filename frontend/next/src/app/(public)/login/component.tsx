@@ -36,11 +36,10 @@ export default function Component() {
     resolver: zodResolver(payload.login)
   });
 
-  const handleSubmit = form.handleSubmit(data =>
-    login(data).then(error => {
-      if (typeof error !== 'string') toast.error(error.message);
-    })
-  );
+  const handleSubmit = form.handleSubmit(async data => {
+    const error = await login(data);
+    if (typeof error !== 'string') toast.error(error.message);
+  });
 
   return (
     <section>

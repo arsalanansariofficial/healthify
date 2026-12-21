@@ -40,38 +40,24 @@ function $update() {
 function $removeMany() {
   return z
     .array(z.uuid())
-    .refine(ids =>
-      prisma.user
-        .findMany({ where: { id: { in: ids } } })
-        .then(users => users.length === ids.length)
-        .catch()
-    )
-    .transform(ids =>
-      prisma.user
-        .findMany({ where: { id: { in: ids } } })
-        .then(async users => {
-          await Promise.all(users.flatMap(clean));
-          return users;
-        })
-        .catch(() => undefined)
-    );
+    .refine(async ids => {
+      const users = await prisma.user.findMany({ where: { id: { in: ids } } });
+      return users.length === ids.length;
+    })
+    .transform(async ids => {
+      const users = await prisma.user.findMany({ where: { id: { in: ids } } });
+      return await Promise.all(users.flatMap(clean)).then(() => users);
+    });
 }
 
 function $remove() {
   return z
     .uuid()
-    .refine(id =>
-      prisma.user.findUnique({ where: { id } }).then(Boolean).catch()
-    )
-    .transform(id =>
-      prisma.user
-        .findUniqueOrThrow({ where: { id } })
-        .then(async user => {
-          await clean(user);
-          return user;
-        })
-        .catch(() => undefined)
-    );
+    .refine(async id => await prisma.user.findUniqueOrThrow({ where: { id } }))
+    .transform(async id => {
+      const user = await prisma.user.findUniqueOrThrow({ where: { id } });
+      return await clean(user).then(() => user);
+    });
 }
 
 function update() {

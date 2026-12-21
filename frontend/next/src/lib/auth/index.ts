@@ -66,10 +66,9 @@ export const {
           include: { roles: { include: { permissions: true } } },
           where: { email }
         });
-        if (!user || !user.password) return null;
 
-        if (!bcrypt.compareSync(password, user.password)) return null;
-        return user;
+        if (!user || !user.password) return null;
+        return bcrypt.compareSync(password, user.password) ? user : null;
       }
     })
   ],
@@ -101,7 +100,7 @@ export const {
 
 export async function session() {
   return auth().then(session => {
-    if (session?.user) return session?.user;
+    if (session?.user) return session.user;
     redirect('/login');
   });
 }

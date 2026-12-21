@@ -1,3 +1,5 @@
+import type { File } from 'zod/v4/core';
+
 import { isBefore, format, parse, set } from 'date-fns';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -148,6 +150,10 @@ export function catchErrors(e: unknown) {
 
 export function hasRole(params: { roles: User['roles']; name: string }) {
   return params.roles.map(r => r.name).includes(params.name);
+}
+
+export function url(value?: string | File | null) {
+  return value instanceof File ? URL.createObjectURL(value) : (value as string);
 }
 
 export function isFile(payload?: string | File | null): payload is File {

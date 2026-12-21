@@ -8,35 +8,35 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import {
-    DrawerDescription,
-    DrawerContent,
-    DrawerTrigger,
-    DrawerFooter,
-    DrawerHeader,
-    DrawerClose,
-    DrawerTitle,
-    Drawer
+  DrawerDescription,
+  DrawerContent,
+  DrawerTrigger,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerClose,
+  DrawerTitle,
+  Drawer
 } from '@/lib/components/ui/drawer';
 import {
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenu
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenu
 } from '@/lib/components/ui/dropdown-menu';
 import {
-    FormMessage,
-    FormControl,
-    FormField,
-    FormLabel,
-    FormItem,
-    Form
+  FormMessage,
+  FormControl,
+  FormField,
+  FormLabel,
+  FormItem,
+  Form
 } from '@/lib/components/ui/form';
 import {
-    SelectContent,
-    SelectTrigger,
-    SelectValue,
-    SelectItem,
-    Select
+  SelectContent,
+  SelectTrigger,
+  SelectValue,
+  SelectItem,
+  Select
 } from '@/lib/components/ui/select';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
 import { verifyEmail, updateUser } from '@/private/users/page';

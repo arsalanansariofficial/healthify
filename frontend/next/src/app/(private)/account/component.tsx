@@ -49,7 +49,7 @@ import { Label } from '@/lib/components/ui/label';
 import { updateDoctor } from '@/modules/doctor';
 import Footer from '@/lib/components/footer';
 import { updateUser } from '@/modules/user';
-import { hasRole } from '@/lib/utils';
+import { hasRole, url } from '@/lib/utils';
 
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
@@ -143,11 +143,11 @@ export default function Component(props: {
                     render={({ field }) => (
                       <CoverUpload
                         onImageChange={file => {
-                          doctorForm.setValue('cover', file || null);
-                          field.onChange(file || null);
+                          doctorForm.setValue('cover', file);
+                          field.onChange(file);
                         }}
-                        imageUrl={props.user.image || String()}
                         setIsUploading={setIsUploading}
+                        imageUrl={url(field.value)}
                         className='h-80'
                       />
                     )}
@@ -158,11 +158,11 @@ export default function Component(props: {
                     render={({ field }) => (
                       <AvatarUpload
                         onFileChange={file => {
-                          doctorForm.setValue('image', file || null);
-                          field.onChange(file || null);
+                          doctorForm.setValue('image', file);
+                          field.onChange(file);
                         }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
-                        defaultAvatar={props.user.cover || String()}
+                        defaultAvatar={url(field.value)}
                       />
                     )}
                     control={userForm.control}
@@ -301,11 +301,11 @@ export default function Component(props: {
                     render={({ field }) => (
                       <CoverUpload
                         onImageChange={file => {
-                          userForm.setValue('cover', file || null);
-                          field.onChange(file || null);
+                          userForm.setValue('cover', file);
+                          field.onChange(file);
                         }}
-                        imageUrl={props.user.image || String()}
                         setIsUploading={setIsUploading}
+                        imageUrl={url(field.value)}
                         className='h-80'
                       />
                     )}
@@ -316,11 +316,11 @@ export default function Component(props: {
                     render={({ field }) => (
                       <AvatarUpload
                         onFileChange={file => {
-                          userForm.setValue('image', file || null);
-                          field.onChange(file || null);
+                          userForm.setValue('image', file);
+                          field.onChange(file);
                         }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
-                        defaultAvatar={props.user.cover || String()}
+                        defaultAvatar={url(field.value)}
                       />
                     )}
                     control={doctorForm.control}

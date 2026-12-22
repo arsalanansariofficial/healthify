@@ -37,8 +37,9 @@ export default function Component() {
   });
 
   const handleSubmit = form.handleSubmit(async data => {
-    const error = await login(data);
-    if (typeof error !== 'string') toast.error(error.message);
+    const response = await login(data);
+    if (typeof response !== 'string') return toast.error(response.message);
+    return toast.success(response);
   });
 
   return (

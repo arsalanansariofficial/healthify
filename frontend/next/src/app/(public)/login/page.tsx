@@ -6,7 +6,7 @@ import Component from '@/public/login/component';
 
 export async function login(data: Payload['login']) {
   const result = payload.login.safeParse(data);
-  if (!result.success) return { message: 'Invalid inputs.' };
+  if (!result.success) return { message: result.error.message };
   return await loginWithCredentials({ data });
 }
 

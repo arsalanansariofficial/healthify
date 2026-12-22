@@ -1,4 +1,10 @@
-import { type User, Gender } from '@prisma/client';
+import {
+  type Speciality,
+  type TimeSlot,
+  type User,
+  Gender,
+  Day
+} from '@prisma/client';
 import z from 'zod';
 
 import type { ModelType } from '@/lib/types';
@@ -30,5 +36,30 @@ function user() {
   );
 }
 
-export const userModel = toFactoryResults({ user });
+function timeSlot() {
+  return z.toZod<TimeSlot>()(
+    z.object({
+      time: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/),
+      duration: z.coerce.number().positive(),
+      userId: z.uuid().nullable(),
+      updatedAt: z.date(),
+      createdAt: z.date(),
+      day: z.enum(Day),
+      id: z.uuid()
+    })
+  );
+}
+
+function speciality() {
+  return z.toZod<Speciality>()(
+    z.object({
+      name: z.string().toLowerCase().trim(),
+      updatedAt: z.date(),
+      createdAt: z.date(),
+      id: z.uuid()
+    })
+  );
+}
+
+export const userModel = toFactoryResults({ speciality, timeSlot, user });
 export type UserModel = ModelType<typeof userModel>;

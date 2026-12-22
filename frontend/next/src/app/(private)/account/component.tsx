@@ -39,14 +39,12 @@ import {
 } from '@/lib/components/ui/tabs';
 import MultiSelect from '@/lib/components/ui/multi-select';
 import AvatarUpload from '@/lib/components/avatar-upload';
-import { doctorPayload } from '@/modules/doctor/payload';
 import CoverUpload from '@/lib/components/cover-upload';
 import { userPayload } from '@/modules/user/payload';
 import { Button } from '@/lib/components/ui/button';
 import { hasRole, action, url } from '@/lib/utils';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
-import { updateDoctor } from '@/modules/doctor';
 import Footer from '@/lib/components/footer';
 import { updateUser } from '@/modules/user';
 
@@ -70,13 +68,18 @@ export default function Component(props: {
   const router = useRouter();
 
   const userForm = useForm({
-    resolver: zodResolver(userPayload.update),
-    defaultValues: { ...props.user }
+    defaultValues: {
+      ...props.user,
+      specialities: undefined,
+      timings: undefined,
+      roles: 'user'
+    },
+    resolver: zodResolver(userPayload.update)
   });
 
   const doctorForm = useForm({
-    resolver: zodResolver(doctorPayload.update),
-    defaultValues: { ...props.user }
+    defaultValues: { ...props.user, roles: 'doctor' },
+    resolver: zodResolver(userPayload.update)
   });
 
   const submitUser = userForm.handleSubmit(async data => {
@@ -86,7 +89,7 @@ export default function Component(props: {
   });
 
   const submitDoctor = doctorForm.handleSubmit(data =>
-    action({ loading: 'Updating...', handler: updateDoctor, data }).then(
+    action({ loading: 'Updating...', handler: updateUser, data }).then(
       router.refresh
     )
   );
@@ -116,8 +119,8 @@ export default function Component(props: {
                     render={({ field }) => (
                       <CoverUpload
                         onImageChange={file => {
-                          doctorForm.setValue('cover', file);
-                          field.onChange(file);
+                          doctorForm.setValue('cover', file || null);
+                          field.onChange(file || null);
                         }}
                         setIsUploading={setIsUploading}
                         imageUrl={url(field.value)}
@@ -131,8 +134,8 @@ export default function Component(props: {
                     render={({ field }) => (
                       <AvatarUpload
                         onFileChange={file => {
-                          doctorForm.setValue('image', file);
-                          field.onChange(file);
+                          doctorForm.setValue('image', file || null);
+                          field.onChange(file || null);
                         }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
                         defaultAvatar={url(field.value)}
@@ -274,8 +277,8 @@ export default function Component(props: {
                     render={({ field }) => (
                       <CoverUpload
                         onImageChange={file => {
-                          userForm.setValue('cover', file);
-                          field.onChange(file);
+                          userForm.setValue('cover', file || null);
+                          field.onChange(file || null);
                         }}
                         setIsUploading={setIsUploading}
                         imageUrl={url(field.value)}
@@ -289,8 +292,8 @@ export default function Component(props: {
                     render={({ field }) => (
                       <AvatarUpload
                         onFileChange={file => {
-                          userForm.setValue('image', file);
-                          field.onChange(file);
+                          userForm.setValue('image', file || null);
+                          field.onChange(file || null);
                         }}
                         className='absolute top-[calc(theme(spacing.80)-7rem)] left-4 size-24'
                         defaultAvatar={url(field.value)}
@@ -438,9 +441,9 @@ export default function Component(props: {
                         <FormControl>
                           <MultiSelect
                             options={props.user.specialitiesWithLabel}
-                            placeholder='Select specialities ...'
+                            placeholder='Select specialities...'
                             setSelectedValues={field.onChange}
-                            selectedValues={field.value}
+                            selectedValues={field.value || []}
                           />
                         </FormControl>
                         <FormMessage />

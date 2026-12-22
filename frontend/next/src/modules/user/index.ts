@@ -1,6 +1,5 @@
 'use server';
 
-
 import { revalidatePath } from 'next/cache';
 
 import { type UserPayload, userPayload } from '@/modules/user/payload';
@@ -15,8 +14,8 @@ export async function updateUser(params: UserPayload['update']) {
     const data = await userPayload.$update.parseAsync(params);
     const updated = await prisma.user.update({
       include: { roles: { include: { permissions: true } } },
-      data: { ...data, roles: { set: { name: 'user' } } },
-      where: { id: data.id }
+      where: { id: data.id },
+      data
     });
 
     await update({ user: updated }).then(() => revalidatePath('/'));

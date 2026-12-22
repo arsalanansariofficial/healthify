@@ -5,36 +5,77 @@ import z from 'zod';
 
 import type { ModelType } from '@/lib/types';
 
+import { withoutDuplicates, toFactoryResults } from '@/lib/utils';
 import { userModel } from '@/modules/user/model';
 import { remove, upload } from '@/modules/file';
-import { toFactoryResults } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 
 function $update() {
   return update()
-    .refine(async ({ email, id }) => {
-      const user = await prisma.user.findUnique({ where: { id } });
+    .refine(async value => {
+      const user = await prisma.user.findUnique({ where: { id: value.id } });
+      const { specialities, timings, email } = value;
+
       if (!email || email === user?.email) return true;
+      if (await prisma.user.findUnique({ where: { email } })) return false;
+      if (value.roles !== 'doctor') return true;
 
-      const $user = await prisma.user.findUnique({ where: { email } });
-      return !$user;
+      if (!specialities || !specialities.length) return false;
+      if (!timings || !timings.length) return false;
+
+      return true;
     })
-    .transform(async value => {
-      const user = await prisma.user.findUniqueOrThrow({
-        where: { id: value.id }
-      });
+    .transform(async v => {
+      const user = await prisma.user
+        .findUniqueOrThrow({ where: { id: v.id } })
+        .then(({ id }) =>
+          prisma.user.update({
+            data: { timings: { deleteMany: {} }, specialities: { set: [] } },
+            where: { id }
+          })
+        );
 
-      let { password, cover, image, email } = value;
+      const cover = await upload({ replaceWith: v.cover, url: user.cover });
+      const image = await upload({ replaceWith: v.image, url: user.image });
+      const roles = { set: { name: v.roles } };
 
-      if (password) password = bcrypt.hashSync(password, 10);
-      if (email !== user.email) value.emailVerified = null;
-      if (email && email === user.email) email = undefined;
-      if (!password) password = undefined;
+      if (v.password) v.password = bcrypt.hashSync(v.password, 10);
+      if (!v.password) v.password = undefined;
 
-      cover = await upload({ replaceWith: cover, url: user.cover });
-      image = await upload({ replaceWith: image, url: user.image });
+      if (v.email && v.email !== user.email) v.emailVerified = null;
+      if (v.email && v.email === user.email) v.email = undefined;
 
-      return { ...value, password, cover, image, email };
+      if (v.roles === 'user')
+        return {
+          ...v,
+          specialities: undefined,
+          timings: undefined,
+          cover,
+          image,
+          roles
+        };
+
+      const specialities = { set: v.specialities!.map(s => ({ id: s })) };
+      const timings = { create: withoutDuplicates(v.timings!) };
+
+      return { ...v, specialities, timings, image, cover, roles };
+    });
+}
+
+function update() {
+  return userModel.user
+    .partial()
+    .extend({
+      timings: userModel.timeSlot
+        .pick({ duration: true, time: true, day: true, id: true })
+        .array()
+        .min(1)
+        .nullish(),
+      image: z.string().toLowerCase().trim().or(z.file()).nullish(),
+      cover: z.string().toLowerCase().trim().or(z.file()).nullish(),
+      roles: z.enum(['user', 'doctor']).default('user'),
+      specialities: z.uuid().array().min(1).nullish(),
+      id: z.uuid()
     });
 }
 
@@ -58,16 +99,6 @@ function $remove() {
     .transform(async id => {
       const user = await prisma.user.findUniqueOrThrow({ where: { id } });
       return await clean(user).then(() => user);
-    });
-}
-
-function update() {
-  return userModel.user
-    .partial()
-    .extend({
-      image: z.string().toLowerCase().trim().or(z.file()).nullish(),
-      cover: z.string().toLowerCase().trim().or(z.file()).nullish(),
-      id: z.uuid()
     });
 }
 

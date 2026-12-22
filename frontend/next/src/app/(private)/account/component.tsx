@@ -7,7 +7,6 @@ import { Prisma, Day } from '@prisma/client';
 import { useRouter } from 'next/navigation';
 import { capitalize } from 'moderndash';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import {
   CardDescription,
@@ -44,12 +43,12 @@ import { doctorPayload } from '@/modules/doctor/payload';
 import CoverUpload from '@/lib/components/cover-upload';
 import { userPayload } from '@/modules/user/payload';
 import { Button } from '@/lib/components/ui/button';
+import { hasRole, action, url } from '@/lib/utils';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
 import { updateDoctor } from '@/modules/doctor';
 import Footer from '@/lib/components/footer';
 import { updateUser } from '@/modules/user';
-import { hasRole, url } from '@/lib/utils';
 
 export default function Component(props: {
   user: Prisma.UserGetPayload<{
@@ -81,42 +80,16 @@ export default function Component(props: {
   });
 
   const submitUser = userForm.handleSubmit(async data => {
-    const request = updateUser(data).then(response => {
-      if (Array.isArray(response)) throw new Error('Invalid inputs.');
-      if (typeof response === 'string') return response;
-      throw new Error(response.message);
-    });
-
-    toast.promise(request, {
-      success: message => {
-        router.refresh();
-        return message;
-      },
-      error: error => error.message,
-      loading: 'Updating...'
-    });
-
-    await request.catch(() => undefined);
+    await action({ loading: 'Updating...', handler: updateUser, data }).then(
+      router.refresh
+    );
   });
 
-  const submitDoctor = doctorForm.handleSubmit(async data => {
-    const request = updateDoctor(data).then(response => {
-      if (Array.isArray(response)) throw new Error('Invalid inputs.');
-      if (typeof response === 'string') return response;
-      throw new Error(response.message);
-    });
-
-    toast.promise(request, {
-      success: message => {
-        router.refresh();
-        return message;
-      },
-      error: error => error.message,
-      loading: 'Updating...'
-    });
-
-    await request.catch(() => undefined);
-  });
+  const submitDoctor = doctorForm.handleSubmit(data =>
+    action({ loading: 'Updating...', handler: updateDoctor, data }).then(
+      router.refresh
+    )
+  );
 
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>

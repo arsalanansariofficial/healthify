@@ -46,22 +46,23 @@ export function hasFormChanged<T extends Record<string, unknown>>(
 }
 
 export async function action<T>(params: {
-  handler: (data: T) => Promise<{ message: string } | string>;
-  error?: string | null;
+  handler: (data: T) => Promise<unknown>;
   loading?: string;
   data: T;
 }) {
-  const config = {
-    id: params.loading && toast.loading(params.loading),
-    description: getDate(new Date(), true, true)
-  };
+  const request = params.handler(params.data).then(response => {
+    if (Array.isArray(response)) throw new Error('Invalid inputs.');
+    if (typeof response === 'string') return response;
+    throw new Error((response as Error).message);
+  });
 
-  const message = await params.handler(params.data);
+  toast.promise(request, {
+    error: error => error.message,
+    success: message => message,
+    loading: params.loading
+  });
 
-  if (typeof message === 'string') toast.success(message, config);
-  else toast.error(message.message, config);
-
-  if (params.error) toast.error(params.error, config);
+  return await request.catch(() => undefined);
 }
 
 export function getFilePreview(params: {

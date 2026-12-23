@@ -38,10 +38,14 @@ import {
   SelectItem,
   Select
 } from '@/lib/components/ui/select';
+import {
+  updateUserByAdmin,
+  deleteUsers,
+  verifyEmail,
+  deleteUser
+} from '@/modules/user';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
-import { verifyEmail, updateUser } from '@/private/users/page';
 import { type ChartConfig } from '@/lib/components/ui/chart';
-import { deleteUsers, deleteUser } from '@/modules/user';
 import { Checkbox } from '@/lib/components/ui/checkbox';
 import { type Payload, payload } from '@/lib/payload';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
@@ -72,7 +76,7 @@ export function TableCellViewer(props: {
   const handleSubmit = form.handleSubmit(async data => {
     await action({
       handler(data) {
-        return updateUser({ id: props.item.id, data });
+        return updateUserByAdmin({ id: props.item.id, data });
       },
       loading: 'Updating...',
       data

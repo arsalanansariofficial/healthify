@@ -19,7 +19,7 @@ import {
   updateAppointmentStatus,
   deleteAppointments,
   deleteAppointment
-} from '@/private/appointments/page';
+} from '@/modules/appointment';
 import {
   hasPermission,
   formatTime,

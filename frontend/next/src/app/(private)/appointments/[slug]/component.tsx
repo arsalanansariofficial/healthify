@@ -38,7 +38,7 @@ import {
   hasRole,
   action
 } from '@/lib/utils';
-import { updateAppointment } from '@/private/appointments/[slug]/page';
+import { updateAppointment } from '@/modules/appointment';
 import TableUpload from '@/lib/components/table-upload';
 import { Textarea } from '@/lib/components/ui/textarea';
 import { Button } from '@/lib/components/ui/button';

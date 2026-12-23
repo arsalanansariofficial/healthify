@@ -1,26 +1,87 @@
-'use server';
+'use client';
 
-import { revalidatePath } from 'next/cache';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
-import Component from '@/private/specialities/add/component';
-import { type Payload, payload } from '@/lib/payload';
-import prisma from '@/lib/prisma';
+import {
+  CardDescription,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Card
+} from '@/lib/components/ui/card';
+import {
+  FormControl,
+  FormMessage,
+  FormField,
+  FormLabel,
+  FormItem,
+  Form
+} from '@/lib/components/ui/form';
+import { addSpeciality } from '@/modules/speciality';
+import { Button } from '@/lib/components/ui/button';
+import { Input } from '@/lib/components/ui/input';
+import Footer from '@/lib/components/footer';
+import { payload } from '@/lib/payload';
+import { action } from '@/lib/utils';
 
-export async function addSpeciality(data: Payload['name']) {
-  const result = payload.name.safeParse(data);
-  if (!result.success) return { message: 'Invalid inputs' };
-  const { name } = result.data;
+export default function Component() {
+  const form = useForm({
+    resolver: zodResolver(payload.name),
+    defaultValues: { name: String() }
+  });
 
-  try {
-    await prisma.speciality.create({ data: { name } });
-  } catch {
-    return { message: 'Bad request.' };
-  }
+  const handleSubmit = form.handleSubmit(async data => {
+    await action({ handler: addSpeciality, loading: 'Adding...', data });
+  });
 
-  revalidatePath('/');
-  return 'Added successfully.';
-}
-
-export default async function Page() {
-  return <Component />;
+  return (
+    <div className='flex h-full flex-col gap-8 lg:mx-auto lg:w-10/12'>
+      <Card>
+        <CardHeader>
+          <CardTitle>Add Speciality</CardTitle>
+          <CardDescription>
+            Add new speciality here. Click save when you&apos;re done.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form
+              onSubmit={handleSubmit}
+              className='space-y-2'
+              id='speciality-form'>
+              <FormField
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder='Physician'
+                        className='capitalize'
+                        type='text'
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+                control={form.control}
+                name='name'
+              />
+            </form>
+          </Form>
+        </CardContent>
+        <CardFooter>
+          <Button
+            disabled={form.formState.isSubmitting}
+            form='speciality-form'
+            type='submit'>
+            {form.formState.isSubmitting ? 'Saving...' : 'Save'}
+          </Button>
+        </CardFooter>
+      </Card>
+      <Footer />
+    </div>
+  );
 }

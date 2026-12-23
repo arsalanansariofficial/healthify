@@ -33,10 +33,7 @@ import {
   FormItem,
   Form
 } from '@/lib/components/ui/form';
-import {
-  deleteSpecialities,
-  deleteSpeciality
-} from '@/private/specialities/page';
+import { deleteSpecialities, deleteSpeciality } from '@/modules/speciality';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
 import { hasPermission, hasRole, action } from '@/lib/utils';
 import { Checkbox } from '@/lib/components/ui/checkbox';

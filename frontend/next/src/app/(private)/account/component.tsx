@@ -60,9 +60,6 @@ export default function Component(props: {
     hasRole({ roles: props.user.roles, name: 'doctor' }) ? 'doctor' : 'user'
   );
 
-  const [isUploading, setIsUploading] = useState(false);
-  const router = useRouter();
-
   const form = useForm({
     defaultValues: { ...props.user, roles: role },
     resolver: zodResolver(userPayload.update)
@@ -72,6 +69,13 @@ export default function Component(props: {
     await action({ loading: 'Updating...', handler: updateUser, data });
     router.refresh();
   });
+
+  const [isUploading, setIsUploading] = useState(false);
+  const router = useRouter();
+
+  const { defaultValues, isSubmitting, isDirty } = form.formState;
+  const changed = isDirty || defaultValues?.roles !== role;
+  const submitting = isSubmitting || isUploading;
 
   return (
     <div className='grid h-full gap-8 lg:mx-auto lg:w-10/12'>
@@ -288,6 +292,7 @@ export default function Component(props: {
                               })
                             }
                             className='h-auto cursor-pointer'
+                            disabled={submitting}
                             variant='ghost'
                             type='button'>
                             <PlusIcon className='h-4 w-4' />
@@ -355,8 +360,8 @@ export default function Component(props: {
                                 control={form.control}
                               />
                               <Button
+                                disabled={fields.length <= 1 || submitting}
                                 onClick={() => remove(index)}
-                                disabled={fields.length <= 1}
                                 className='cursor-pointer'
                                 variant='ghost'
                                 type='button'>
@@ -381,10 +386,10 @@ export default function Component(props: {
                   />
                 </TabsContent>
                 <Button
-                  disabled={form.formState.isSubmitting || isUploading}
+                  disabled={!changed || submitting}
                   className='cursor-pointer'
                   type='submit'>
-                  {form.formState.isSubmitting ? 'Saving...' : 'Save'}
+                  {submitting ? 'Saving...' : 'Save'}
                 </Button>
               </form>
             </Form>

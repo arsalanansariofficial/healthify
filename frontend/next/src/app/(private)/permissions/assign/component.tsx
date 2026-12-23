@@ -30,8 +30,8 @@ import {
   SelectItem,
   Select
 } from '@/lib/components/ui/select';
-import { assignPermissions } from '@/private/permissions/assign/page';
 import MultiSelect from '@/lib/components/ui/multi-select';
+import { assignPermissions } from '@/modules/permission';
 import { Button } from '@/lib/components/ui/button';
 import Footer from '@/lib/components/footer';
 import { payload } from '@/lib/payload';

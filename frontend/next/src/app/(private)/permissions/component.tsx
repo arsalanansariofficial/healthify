@@ -36,7 +36,7 @@ import {
   deletePermissions,
   deletePermission,
   updatePermission
-} from '@/private/permissions/page';
+} from '@/modules/permission';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
 import { Checkbox } from '@/lib/components/ui/checkbox';
 import { useIsMobile } from '@/lib/hooks/use-mobile';

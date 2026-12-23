@@ -29,9 +29,9 @@ import {
   Select
 } from '@/lib/components/ui/select';
 import MultiSelect from '@/lib/components/ui/multi-select';
-import { assignRoles } from '@/private/roles/assign/page';
 import { Button } from '@/lib/components/ui/button';
 import Footer from '@/lib/components/footer';
+import { assignRoles } from '@/modules/role';
 import { payload } from '@/lib/payload';
 import { action } from '@/lib/utils';
 

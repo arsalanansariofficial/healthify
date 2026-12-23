@@ -32,8 +32,8 @@ import {
   FormItem,
   Form
 } from '@/lib/components/ui/form';
-import { deleteRoles, deleteRole, updateRole } from '@/private/roles/page';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
+import { deleteRoles, updateRole, deleteRole } from '@/modules/role';
 import { Checkbox } from '@/lib/components/ui/checkbox';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { Button } from '@/lib/components/ui/button';

@@ -27,8 +27,8 @@ import {
 } from '@/lib/components/ui/form';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
-import { login } from '@/public/login/page';
 import { payload } from '@/lib/payload';
+import { login } from '@/modules/user';
 
 export default function Component() {
   const form = useForm({

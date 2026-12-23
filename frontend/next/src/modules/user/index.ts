@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { type UserPayload, userPayload } from '@/modules/user/payload';
-import { session, update } from '@/lib/auth';
+import { type Payload, payload } from '@/lib/payload';
+import { session, signIn, update } from '@/lib/auth';
 import { catchErrors } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 
@@ -20,6 +21,19 @@ export async function updateUser(params: UserPayload['update']) {
 
     await update({ user: updated }).then(() => revalidatePath('/'));
     return 'Profile updated successfully.';
+  } catch (error) {
+    return catchErrors(error);
+  }
+}
+
+export async function signup(data: Payload['signup']) {
+  try {
+    await prisma.user
+      .create({ data: userPayload.$signup.parse(data) })
+      .catch(() => {
+        throw new Error('Email already exists, please login to continue.');
+      });
+    return await signIn('credentials', { redirectTo: '/dashboard', ...data });
   } catch (error) {
     return catchErrors(error);
   }
@@ -56,6 +70,15 @@ export async function deleteUser(id: string) {
     action.then(() => revalidatePath('/'));
 
     return 'Deleted successfully.';
+  } catch (error) {
+    return catchErrors(error);
+  }
+}
+
+export async function login(data: Payload['login']) {
+  try {
+    await payload.login.parseAsync(data);
+    return await signIn('credentials', { redirectTo: '/dashboard', ...data });
   } catch (error) {
     return catchErrors(error);
   }

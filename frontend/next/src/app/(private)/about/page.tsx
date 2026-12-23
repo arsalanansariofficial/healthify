@@ -12,7 +12,9 @@ export default async function Page() {
   const user = await prisma.user
     .findUniqueOrThrow({ where: { id: (await session()).id } })
     .then(async user => {
-      const fileName = user.bio?.split('/').pop();
+      if (!user.bio) return user;
+
+      const fileName = user.bio.split('/').pop();
       if (!fileName) notFound();
 
       return {

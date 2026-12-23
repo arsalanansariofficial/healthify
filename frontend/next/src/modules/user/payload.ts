@@ -128,14 +128,27 @@ function $remove() {
     });
 }
 
+function $signup() {
+  return signup().transform(v => {
+    v.password = bcrypt.hashSync(v.password!, 10);
+    return { ...v, roles: { connect: { name: 'user' } } };
+  });
+}
+
 async function clean(user: User) {
   return Promise.all([user.cover, user.image, user.bio].map(remove));
 }
 
+function signup() {
+  return userModel.user.pick({ password: true, email: true, name: true });
+}
+
 export const userPayload = toFactoryResults({
   $removeMany,
+  $signup,
   $update,
   $remove,
+  signup,
   update
 });
 

@@ -1,13 +1,17 @@
 'use server';
 
 import { type Payload, payload } from '@/lib/payload';
-import { loginWithCredentials } from '@/lib/actions';
 import Component from '@/public/login/component';
+import { catchErrors } from '@/lib/utils';
+import { signIn } from '@/lib/auth';
 
 export async function login(data: Payload['login']) {
-  const result = payload.login.safeParse(data);
-  if (!result.success) return { message: result.error.message };
-  return await loginWithCredentials({ data });
+  try {
+    await payload.login.parseAsync(data);
+    return await signIn('credentials', { redirectTo: '/dashboard', ...data });
+  } catch (error) {
+    return catchErrors(error);
+  }
 }
 
 export default async function Page(props: {

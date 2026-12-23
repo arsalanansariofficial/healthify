@@ -1,9 +1,10 @@
+/* eslint-disable perfectionist/sort-objects */
 import type { Prisma } from '@prisma/client';
 
 import Credentials from 'next-auth/providers/credentials';
 import { PrismaAdapter } from '@auth/prisma-adapter';
-import GitHub from 'next-auth/providers/github';
 import NextAuth, { AuthError } from 'next-auth';
+import GitHub from 'next-auth/providers/github';
 import { redirect } from 'next/navigation';
 import bcrypt from 'bcrypt-mini';
 
@@ -11,6 +12,8 @@ import type { Payload } from '@/lib/payload';
 
 import { env } from '@/lib/config';
 import prisma from '@/lib/prisma';
+
+import { generateToken, sendEmail } from '../actions';
 
 export type User = Prisma.UserGetPayload<{
   include: { roles: { include: { permissions: true } } };
@@ -43,15 +46,15 @@ export const {
       if (trigger === 'update') token = { ...token, ...session.user };
       return token;
     },
-    signIn: async ({ account, user }) => {
+    signIn: async ({ account, user: { id } }) => {
       if (account?.provider !== 'credentials') return true;
-      const $user = await prisma.user.findUnique({ where: { id: user.id } });
-      return Boolean($user?.emailVerified);
+      const user = await prisma.user.findUnique({ where: { id } });
+      return Boolean(user?.emailVerified);
     },
-    session: ({ session, token }) => ({
-      ...session,
-      user: { ...session.user, ...token }
-    })
+    session: ({ session, token }) => {
+      const user = { ...session.user, ...token };
+      return { ...session, user };
+    }
   },
   providers: [
     GitHub({
@@ -60,15 +63,30 @@ export const {
       clientId: env.GITHUB_CLIENT_ID
     }),
     Credentials({
-      async authorize(credentials) {
+      authorize: async credentials => {
         const { password, email } = credentials as Payload['login'];
-        const user = await prisma.user.findUnique({
-          include: { roles: { include: { permissions: true } } },
-          where: { email }
-        });
+        const user = await prisma.user
+          .findUniqueOrThrow({
+            include: { roles: { include: { permissions: true } } },
+            where: { email, password: { not: null } }
+          })
+          .catch(() => {
+            throw new AuthError('Email not found.');
+          });
 
-        if (!user || !user.password) return null;
-        return bcrypt.compareSync(password, user.password) ? user : null;
+        if (!user.emailVerified)
+          await sendEmail({
+            body: `<p>Click <a href='${env.BASE_URL}/verify?token=${(await generateToken(user.id)).id}'>here</a> to verify your email.</p>`,
+            subject: 'Verify your account.',
+            to: user.email
+          }).then(() => {
+            throw new AuthError('Please confirm your email to login.');
+          });
+
+        if (!bcrypt.compareSync(password, user.password!))
+          throw new AuthError('Invalid credentials.');
+
+        return user;
       }
     })
   ],

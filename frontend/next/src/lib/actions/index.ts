@@ -2,13 +2,9 @@
 
 import { writeFile, readFile, unlink, access, mkdir } from 'fs/promises';
 import { addMilliseconds, isBefore } from 'date-fns';
-import { AuthError } from 'next-auth';
 import nodemailer from 'nodemailer';
 import path from 'path';
 
-import type { Payload } from '@/lib/payload';
-
-import { signIn } from '@/lib/auth';
 import { env } from '@/lib/config';
 import prisma from '@/lib/prisma';
 
@@ -44,37 +40,6 @@ export async function verifyToken(id: string) {
     email: result.user.email,
     success: true
   };
-}
-export async function loginWithCredentials(params: {
-  data: Payload['login'];
-  redirectTo?: string;
-}) {
-  const user = await prisma.user.findUnique({
-    where: { email: params.data.email }
-  });
-
-  if (!user) return { message: 'Email not found.' };
-
-  if (!user.emailVerified) {
-    await sendEmail({
-      body: `<p>Click <a href='${env.BASE_URL}/verify?token=${(await generateToken(user.id)).id}'>here</a> to verify your email.</p>`,
-      subject: 'Verify your account.',
-      to: params.data.email
-    });
-
-    return 'Please confirm your email to login.';
-  }
-
-  const error = await signIn('credentials', {
-    ...params.data,
-    redirectTo: params.redirectTo || '/dashboard'
-  }).catch(error => {
-    if (error instanceof AuthError && error.type === 'CredentialsSignin')
-      return { message: 'Invalid credentials.' };
-    throw error;
-  });
-
-  return error || 'Login successful.';
 }
 
 export async function generateToken(userId: string) {

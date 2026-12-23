@@ -365,15 +365,29 @@ function Menu({
         <DropdownMenuItem
           onClick={async () => {
             if (!isHeader)
-              return toast.promise(deleteUser(id!), {
+              return toast.promise(
+                deleteUser(id!).then(response => {
+                  if (typeof response === 'string') return response;
+                  throw new Error(response.message);
+                }),
+                {
+                  error: error => error.message,
+                  success: message => message,
+                  loading: 'Deleting user'
+                }
+              );
+
+            return toast.promise(
+              deleteUsers(ids!).then(response => {
+                if (typeof response === 'string') return response;
+                throw new Error(response.message);
+              }),
+              {
+                error: error => error.message,
                 success: message => message,
                 loading: 'Deleting user'
-              });
-
-            return toast.promise(deleteUsers(ids!), {
-              success: message => message,
-              loading: 'Deleting users'
-            });
+              }
+            );
           }}
           variant='destructive'>
           Delete

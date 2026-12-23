@@ -1,10 +1,12 @@
 import { AppointmentStatus, Gender, Day } from '@prisma/client';
+import bcrypt from 'bcrypt-mini';
 import { z } from 'zod';
 
 import type { ModelType } from '@/lib/types';
 
 import { toFactoryResults } from '@/lib/utils';
 import { env } from '@/lib/config';
+import prisma from '@/lib/prisma';
 
 function doctor() {
   return z.object({
@@ -98,6 +100,21 @@ function appointment() {
   });
 }
 
+function $signup() {
+  return signup()
+    .refine(
+      async ({ email }) =>
+        !(await prisma.user.findUniqueOrThrow({ where: { email } }))
+    )
+    .transform(v => ({
+      ...v,
+      roles: {
+        password: bcrypt.hashSync(v.password, 10),
+        connect: { name: 'user' }
+      }
+    }));
+}
+
 function user() {
   return z.object({
     name: z.string().nonempty().toLowerCase().trim(),
@@ -163,6 +180,7 @@ export const payload = toFactoryResults({
   userProfile,
   appointment,
   userRoles,
+  $signup,
   signup,
   doctor,
   login,

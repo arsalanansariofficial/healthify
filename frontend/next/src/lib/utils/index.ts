@@ -1,5 +1,6 @@
 import type { File } from 'zod/v4/core';
 
+import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { isBefore, format, parse, set } from 'date-fns';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -145,7 +146,7 @@ export function hasPermission(params: { roles: User['roles']; name: string }) {
 
 export function catchErrors(e: unknown) {
   const error = e as Error;
-  if (error instanceof z.ZodError) return error.issues;
+  if (isRedirectError(error)) throw error;
   return { message: error.message };
 }
 

@@ -36,13 +36,9 @@ export default function Component() {
     resolver: zodResolver(payload.signup)
   });
 
-  const handleSubmit = form.handleSubmit(async data => {
-    await action({
-      handler: async data => await signup({ data }),
-      loading: 'Creating your account.',
-      data
-    });
-  });
+  const handleSubmit = form.handleSubmit(data =>
+    action({ loading: 'Creating your account.', handler: signup, data })
+  );
 
   return (
     <section>

@@ -1,10 +1,10 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useWatch, useForm } from 'react-hook-form';
 import rehypeHighlight from 'rehype-highlight';
 import ReactMarkdown from 'react-markdown';
 import { type User } from '@prisma/client';
+import { useForm } from 'react-hook-form';
 import remarkGfm from 'remark-gfm';
 
 import {
@@ -27,26 +27,20 @@ import {
   Form
 } from '@/lib/components/ui/form';
 import { Textarea } from '@/lib/components/ui/textarea';
+import { userPayload } from '@/modules/user/payload';
 import { Button } from '@/lib/components/ui/button';
-import { updateBio } from '@/private/about/page';
-import { payload } from '@/lib/payload';
+import { updateBio } from '@/modules/user';
 import { action } from '@/lib/utils';
 
 export default function Component(props: { user: User }) {
   const form = useForm({
-    defaultValues: { bio: props.user.bio || String() },
-    resolver: zodResolver(payload.bio)
+    resolver: zodResolver(userPayload.update),
+    defaultValues: { ...props.user }
   });
 
-  const handleSubmit = form.handleSubmit(async data => {
-    await action({
-      handler: async data => await updateBio({ id: props.user.id, data }),
-      loading: 'Updating...',
-      data
-    });
-  });
-
-  const { bio } = useWatch({ control: form.control });
+  const handleSubmit = form.handleSubmit(async data =>
+    action({ loading: 'Updating...', handler: updateBio, data })
+  );
 
   return (
     <Tabs defaultValue='write' className='h-full'>
@@ -86,6 +80,7 @@ export default function Component(props: { user: User }) {
                       {...field}
                       className='h-full rounded-xl p-8 font-mono text-sm'
                       placeholder='Add something about you...'
+                      value={field.value || String()}
                     />
                   </FormControl>
                 </FormItem>
@@ -100,7 +95,7 @@ export default function Component(props: { user: User }) {
             <ReactMarkdown
               rehypePlugins={[rehypeHighlight]}
               remarkPlugins={[remarkGfm]}>
-              {bio}
+              {form.watch('bio')}
             </ReactMarkdown>
           </TabsContent>
         </form>

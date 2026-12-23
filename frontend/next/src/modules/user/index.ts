@@ -38,6 +38,16 @@ export async function deleteUsers(ids: string[]) {
   }
 }
 
+export async function updateBio(data: UserPayload['update']) {
+  try {
+    const { bio, id } = await userPayload.$update.parseAsync(data);
+    await prisma.user.update({ where: { id }, data: { bio } });
+    return 'Profile updated successfully.';
+  } catch (error) {
+    return catchErrors(error);
+  }
+}
+
 export async function deleteUser(id: string) {
   try {
     userPayload.$remove.parseAsync(id);

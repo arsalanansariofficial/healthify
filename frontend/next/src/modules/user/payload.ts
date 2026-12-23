@@ -6,8 +6,8 @@ import z from 'zod';
 import type { ModelType } from '@/lib/types';
 
 import { withoutDuplicates, toFactoryResults } from '@/lib/utils';
+import { replace, remove, upload } from '@/modules/file';
 import { userModel } from '@/modules/user/model';
-import { remove, upload } from '@/modules/file';
 import prisma from '@/lib/prisma';
 
 function $update() {
@@ -37,6 +37,7 @@ function $update() {
 
       const cover = await upload({ replaceWith: v.cover, url: user.cover });
       const image = await upload({ replaceWith: v.image, url: user.image });
+      const bio = await replace({ replaceWith: v.bio, url: user.bio });
       const roles = { set: { name: v.roles } };
 
       if (v.password) v.password = bcrypt.hashSync(v.password, 10);
@@ -52,7 +53,8 @@ function $update() {
           timings: undefined,
           cover,
           image,
-          roles
+          roles,
+          bio
         };
 
       const specialities = { set: v.specialities!.map(s => ({ id: s })) };

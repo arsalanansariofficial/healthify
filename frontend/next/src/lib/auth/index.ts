@@ -1,4 +1,3 @@
-/* eslint-disable perfectionist/sort-objects */
 import type { Prisma } from '@prisma/client';
 
 import Credentials from 'next-auth/providers/credentials';
@@ -32,30 +31,6 @@ export const {
   signIn,
   auth
 } = NextAuth({
-  callbacks: {
-    jwt: async ({ session, trigger, token, user }) => {
-      if (user) {
-        const $user = await prisma.user.findUnique({
-          include: { roles: { include: { permissions: true } } },
-          where: { id: user.id }
-        });
-
-        token = { ...token, ...$user };
-      }
-
-      if (trigger === 'update') token = { ...token, ...session.user };
-      return token;
-    },
-    signIn: async ({ account, user: { id } }) => {
-      if (account?.provider !== 'credentials') return true;
-      const user = await prisma.user.findUnique({ where: { id } });
-      return Boolean(user?.emailVerified);
-    },
-    session: ({ session, token }) => {
-      const user = { ...session.user, ...token };
-      return { ...session, user };
-    }
-  },
   providers: [
     GitHub({
       issuer: 'https://github.com/login/oauth',
@@ -68,7 +43,7 @@ export const {
         const user = await prisma.user
           .findUniqueOrThrow({
             include: { roles: { include: { permissions: true } } },
-            where: { email, password: { not: null } }
+            where: { password: { not: null }, email }
           })
           .catch(() => {
             throw new AuthError('Email not found.');
@@ -90,6 +65,22 @@ export const {
       }
     })
   ],
+  callbacks: {
+    signIn: async ({ user: { id }, account }) => {
+      if (account?.provider !== 'credentials') return true;
+      const user = await prisma.user.findUnique({ where: { id } });
+      return Boolean(user?.emailVerified);
+    },
+    jwt: async ({ session, trigger, token, user }) => {
+      if (trigger === 'update') token = { ...token, ...session.user };
+      if (user) token = { ...token, ...user };
+      return token;
+    },
+    session: ({ session, token }) => {
+      const user = { ...session.user, ...token };
+      return { ...session, user };
+    }
+  },
   events: {
     linkAccount: async ({ user }) => {
       await prisma.user.update({

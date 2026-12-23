@@ -39,10 +39,10 @@ import {
 } from '@/private/specialities/page';
 import { DragHandle, DataTable } from '@/lib/components/ui/data-table';
 import { hasPermission, hasRole, action } from '@/lib/utils';
-import { updateSpeciality } from '@/private/doctors/page';
 import { Checkbox } from '@/lib/components/ui/checkbox';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { Button } from '@/lib/components/ui/button';
+import { updateSpeciality } from '@/modules/doctor';
 import { Input } from '@/lib/components/ui/input';
 import Footer from '@/lib/components/footer';
 import { payload } from '@/lib/payload';

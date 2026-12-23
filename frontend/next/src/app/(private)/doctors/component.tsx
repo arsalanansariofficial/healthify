@@ -54,9 +54,9 @@ import {
   Empty
 } from '@/lib/components/ui/empty';
 import { CardContent, Card } from '@/lib/components/ui/card';
-import { updateSpeciality } from '@/private/doctors/page';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { Button } from '@/lib/components/ui/button';
+import { updateSpeciality } from '@/modules/doctor';
 import { Badge } from '@/lib/components/ui/badge';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';

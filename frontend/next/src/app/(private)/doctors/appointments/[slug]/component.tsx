@@ -35,13 +35,13 @@ import {
   PopoverTrigger,
   Popover
 } from '@/lib/components/ui/popover';
-import { getAppointment } from '@/private/doctors/appointments/[slug]/page';
 import { formatTime, getDate, action } from '@/lib/utils';
 import { Calendar } from '@/lib/components/ui/calendar';
 import { Textarea } from '@/lib/components/ui/textarea';
 import { Button } from '@/lib/components/ui/button';
 import { Input } from '@/lib/components/ui/input';
 import { Label } from '@/lib/components/ui/label';
+import { getAppointment } from '@/modules/doctor';
 import Footer from '@/lib/components/footer';
 import { payload } from '@/lib/payload';
 import { env } from '@/lib/config';

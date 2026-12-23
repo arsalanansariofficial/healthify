@@ -76,6 +76,30 @@ function update() {
       roles: z.enum(['user', 'doctor']).default('user'),
       specialities: z.uuid().array().min(1).nullish(),
       id: z.uuid()
+    })
+    .superRefine((value, ctx) => {
+      if (value.roles === 'user') return;
+
+      if (!value.specialities?.length)
+        ctx.addIssue({
+          message: 'Select at least one speciality.',
+          path: ['specialities'],
+          code: 'custom'
+        });
+
+      if (!value.timings?.length)
+        ctx.addIssue({
+          message: 'Add at least one time slot.',
+          path: ['timings'],
+          code: 'custom'
+        });
+
+      if (!value.experience)
+        ctx.addIssue({
+          message: 'Experience is required.',
+          path: ['experience'],
+          code: 'custom'
+        });
     });
 }
 

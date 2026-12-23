@@ -48,7 +48,7 @@ export default function CoverUpload(props: {
     }
   ] = useFileUpload({
     onFilesChange([file]) {
-      if (!file) return onImageChange?.();
+      if (!file) return onImageChange?.(null);
 
       if (file.id !== 'cover') onImageChange?.(file.file as File);
       if (buttonRef?.current) buttonRef.current.disabled = true;
@@ -96,6 +96,7 @@ export default function CoverUpload(props: {
     if (buttonRef?.current) buttonRef.current.disabled = false;
 
     setImageLoading(false);
+    onImageChange?.(null);
     setIsUploading(false);
     setUploadProgress(0);
     clearFiles();

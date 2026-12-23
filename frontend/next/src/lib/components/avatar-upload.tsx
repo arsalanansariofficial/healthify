@@ -8,7 +8,7 @@ import { Button } from '@/lib/components/ui/button';
 import { getFilePreview, cn } from '@/lib/utils';
 
 export default function AvatarUpload(props: {
-  onFileChange?: (file?: File) => void;
+  onFileChange?: (file?: File | null) => void;
   defaultAvatar?: string;
   className?: string;
   maxSize?: number;
@@ -49,7 +49,7 @@ export default function AvatarUpload(props: {
 
   function handleRemove() {
     if (currentFile) removeFile(currentFile.id);
-    onFileChange?.();
+    onFileChange?.(null);
   }
 
   return (

@@ -5,10 +5,7 @@ import type { Prisma } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import bcrypt from 'bcrypt-mini';
 
-import {
-  getMonthlyUserData,
-  getDashboardCards
-} from '@/private/dashboard/page';
+import { getMonthlyUserData, getDashboardCards } from '@/modules/dashboard';
 import { type Payload, payload } from '@/lib/payload';
 import Component from '@/private/users/component';
 import prisma from '@/lib/prisma';

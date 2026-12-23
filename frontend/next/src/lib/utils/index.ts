@@ -85,6 +85,18 @@ export function getFilePreview(params: {
   };
 }
 
+export function formatChange(params: { previous: number; current: number }) {
+  const { previous, current } = params;
+
+  if (!previous && current > 0) return '+100%';
+  if (!previous && !current) return '0%';
+
+  const diff = ((current - previous) / previous) * 100;
+  const sign = diff > 0 ? '+' : String();
+
+  return `${sign}${diff.toFixed(1)}%`;
+}
+
 export function getImageUrl(params: {
   image?: string | null;
   hasOAuth: boolean;

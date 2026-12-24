@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import Credentials from 'next-auth/providers/credentials';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import GitHub from 'next-auth/providers/github';
-import NextAuth from 'next-auth';
+import NextAuth, { AuthError } from 'next-auth';
 import bcrypt from 'bcrypt-mini';
 
 import type { Payload } from '@/lib/payload';
@@ -90,6 +90,7 @@ export const {
       });
     }
   },
+  logger: { error: e => !(e instanceof AuthError) && console.error(e) },
   session: { maxAge: env.SESSION_EXPIRES_AT, strategy: 'jwt' },
   pages: { error: '/auth-error', signIn: '/login' },
   adapter: PrismaAdapter(prisma),

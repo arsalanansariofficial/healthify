@@ -7,7 +7,7 @@ import bcrypt from 'bcrypt-mini';
 
 import { type Payload, payload } from '@/lib/payload';
 import Component from '@/private/users/component';
-import { removeFile } from '@/lib/actions';
+import { remove } from '@/lib/file';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
 
@@ -17,7 +17,10 @@ export async function updateUser(params: {
   data: Payload['user'];
   id: string;
 }) {
-  const { password, email, ...data } = payload.user.parse(params.data);
+  const result = payload.user.safeParse(params.data);
+  if (!result.success) return { message: 'Invalid inputs' };
+  const { password, email, ...data } = result.data;
+
   const user = await prisma.user.findUnique({ where: { id: params.id } });
   let $user = null;
 
@@ -89,31 +92,33 @@ export default async function Page() {
 }
 
 export async function deleteUsers(ids: string[]) {
-  await prisma.$transaction(async transaction => {
-    const users = await transaction.user.findMany({
-      where: { id: { in: ids } }
-    });
+  try {
+    await prisma.$transaction(async transaction => {
+      const users = await transaction.user.findMany({
+        where: { id: { in: ids } }
+      });
 
-    await Promise.all([
-      transaction.user.deleteMany({ where: { id: { in: ids } } }),
-      ...users
-        .filter(user => !user.hasOAuth && user.image)
-        .map(user => removeFile(user?.image as string)),
-      ...users
-        .filter(user => user.cover)
-        .map(user => removeFile(user?.cover as string))
-    ]);
-  });
+      await Promise.all(users.flatMap(u => [remove(u.image), remove(u.cover)]));
+      await transaction.user.deleteMany({ where: { id: { in: ids } } });
+    });
+  } catch {
+    return { message: 'Failed to delete users.' };
+  }
 
   revalidatePath('/');
+  return 'Deleted successfully.';
 }
 
 export async function deleteUser(id: string) {
-  await prisma.$transaction(async transaction => {
-    const user = await transaction.user.delete({ where: { id } });
-    if (user && user.cover) await removeFile(user.cover);
-    if (user && !user.hasOAuth && user.image) await removeFile(user.image);
-  });
+  try {
+    await prisma.$transaction(async transaction => {
+      const user = await transaction.user.delete({ where: { id } });
+      await Promise.all([remove(user.image), remove(user.cover)]);
+    });
+  } catch {
+    return { message: 'Failed to delete user.' };
+  }
 
   revalidatePath('/');
+  return 'Deleted successfully.';
 }

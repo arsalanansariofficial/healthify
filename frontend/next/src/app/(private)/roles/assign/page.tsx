@@ -6,7 +6,10 @@ import { update, auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export async function assignRoles(data: Payload['userRoles']) {
-  const { roles, id } = payload.userRoles.parse(data);
+  const result = payload.userRoles.safeParse(data);
+  if (!result.success) return { message: 'Invalid inputs' };
+  const { roles, id } = result.data;
+
   const session = await auth();
 
   const user = await prisma.user.update({

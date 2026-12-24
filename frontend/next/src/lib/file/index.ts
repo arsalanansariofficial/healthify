@@ -11,7 +11,7 @@ export async function replace(params: {
   url?: string | null;
 }) {
   if (isFile(params.replaceWith)) return await upload(params.replaceWith);
-  if (params.replaceWith !== undefined) await remove(params.url);
+  if (params.replaceWith === null) await remove(params.url);
   return params.replaceWith;
 }
 

@@ -3,14 +3,16 @@
 import { generateToken, sendEmail } from '@/lib/actions';
 import { type Payload, payload } from '@/lib/payload';
 import Component from '@/public/forget/component';
-import { ApiError } from '@/lib/utils';
 import { env } from '@/lib/config';
 import prisma from '@/lib/prisma';
 
 export async function forgetPassword(params: Payload['email']) {
-  const { email } = payload.email.parse({ email: params.email });
+  const result = payload.email.safeParse({ email: params.email });
+  if (!result.success) return { message: 'Invalid inputs' };
+  const { email } = result.data;
+
   const user = await prisma.user.findUnique({ where: { email } });
-  if (!user) throw new ApiError({ message: 'Email not found.' });
+  if (!user) return { message: 'Email not found.' };
 
   const token = await generateToken(user.id);
   const href = `${env.BASE_URL}/create-password?token=${token.id}`;
@@ -21,7 +23,7 @@ export async function forgetPassword(params: Payload['email']) {
     to: email
   });
 
-  if (!emailSent) throw new ApiError({ message: 'Email does not exist.' });
+  if (!emailSent) return { message: 'Email does not exist.' };
   return 'Verify your email to reset password.';
 }
 

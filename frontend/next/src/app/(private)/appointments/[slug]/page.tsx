@@ -8,64 +8,69 @@ import { type FileMetadata } from '@/lib/hooks/use-file-upload';
 import { type Payload, payload } from '@/lib/payload';
 import { removeFile, saveFile } from '@/lib/actions';
 import { type User, auth } from '@/lib/auth';
-import { ApiError } from '@/lib/utils';
 import prisma from '@/lib/prisma';
 
 export async function updateAppointment(params: {
   data: Payload['appointmentSummary'];
   id: string;
 }) {
-  const result = payload.appointmentSummary.parse(params.data);
+  const result = payload.appointmentSummary.safeParse(params.data);
+  if (!result.success) return { message: 'Invalid inputs.' };
+  const { data } = result;
 
-  await prisma.$transaction(async transaction => {
-    const appointment = await transaction.appointment.findUnique({
-      select: { reports: true },
-      where: { id: params.id }
-    });
-
-    if (!appointment) throw new ApiError({ message: 'Bad request.' });
-
-    if (result.reports.length) {
-      const oldFiles: FileMetadata[] = [];
-      const newFiles: File[] = [];
-
-      result.reports.forEach(f => {
-        if (f instanceof File) return newFiles.push(f);
-        if (typeof f === 'string') return;
-        return oldFiles.push(f);
+  try {
+    await prisma.$transaction(async transaction => {
+      const appointment = await transaction.appointment.findUnique({
+        select: { reports: true },
+        where: { id: params.id }
       });
 
-      let changedFiles = oldFiles.map(f => f.name);
+      if (!appointment) throw new Error('Bad request.');
 
-      changedFiles = appointment.reports
-        .filter(r => !changedFiles.includes(r.url))
-        .map(r => r.url);
+      if (data.reports.length) {
+        const oldFiles: FileMetadata[] = [];
+        const newFiles: File[] = [];
 
-      await Promise.all([
-        ...changedFiles.map(report => removeFile(report)),
-        ...result.reports
-          .filter((f): f is File => f instanceof File)
-          .map(report => saveFile(report))
-      ]);
-    }
+        data.reports.forEach(f => {
+          if (f instanceof File) return newFiles.push(f);
+          if (typeof f === 'string') return;
+          return oldFiles.push(f);
+        });
 
-    if (!result.reports.length && appointment.reports.length)
-      await Promise.all(
-        appointment.reports.map(report => removeFile(report.url))
-      );
+        let changedFiles = oldFiles.map(f => f.name);
 
-    return await transaction.appointment.update({
-      data: {
-        ...result,
-        reports: {
-          deleteMany: {},
-          // eslint-disable-next-line perfectionist/sort-objects
-          create: result.reports.map(report => ({ url: (report as File).name }))
-        }
-      },
-      where: { id: params.id }
+        changedFiles = appointment.reports
+          .filter(r => !changedFiles.includes(r.url))
+          .map(r => r.url);
+
+        await Promise.all([
+          ...changedFiles.map(report => removeFile(report)),
+          ...data.reports
+            .filter((f): f is File => f instanceof File)
+            .map(report => saveFile(report))
+        ]);
+      }
+
+      if (!data.reports.length && appointment.reports.length)
+        await Promise.all(
+          appointment.reports.map(report => removeFile(report.url))
+        );
+
+      return await transaction.appointment.update({
+        data: {
+          ...result.data,
+          reports: {
+            deleteMany: {},
+            // eslint-disable-next-line perfectionist/sort-objects
+            create: data.reports.map(report => ({ url: (report as File).name }))
+          }
+        },
+        where: { id: params.id }
+      });
     });
-  });
+  } catch (error) {
+    return { message: (error as Error).message };
+  }
 
   revalidatePath('/');
   return 'Updated successfully.';

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import fs from 'fs-extra';
+import { readFile } from 'fs-extra';
 
 import Component from '@/private/about/component';
 import { session } from '@/lib/auth';
@@ -11,17 +11,10 @@ export default async function Page() {
     .findUniqueOrThrow({ where: { id: (await session()).id } })
     .then(async user => {
       if (!user.bio) return user;
-
-      const fileName = user.bio.split('/').pop();
-      if (!fileName) notFound();
-
-      return {
-        ...user,
-        bio: await fs
-          .readFile(`${env.UPLOAD_DIR}/${fileName}`, { encoding: 'utf-8' })
-          .catch(() => null)
-      };
-    });
+      const fileName = `${env.UPLOAD_DIR}/${user.bio.split('/').pop()}`;
+      return { ...user, bio: await readFile(fileName, { encoding: 'utf-8' }) };
+    })
+    .catch(notFound);
 
   return <Component user={user} />;
 }

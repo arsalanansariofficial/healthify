@@ -6,7 +6,7 @@ import z from 'zod';
 import type { ModelType } from '@/lib/types';
 
 import { withoutDuplicates, toFactoryResults } from '@/lib/utils';
-import { replace, remove, upload } from '@/modules/file';
+import { replace, remove, write } from '@/modules/file';
 import { userModel } from '@/modules/user/model';
 import prisma from '@/lib/prisma';
 
@@ -26,25 +26,31 @@ function $update() {
       return true;
     })
     .transform(async v => {
-      const user = await prisma.user
-        .findUniqueOrThrow({ where: { id: v.id } })
-        .then(({ id }) =>
-          prisma.user.update({
-            data: { timings: { deleteMany: {} }, specialities: { set: [] } },
-            where: { id }
-          })
-        );
+      const user = await prisma.user.findUniqueOrThrow({ where: { id: v.id } });
+      const isBioUrl = z.url().safeParse(v.bio).success;
 
-      const cover = await upload({ replaceWith: v.cover, url: user.cover });
-      const image = await upload({ replaceWith: v.image, url: user.image });
-      const bio = await replace({ replaceWith: v.bio, url: user.bio });
+      if (v.specialities?.length)
+        await prisma.user.update({
+          data: { specialities: { set: [] } },
+          where: { id: user.id }
+        });
+
+      if (v.timings?.length)
+        await prisma.user.update({
+          data: { timings: { deleteMany: {} } },
+          where: { id: user.id }
+        });
+
+      const cover = await replace({ replaceWith: v.cover, url: user.cover });
+      const image = await replace({ replaceWith: v.image, url: user.image });
       const roles = { set: { name: v.roles } };
+
+      if (!isBioUrl) v.bio = await write({ replaceWith: v.bio, url: user.bio });
+      if (v.email && v.email !== user.email) v.emailVerified = null;
+      if (v.email && v.email === user.email) v.email = undefined;
 
       if (v.password) v.password = bcrypt.hashSync(v.password, 10);
       if (!v.password) v.password = undefined;
-
-      if (v.email && v.email !== user.email) v.emailVerified = null;
-      if (v.email && v.email === user.email) v.email = undefined;
 
       if (v.roles === 'user')
         return {
@@ -53,8 +59,7 @@ function $update() {
           timings: undefined,
           cover,
           image,
-          roles,
-          bio
+          roles
         };
 
       const specialities = { set: v.specialities!.map(s => ({ id: s })) };

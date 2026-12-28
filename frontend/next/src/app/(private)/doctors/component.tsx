@@ -63,7 +63,6 @@ import { Label } from '@/lib/components/ui/label';
 import { formatTime, action } from '@/lib/utils';
 import Footer from '@/lib/components/footer';
 import { payload } from '@/lib/payload';
-import { env } from '@/lib/config';
 
 export default function Component(props: {
   doctors: Prisma.UserGetPayload<{
@@ -276,12 +275,9 @@ export default function Component(props: {
                     className='relative block min-h-40 overflow-hidden rounded-md'
                     href={`/doctors/${doctor.id}`}>
                     <Image
-                      src={
-                        `${doctor.hasOAuth ? String() : `${env.BASE_URL}/api/upload/`}${doctor.image}` ||
-                        '/user.jpeg'
-                      }
                       sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
-                      alt={doctor.name as string}
+                      src={doctor.image!}
+                      alt={doctor.name!}
                       unoptimized
                       priority
                       fill

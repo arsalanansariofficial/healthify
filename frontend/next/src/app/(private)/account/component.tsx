@@ -389,7 +389,7 @@ export default function Component(props: {
                   disabled={!changed || submitting}
                   className='cursor-pointer'
                   type='submit'>
-                  {submitting ? 'Saving...' : 'Save'}
+                  {form.formState.isSubmitting ? 'Saving...' : 'Save'}
                 </Button>
               </form>
             </Form>

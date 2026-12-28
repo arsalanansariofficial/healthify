@@ -118,6 +118,9 @@ export default function TableUpload({
   ] = useFileUpload({
     onFilesChange(newFiles) {
       const newUploadFiles = newFiles.map(file => {
+        if (!simulateUpload)
+          return { ...file, status: 'completed' as const, progress: 100 };
+
         const existingFile = uploadFiles.find(
           existing => existing.id === file.id
         );
@@ -129,7 +132,7 @@ export default function TableUpload({
       setUploadFiles(newUploadFiles);
       onFilesChange?.(newUploadFiles.map(f => f.file as File));
       if (buttonRef?.current) buttonRef.current.disabled = true;
-      if (onUploadProgress) onUploadProgress(true);
+      if (simulateUpload && onUploadProgress) onUploadProgress(true);
     },
     initialFiles: defaultFiles.map(f => f.file),
     maxFiles,
@@ -139,31 +142,29 @@ export default function TableUpload({
   });
 
   useEffect(() => {
-    if (!simulateUpload) return;
-
     const interval = setInterval(() => {
-      setUploadFiles(prev => {
-        const newFiles = prev.map(file => {
-          if (file.status !== 'uploading') return file;
+      const newFiles = uploadFiles.map(file => {
+        if (file.status !== 'uploading') return file;
 
-          const increment = Math.random() * 15 + 5;
-          const newProgress = Math.min(file.progress + increment, 100);
+        const increment = Math.random() * 15 + 5;
+        const newProgress = Math.min(file.progress + increment, 100);
 
-          if (newProgress >= 100)
-            return { ...file, status: 'completed' as const, progress: 100 };
+        if (newProgress >= 100)
+          return { ...file, status: 'completed' as const, progress: 100 };
 
-          return { ...file, progress: newProgress };
-        });
-
-        if (newFiles.every(f => f.progress >= 100))
-          if (buttonRef?.current) buttonRef.current.disabled = false;
-
-        return newFiles;
+        return { ...file, progress: newProgress };
       });
+
+      if (newFiles.every(f => f.progress >= 100)) {
+        if (buttonRef?.current) buttonRef.current.disabled = false;
+        if (onUploadProgress) onUploadProgress(false);
+      }
+
+      setUploadFiles(newFiles);
     }, 500);
 
     return () => clearInterval(interval);
-  }, [buttonRef, onUploadProgress, simulateUpload]);
+  }, [buttonRef, onUploadProgress, simulateUpload, uploadFiles]);
 
   const isUploading = uploadFiles.some(file => file.status === 'uploading');
 

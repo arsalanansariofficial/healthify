@@ -2,7 +2,7 @@
 
 import { AppointmentStatus, Prisma } from '@prisma/client';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useWatch, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { capitalize } from 'moderndash';
 import { isBefore } from 'date-fns';
 import { useState } from 'react';
@@ -31,7 +31,6 @@ import {
   Select
 } from '@/lib/components/ui/select';
 import {
-  hasFormChanged,
   hasPermission,
   formatTime,
   getDate,
@@ -86,11 +85,6 @@ export default function Component(props: {
       data
     });
   });
-
-  const isChanged = hasFormChanged(
-    defaultValues,
-    useWatch({ control: form.control })
-  );
 
   const canUpdate =
     hasPermission({ name: 'update:appointment', roles: user.roles }) &&
@@ -315,8 +309,8 @@ export default function Component(props: {
                         onUploadProgress={setIsUploading}
                         onFilesChange={field.onChange}
                         accept={'application/pdf'}
+                        simulateUpload={false}
                         canUpload={canUpdate}
-                        simulateUpload
                       />
                     </FormControl>
                     <FormMessage />
@@ -332,7 +326,7 @@ export default function Component(props: {
           <Button
             disabled={
               form.formState.isSubmitting ||
-              !isChanged ||
+              !form.formState.isDirty ||
               !canUpdate ||
               isUploading
             }
